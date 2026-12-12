@@ -1,0 +1,42 @@
+// Tone classes for shared/ui components. Each sets two local custom properties:
+//   --tone       solid accent colour (bars, icons, borders)
+//   --tone-soft  tinted background
+// Usage at the top level of a component stylesheet: @use 'tones'; @include tones.host-classes;
+
+@mixin host-classes {
+  :host(.tone-primary) {
+    --tone: var(--ck-color-primary);
+    --tone-soft: var(--ck-color-primary-soft);
+    --tone-text: var(--ck-color-primary);
+  }
+  :host(.tone-success) {
+    --tone: var(--ck-color-success);
+    --tone-soft: var(--ck-tint-success);
+    --tone-text: var(--ck-color-text);
+  }
+  :host(.tone-reward) {
+    --tone: var(--ck-color-reward);
+    --tone-soft: var(--ck-tint-reward);
+    --tone-text: var(--ck-color-text);
+  }
+  :host(.tone-danger) {
+    --tone: var(--ck-color-danger);
+    --tone-soft: var(--ck-tint-danger);
+    --tone-text: var(--ck-color-text);
+  }
+  :host(.tone-magic) {
+    --tone: var(--ck-color-magic);
+    --tone-soft: var(--ck-tint-magic);
+    --tone-text: var(--ck-color-text);
+  }
+  :host(.tone-info) {
+    --tone: var(--ck-color-info);
+    --tone-soft: var(--ck-tint-info);
+    --tone-text: var(--ck-color-text);
+  }
+  :host(.tone-neutral) {
+    --tone: var(--ck-color-text-muted);
+    --tone-soft: var(--ck-color-surface-muted);
+    --tone-text: var(--ck-color-text);
+  }
+}

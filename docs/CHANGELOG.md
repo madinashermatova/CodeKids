@@ -12,3 +12,16 @@
 - Added `docs/ARCHITECTURE.md`, `docs/DATABASE.md` (proposal), `docs/API.md` (conventions).
 - Scaffolded `frontend/` — Angular 22.1, standalone, zoneless, SCSS, routing, Vitest, prefix `ck`.
   Replaced the CLI welcome page with a bare `<router-outlet />`.
+
+## 2026-12-12 — Phase 1 (tasks 1.6–1.8)
+- Dependencies: `@fontsource-variable/plus-jakarta-sans` 5.3.1, `@fontsource-variable/inter`
+  5.3.1 (OFL, self-hosted fonts), `@lucide/angular` 1.91.0 (ISC; the older `lucide-angular`
+  package only supports Angular ≤21).
+- Design tokens (`styles/_tokens.scss`), base styles, breakpoints and tone mixins; global
+  reduced-motion handling. `docs/DESIGN_SYSTEM.md` with computed WCAG contrast ratios.
+- Font check: Uzbek `ʻ` (U+02BB) supported by both fonts; Plus Jakarta Sans lacks basic
+  Cyrillic → display stack falls back to Inter for Russian.
+- Shared UI: Button, Card, ProgressBar, Badge, Avatar (placeholder art), StatTile + tests.
+- Student layout shell: sidebar/drawer, top bar, bottom tab bar, skip link; prototype routes with
+  a "coming soon" page per section; mock current student in `src/app/mock/`.
+- Root `test:frontend` now runs once (`--watch=false`). `.claude/launch.json` for the dev server.

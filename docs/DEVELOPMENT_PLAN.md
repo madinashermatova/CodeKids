@@ -6,7 +6,7 @@ Legend: ✅ done · 🔄 in progress · ⏸ awaiting approval · ⬜ not started
 
 **Phase 1 — Architecture & design system: 🔄 in progress** (approved 2026-12-12, with
 decisions D1–D4: local PostgreSQL, git init, Prisma 7.x, npm-workspaces monorepo).
-Last completed task: 1.5 Angular scaffold. Next task: 1.6 Design tokens & typography.
+Last completed task: 1.8 Student layout shell. Next task: 1.9 Screen 1 — Student Dashboard.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -20,9 +20,9 @@ Part A — foundations
 - ✅ 1.3 `docs/DATABASE.md` (entity model, relations, indexes, constraints) — ⏸ review before first migration
 - ✅ 1.4 `docs/API.md` conventions (REST paths, error format, pagination, auth headers)
 - ✅ 1.5 Scaffold Angular app (standalone, SCSS, routing) — builds clean
-- ⬜ 1.6 Design tokens, typography (self-hosted fonts, Uzbek glyph check), `docs/DESIGN_SYSTEM.md`
-- ⬜ 1.7 Core UI components (button, card, progress bar, badge, avatar, stat tile, sidebar)
-- ⬜ 1.8 Student layout shell (sidebar + mobile nav)
+- ✅ 1.6 Design tokens, typography (self-hosted fonts, Uzbek glyph check), `docs/DESIGN_SYSTEM.md`
+- ✅ 1.7 Core UI components (button, card, progress bar, badge, avatar, stat tile, sidebar)
+- ✅ 1.8 Student layout shell (sidebar + mobile nav)
 
 Part B — prototype (frontend only, labelled mock data in `features/*/mock/`)
 - ⬜ 1.9 Screen 1: Student Dashboard

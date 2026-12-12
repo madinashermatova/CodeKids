@@ -1,0 +1,93 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ck-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ck-radius-control);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  transition:
+    background-color var(--ck-duration-fast) var(--ck-ease-out),
+    border-color var(--ck-duration-fast) var(--ck-ease-out),
+    box-shadow var(--ck-duration-fast) var(--ck-ease-out),
+    transform var(--ck-duration-fast) var(--ck-ease-out);
+}
+
+:host(:active:not([disabled])) {
+  transform: translateY(1px) scale(0.98);
+}
+
+:host([disabled]),
+:host([aria-disabled='true']) {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+:host(:focus-visible) {
+  border-radius: var(--ck-radius-control);
+}
+
+// Sizes
+:host(.size-sm) {
+  height: 36px;
+  padding: 0 var(--ck-space-3);
+  font-size: var(--ck-text-sm);
+}
+:host(.size-md) {
+  height: 44px;
+  padding: 0 var(--ck-space-5);
+  font-size: var(--ck-text-sm);
+}
+:host(.size-lg) {
+  height: 52px;
+  padding: 0 var(--ck-space-6);
+  font-size: var(--ck-text-md);
+}
+:host(.block) {
+  display: flex;
+  width: 100%;
+}
+
+// Variants
+:host(.variant-primary) {
+  background: var(--ck-color-primary);
+  color: var(--ck-color-primary-contrast);
+  box-shadow: var(--ck-shadow-primary);
+}
+:host(.variant-primary:hover) {
+  background: var(--ck-color-primary-hover);
+}
+
+:host(.variant-secondary) {
+  background: var(--ck-color-surface);
+  color: var(--ck-color-text);
+  border-color: var(--ck-color-border);
+  box-shadow: var(--ck-shadow-sm);
+}
+:host(.variant-secondary:hover) {
+  border-color: var(--ck-color-border-strong);
+  background: var(--ck-color-bg);
+}
+
+:host(.variant-ghost) {
+  background: transparent;
+  color: var(--ck-color-primary);
+}
+:host(.variant-ghost:hover) {
+  background: var(--ck-color-primary-soft);
+}
+
+:host(.variant-reward) {
+  background: var(--ck-color-reward);
+  color: var(--ck-color-ink);
+}
+:host(.variant-reward:hover) {
+  filter: brightness(0.96);
+}

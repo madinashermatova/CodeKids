@@ -1,0 +1,46 @@
+<aside class="sidebar" [class.open]="open()" id="student-nav" aria-label="Main navigation">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg [lucideIcon]="icons.logo" [size]="20" />
+    </span>
+    <span class="brand-name">CodeKids <span>Academy</span></span>
+    <button
+      type="button"
+      class="ck-icon-btn drawer-close"
+      aria-label="Close menu"
+      (click)="closeRequested.emit()"
+    >
+      <svg [lucideIcon]="icons.close" [size]="20" />
+    </button>
+  </div>
+
+  <nav>
+    <ul class="nav-list">
+      @for (item of nav; track item.path) {
+        <li>
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+          >
+            <svg [lucideIcon]="item.icon" [size]="20" />
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @let info = levelInfo();
+  <div class="level-card">
+    <div class="level-row">
+      <span class="level-label">Level {{ info.level }}</span>
+      <span class="level-xp ck-num">{{ info.xp }} / {{ info.xpForNextLevel }} XP</span>
+    </div>
+    <div class="level-track" aria-hidden="true">
+      <span class="level-fill" [style.width.%]="xpPercent()"></span>
+    </div>
+    <p class="level-hint">{{ info.xpForNextLevel - info.xp }} XP to level {{ info.level + 1 }}</p>
+  </div>
+</aside>

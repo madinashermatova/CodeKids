@@ -1,0 +1,32 @@
+:host {
+  display: block;
+  background: var(--ck-color-surface);
+  border: 1px solid var(--ck-color-border);
+  border-radius: var(--ck-radius-card);
+  box-shadow: var(--ck-shadow-sm);
+  min-width: 0;
+}
+
+:host(.pad-none) {
+  padding: 0;
+}
+:host(.pad-sm) {
+  padding: var(--ck-space-4);
+}
+:host(.pad-md) {
+  padding: var(--ck-space-6);
+}
+:host(.pad-lg) {
+  padding: var(--ck-space-8);
+}
+
+:host(.interactive) {
+  cursor: pointer;
+  transition:
+    transform var(--ck-duration-base) var(--ck-ease-out),
+    box-shadow var(--ck-duration-base) var(--ck-ease-out);
+}
+:host(.interactive:hover) {
+  transform: translateY(-2px);
+  box-shadow: var(--ck-shadow-md);
+}

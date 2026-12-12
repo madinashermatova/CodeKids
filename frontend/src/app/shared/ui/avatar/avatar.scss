@@ -1,0 +1,84 @@
+:host {
+  --c1: var(--ck-color-primary);
+  --c2: var(--ck-color-accent);
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: var(--ck-white);
+  background:
+    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.45), transparent 45%),
+    linear-gradient(145deg, var(--c2), var(--c1));
+  box-shadow:
+    inset 0 -3px 6px rgb(0 0 0 / 0.12),
+    0 0 0 2px var(--ck-color-surface);
+}
+
+:host(.size-sm) {
+  width: 32px;
+  height: 32px;
+}
+:host(.size-md) {
+  width: 44px;
+  height: 44px;
+}
+:host(.size-lg) {
+  width: 64px;
+  height: 64px;
+}
+:host(.size-xl) {
+  width: 96px;
+  height: 96px;
+}
+
+:host(.theme-robot) {
+  --c1: var(--ck-color-primary);
+  --c2: var(--ck-color-accent);
+}
+:host(.theme-coder-boy) {
+  --c1: var(--ck-color-ink);
+  --c2: var(--ck-color-primary);
+}
+:host(.theme-coder-girl) {
+  --c1: var(--ck-color-magic);
+  --c2: var(--ck-color-danger);
+}
+:host(.theme-fox) {
+  --c1: var(--ck-color-danger);
+  --c2: var(--ck-color-reward);
+}
+:host(.theme-cat) {
+  --c1: var(--ck-color-magic);
+  --c2: var(--ck-color-accent);
+}
+:host(.theme-astronaut) {
+  --c1: var(--ck-color-ink);
+  --c2: var(--ck-color-info);
+}
+:host(.theme-dragon) {
+  --c1: var(--ck-color-success);
+  --c2: var(--ck-color-info);
+}
+
+.level {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--ck-radius-pill);
+  background: var(--ck-color-reward);
+  color: var(--ck-color-ink);
+  font-family: var(--ck-font-display);
+  font-size: 11px;
+  font-weight: var(--ck-weight-extrabold);
+  box-shadow: 0 0 0 2px var(--ck-color-surface);
+}
+
+:host(.size-sm) .level {
+  display: none;
+}

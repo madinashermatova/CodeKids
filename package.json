@@ -10,7 +10,7 @@
   "scripts": {
     "start:frontend": "npm run start --workspace frontend",
     "build:frontend": "npm run build --workspace frontend",
-    "test:frontend": "npm run test --workspace frontend"
+    "test:frontend": "npm run test --workspace frontend -- --watch=false"
   },
   "engines": {
     "node": ">=22"

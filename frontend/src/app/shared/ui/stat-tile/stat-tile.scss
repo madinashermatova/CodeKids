@@ -1,0 +1,50 @@
+@use 'tones';
+
+@include tones.host-classes;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-3);
+  min-width: 0;
+}
+
+.well {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--ck-radius-control);
+  background: var(--tone-soft);
+  color: var(--tone);
+}
+
+:host(.tone-reward) .well {
+  color: var(--ck-color-ink);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-medium);
+  color: var(--ck-color-text-muted);
+}
+
+.value {
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-xl);
+  font-weight: var(--ck-weight-extrabold);
+  line-height: var(--ck-leading-tight);
+  color: var(--ck-color-text);
+}
+
+.hint {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}

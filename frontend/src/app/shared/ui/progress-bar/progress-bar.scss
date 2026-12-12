@@ -1,0 +1,34 @@
+@use 'tones';
+
+@include tones.host-classes;
+
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--ck-radius-pill);
+  background: var(--ck-color-surface-muted);
+}
+
+:host(.size-sm) {
+  height: 6px;
+}
+:host(.size-md) {
+  height: 10px;
+}
+:host(.size-lg) {
+  height: 14px;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tone);
+  transition: width var(--ck-duration-slow) var(--ck-ease-out);
+}
+
+:host(.tone-primary) .fill {
+  background: linear-gradient(90deg, var(--ck-color-primary), var(--ck-color-accent));
+}

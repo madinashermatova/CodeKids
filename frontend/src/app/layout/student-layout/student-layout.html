@@ -1,0 +1,64 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<div class="shell">
+  @if (drawerOpen()) {
+    <div class="scrim" (click)="closeDrawer()" aria-hidden="true"></div>
+  }
+
+  <ck-student-sidebar
+    [open]="drawerOpen()"
+    [levelInfo]="student"
+    (closeRequested)="closeDrawer()"
+  />
+
+  <div class="main-col">
+    <header class="topbar">
+      <button
+        type="button"
+        class="ck-icon-btn menu-btn"
+        aria-label="Open menu"
+        aria-controls="student-nav"
+        [attr.aria-expanded]="drawerOpen()"
+        (click)="toggleDrawer()"
+      >
+        <svg [lucideIcon]="icons.menu" [size]="22" />
+      </button>
+
+      <h1 class="page-title">{{ pageTitle() }}</h1>
+
+      <div class="topbar-actions">
+        <button
+          type="button"
+          class="ck-icon-btn notify-btn"
+          [attr.aria-label]="'Notifications, ' + student.unreadNotifications + ' unread'"
+        >
+          <svg [lucideIcon]="icons.bell" [size]="20" />
+          @if (student.unreadNotifications > 0) {
+            <span class="dot" aria-hidden="true"></span>
+          }
+        </button>
+
+        <div class="user-chip">
+          <ck-avatar [name]="student.displayName" [theme]="student.avatarTheme" [level]="student.level" />
+          <span class="user-text">
+            <span class="user-name">{{ student.displayName }}</span>
+            <span class="user-level ck-num">Level {{ student.level }} · {{ student.xp }} XP</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+
+  <nav class="tabbar" aria-label="Quick navigation">
+    @for (item of tabNav; track item.path) {
+      <a class="tab" [routerLink]="item.path" [attr.aria-label]="item.label" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <svg [lucideIcon]="item.icon" [size]="22" />
+        <span>{{ item.shortLabel }}</span>
+      </a>
+    }
+  </nav>
+</div>

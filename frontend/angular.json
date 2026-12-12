@@ -30,8 +30,15 @@
               }
             ],
             "styles": [
+              "@fontsource-variable/plus-jakarta-sans/index.css",
+              "@fontsource-variable/inter/index.css",
               "src/styles.scss"
-            ]
+            ],
+            "stylePreprocessorOptions": {
+              "includePaths": [
+                "src/styles"
+              ]
+            }
           },
           "configurations": {
             "production": {

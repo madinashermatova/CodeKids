@@ -1,0 +1,134 @@
+// CodeKids Academy design tokens — the ONLY place raw colour/size values may appear.
+// Components use the CSS custom properties below (var(--ck-…)), never literal values.
+// Documented in docs/DESIGN_SYSTEM.md.
+
+:root {
+  // ── Brand palette (from docs/PROJECT_SPEC.md §10.1) ─────────────────────
+  --ck-blue-600: #2563eb; // Primary Blue
+  --ck-navy-950: #172554; // Deep Navy
+  --ck-blue-400: #60a5fa; // Sky Blue
+  --ck-blue-50: #eff6ff; // Light Blue
+  --ck-white: #ffffff;
+  --ck-slate-50: #f8fafc; // Main Background
+  --ck-slate-900: #0f172a; // Primary Text
+  --ck-slate-500: #64748b; // Secondary Text
+  --ck-green-500: #22c55e; // Success Green
+  --ck-amber-400: #fbbf24; // Reward Gold
+  --ck-rose-400: #fb7185; // Coral
+  --ck-violet-500: #8b5cf6; // Violet
+  --ck-cyan-500: #06b6d4; // Cyan
+
+  // Supporting neutrals (derived, used for borders/dividers/hover surfaces)
+  --ck-slate-100: #f1f5f9;
+  --ck-slate-200: #e2e8f0;
+  --ck-slate-300: #cbd5e1;
+  --ck-blue-100: #dbeafe;
+  --ck-blue-700: #1d4ed8;
+
+  // ── Semantic colours (components use these) ──────────────────────────────
+  --ck-color-primary: var(--ck-blue-600);
+  --ck-color-primary-hover: var(--ck-blue-700);
+  --ck-color-primary-soft: var(--ck-blue-50);
+  --ck-color-primary-contrast: var(--ck-white);
+  --ck-color-accent: var(--ck-blue-400);
+  --ck-color-ink: var(--ck-navy-950);
+
+  --ck-color-bg: var(--ck-slate-50);
+  --ck-color-surface: var(--ck-white);
+  --ck-color-surface-muted: var(--ck-slate-100);
+  --ck-color-border: var(--ck-slate-200);
+  --ck-color-border-strong: var(--ck-slate-300);
+
+  --ck-color-text: var(--ck-slate-900);
+  --ck-color-text-muted: var(--ck-slate-500);
+  --ck-color-text-inverse: var(--ck-white);
+
+  --ck-color-success: var(--ck-green-500);
+  --ck-color-reward: var(--ck-amber-400);
+  --ck-color-danger: var(--ck-rose-400);
+  --ck-color-magic: var(--ck-violet-500);
+  --ck-color-info: var(--ck-cyan-500);
+
+  // Soft tints for accent backgrounds (12% of the accent over white)
+  --ck-tint-success: color-mix(in srgb, var(--ck-green-500) 12%, white);
+  --ck-tint-reward: color-mix(in srgb, var(--ck-amber-400) 16%, white);
+  --ck-tint-danger: color-mix(in srgb, var(--ck-rose-400) 12%, white);
+  --ck-tint-magic: color-mix(in srgb, var(--ck-violet-500) 12%, white);
+  --ck-tint-info: color-mix(in srgb, var(--ck-cyan-500) 12%, white);
+
+  --ck-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ck-blue-600) 35%, transparent);
+
+  // ── Typography ───────────────────────────────────────────────────────────
+  // Plus Jakarta Sans has no basic Cyrillic; Inter is listed second so Russian
+  // glyphs fall back to Inter per-character. Both cover Uzbek Latin (U+02BB ʻ).
+  --ck-font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, sans-serif;
+  --ck-font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ck-font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+
+  // Type scale (1.2 minor third, 16px base)
+  --ck-text-xs: 0.75rem; // 12
+  --ck-text-sm: 0.875rem; // 14
+  --ck-text-md: 1rem; // 16
+  --ck-text-lg: 1.125rem; // 18
+  --ck-text-xl: 1.375rem; // 22
+  --ck-text-2xl: 1.75rem; // 28
+  --ck-text-3xl: 2.125rem; // 34
+
+  --ck-weight-regular: 400;
+  --ck-weight-medium: 500;
+  --ck-weight-semibold: 600;
+  --ck-weight-bold: 700;
+  --ck-weight-extrabold: 800;
+
+  --ck-leading-tight: 1.2;
+  --ck-leading-normal: 1.5;
+
+  // ── Spacing (4px grid) ───────────────────────────────────────────────────
+  --ck-space-1: 0.25rem;
+  --ck-space-2: 0.5rem;
+  --ck-space-3: 0.75rem;
+  --ck-space-4: 1rem;
+  --ck-space-5: 1.25rem;
+  --ck-space-6: 1.5rem;
+  --ck-space-8: 2rem;
+  --ck-space-10: 2.5rem;
+  --ck-space-12: 3rem;
+
+  // ── Radii ────────────────────────────────────────────────────────────────
+  --ck-radius-sm: 8px;
+  --ck-radius-control: 12px; // buttons, inputs
+  --ck-radius-card: 18px; // cards (spec: 16–20px)
+  --ck-radius-lg: 24px;
+  --ck-radius-pill: 999px;
+
+  // ── Elevation (soft, blue-tinted shadows) ────────────────────────────────
+  --ck-shadow-sm: 0 1px 2px rgb(23 37 84 / 0.06);
+  --ck-shadow-md: 0 4px 16px -4px rgb(23 37 84 / 0.1), 0 1px 3px rgb(23 37 84 / 0.06);
+  --ck-shadow-lg: 0 16px 40px -12px rgb(23 37 84 / 0.18);
+  --ck-shadow-primary: 0 8px 20px -8px color-mix(in srgb, var(--ck-blue-600) 60%, transparent);
+
+  // ── Motion ───────────────────────────────────────────────────────────────
+  --ck-duration-fast: 150ms;
+  --ck-duration-base: 200ms;
+  --ck-duration-slow: 250ms;
+  --ck-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ck-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  // ── Layout ───────────────────────────────────────────────────────────────
+  --ck-sidebar-width: 256px;
+  --ck-topbar-height: 72px;
+  --ck-content-max: 1280px;
+  --ck-gutter: var(--ck-space-4);
+
+  --ck-z-sticky: 10;
+  --ck-z-nav: 20;
+  --ck-z-overlay: 40;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ck-duration-fast: 0ms;
+    --ck-duration-base: 0ms;
+    --ck-duration-slow: 0ms;
+  }
+}

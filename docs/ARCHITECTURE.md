@@ -54,11 +54,14 @@ src/styles/    tokens, typography, base, utilities
 
 Rules: presentation components receive data via inputs; feature-level "page" components talk
 to feature services; services talk to the API. Mock data for the Phase 1 prototype lives only
-in `features/<feature>/mock/` files named `*.mock.ts` and is removed when the real API lands.
+in `*.mock.ts` files — `features/<feature>/mock/` for feature data and `src/app/mock/` for
+cross-feature data (e.g. the current student) — each headed with a ⚠️ MOCK comment, and is
+removed when the real API lands.
 
 ### i18n
-Runtime translation keys from day one (all user-facing strings go through a translation pipe /
-service with an `en` dictionary). Uzbek (`uz-Latn`) and Russian (`ru`) dictionaries added
+All user-facing strings will go through translation keys with an `en` dictionary. The Phase 1
+prototype uses English literals; they are moved to keys when the i18n library is chosen at the
+start of Phase 2. Uzbek (`uz-Latn`) and Russian (`ru`) dictionaries added
 later without code changes. **[decision, Phase 2]** library choice: Angular built-in `$localize`
 (build-time, one bundle per locale) vs a runtime library (`@jsverse/transloco`). Recommendation:
 Transloco — runtime language switching suits a children's platform where a parent may switch.

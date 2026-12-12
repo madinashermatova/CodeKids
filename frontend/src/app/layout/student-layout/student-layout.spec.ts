@@ -1,0 +1,57 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { routes } from '../../app.routes';
+import { STUDENT_NAV } from './student-nav';
+
+describe('StudentLayout', () => {
+  async function setup(url: string) {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    return { harness, el: harness.routeNativeElement as HTMLElement };
+  }
+
+  it('redirects the root URL to the dashboard', async () => {
+    const { harness } = await setup('/');
+    expect(TestBed.inject(Router).url).toBe('/dashboard');
+    expect(harness.routeNativeElement?.querySelector('.page-title')?.textContent).toBe('Dashboard');
+  });
+
+  it('renders every student navigation item in the sidebar', async () => {
+    const { el } = await setup('/dashboard');
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('.nav-link'));
+    expect(links.map((a) => a.textContent?.trim())).toEqual(STUDENT_NAV.map((n) => n.label));
+  });
+
+  it('marks the active link with aria-current and updates the page title', async () => {
+    const { harness, el } = await setup('/leaderboard');
+    await harness.fixture.whenStable();
+    const active = el.querySelector('.nav-link.active');
+    expect(active?.textContent?.trim()).toBe('Leaderboard');
+    expect(active?.getAttribute('aria-current')).toBe('page');
+    expect(el.querySelector('.page-title')?.textContent).toBe('Leaderboard');
+  });
+
+  it('opens and closes the mobile drawer', async () => {
+    const { harness, el } = await setup('/dashboard');
+    const menuBtn = el.querySelector<HTMLButtonElement>('.menu-btn')!;
+    const sidebar = el.querySelector('.sidebar')!;
+    expect(menuBtn.getAttribute('aria-expanded')).toBe('false');
+
+    menuBtn.click();
+    await harness.fixture.whenStable();
+    expect(sidebar.classList).toContain('open');
+    expect(menuBtn.getAttribute('aria-expanded')).toBe('true');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await harness.fixture.whenStable();
+    expect(sidebar.classList).not.toContain('open');
+  });
+
+  it('shows only tab-bar items in the bottom navigation', async () => {
+    const { el } = await setup('/dashboard');
+    const tabs = Array.from(el.querySelectorAll('.tab')).map((t) => t.textContent?.trim());
+    expect(tabs).toEqual(STUDENT_NAV.filter((n) => n.inTabBar).map((n) => n.shortLabel));
+  });
+});

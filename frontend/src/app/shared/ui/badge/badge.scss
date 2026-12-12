@@ -1,0 +1,18 @@
+@use 'tones';
+
+@include tones.host-classes;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  height: 24px;
+  padding: 0 var(--ck-space-2);
+  border-radius: var(--ck-radius-pill);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-bold);
+  white-space: nowrap;
+}
