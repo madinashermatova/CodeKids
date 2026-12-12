@@ -1,0 +1,152 @@
+# Architecture
+
+Status: Phase 1 draft (approved direction: npm-workspaces monorepo, Angular + NestJS +
+PostgreSQL + Prisma 7.x). Items marked **[decision]** still need Product Owner sign-off when
+their phase starts.
+
+## 1. System overview
+
+```
+ Browser (Angular SPA)
+   │  HTTPS, JSON (REST /api/v1)
+   │  access token: Authorization: Bearer (memory only)
+   │  refresh token: httpOnly Secure SameSite=Strict cookie
+   ▼
+ NestJS API ──────────► PostgreSQL (Prisma 7.x, migrations)
+   │
+   └──────────────────► Video provider (configurable adapter; metadata only in DB)
+```
+
+- The SPA never decides anything business-critical; it renders state returned by the API.
+- Video bytes never touch PostgreSQL.
+- Coding games execute **in the browser** inside a constrained interpreter (no server-side
+  execution of student programs). The server only validates and records results.
+
+## 2. Repository
+
+```
+frontend/                 Angular 22 app
+backend/                  NestJS 12 app          (Phase 2)
+packages/shared/          API contract types     (Phase 2)
+docs/
+```
+
+`packages/shared` contains only TypeScript types/enums (no runtime logic) so both apps compile
+against the same request/response shapes.
+
+## 3. Frontend (Angular)
+
+- Standalone components, Angular Router with lazy-loaded feature routes, SCSS, **signals** for
+  local/component state, `HttpClient` with functional interceptors, Reactive Forms.
+- `OnPush`-style rendering via signals; zoneless change detection (Angular 22 default for new
+  apps) unless a library requires zone.js.
+
+```
+src/app/
+  core/        auth (session service, token store), guards (auth, role), interceptors
+               (auth header, refresh-on-401, error), services (api base), models
+  shared/      ui/ (button, card, progress, badge, avatar, stat-tile…), directives, pipes
+  features/    auth, student-dashboard, courses, lessons, quizzes, coding-games,
+               leaderboard, rewards, profile, admin
+  layout/      student-layout, admin-layout
+src/styles/    tokens, typography, base, utilities
+```
+
+Rules: presentation components receive data via inputs; feature-level "page" components talk
+to feature services; services talk to the API. Mock data for the Phase 1 prototype lives only
+in `features/<feature>/mock/` files named `*.mock.ts` and is removed when the real API lands.
+
+### i18n
+Runtime translation keys from day one (all user-facing strings go through a translation pipe /
+service with an `en` dictionary). Uzbek (`uz-Latn`) and Russian (`ru`) dictionaries added
+later without code changes. **[decision, Phase 2]** library choice: Angular built-in `$localize`
+(build-time, one bundle per locale) vs a runtime library (`@jsverse/transloco`). Recommendation:
+Transloco — runtime language switching suits a children's platform where a parent may switch.
+
+## 4. Backend (NestJS)
+
+Module per domain: `auth, users, students, courses, modules, lessons, videos, quizzes,
+attempts, progress, gamification, rewards, leaderboard, coding-games, analytics, audit`, plus
+`common` (filters, interceptors, decorators, pipes), `config` (validated env), `database`
+(Prisma service).
+
+- Controllers: routing, DTO validation, auth decorators only.
+- Services: all business rules; transactions via `prisma.$transaction`.
+- Global: `ValidationPipe({ whitelist, forbidNonWhitelisted, transform })`, `helmet`,
+  `@nestjs/throttler`, strict CORS (configured origin list), exception filter producing the
+  error format in `docs/API.md`.
+- Config validated at boot; the app refuses to start with missing secrets.
+
+## 5. Authentication & authorization
+
+- Login with **username + password** (students need no email — less child PII).
+- Hashing: **Argon2id**.
+- Access token: JWT, 15 min, held in memory on the client.
+- Refresh token: random 256-bit value, stored **hashed** in `Session` table, sent as httpOnly
+  cookie scoped to `/api/v1/auth`, rotated on every refresh; reuse of an old token revokes the
+  whole session family.
+- Deactivation or admin password reset deletes all sessions → user is logged out immediately.
+- Roles: `SUPER_ADMIN`, `STUDENT`. `@Roles()` + `RolesGuard` on every admin route; default-deny
+  global auth guard (`@Public()` only on login/refresh).
+- Single SUPER_ADMIN created by a seed script from env vars; there is **no** registration
+  endpoint for any role. The DB enforces at most one SUPER_ADMIN (partial unique index).
+- Login rate-limited per IP + username; generic error message ("invalid credentials").
+- Audit log entries for admin actions (create/edit/deactivate student, reset password,
+  publish content, change rules).
+
+## 6. Video progress (server-validated)
+
+Goal: a student cannot mark a video as watched by seeking to the end or by sending one fake
+request.
+
+- Video is split into fixed **segments** (e.g. 10 s). The player sends a **heartbeat** every
+  ~10 s with `{ lessonId, position, playing, playbackRate }`.
+- The server credits a segment only if the time since that viewing session's previous
+  heartbeat is plausible for the distance covered (≤ position delta / max allowed rate + small
+  tolerance). Seeking forward credits nothing.
+- Watched segments are stored as a compact bitmap per (student, video, watch-cycle).
+- "Watched" = credited coverage ≥ **90%** of segments (configurable). Last position is stored
+  separately for resume.
+- **Rewatch** after a locked attempt set opens a new watch-cycle with an empty bitmap; the same
+  coverage rule applies.
+- This is deterrence, not DRM: a determined user could script heartbeats in real time, but they
+  would still have to spend the full real duration.
+
+## 7. Video provider **[decision, Phase 3]**
+
+`VideoProvider` adapter interface (`getPlaybackUrl`, `getDuration`, …). Implementations:
+`external-url` (dev: MP4 file URL / unlisted YouTube) first; Cloudflare Stream, Bunny Stream,
+or S3-compatible storage later, only after approval. DB stores `provider` + `providerRef`.
+
+## 8. Quiz engine (summary)
+
+- Questions delivered without correctness data.
+- `POST /attempts` (start) and `POST /attempts/:id/submit` run in a serializable transaction:
+  check lock state, attempt count in current set, grade server-side, persist answers, update
+  lesson completion and award XP atomically.
+- Uniqueness: `(studentId, quizId, attemptSet, attemptNumber)`.
+- Rules (pass %, attempts per set, rewatch coverage) stored per quiz with global defaults.
+
+## 9. Gamification (summary)
+
+- Append-only `XpTransaction` ledger with unique `(studentId, sourceType, sourceId)` →
+  idempotent awards.
+- Level derived from total XP and a configurable `Level` threshold table.
+- Achievements evaluated by rule handlers after domain events (lesson completed, quiz passed…).
+
+## 10. Leaderboard **[decision, Phase 7]**
+
+Ranking formula proposed and approved before implementation. Public leaderboard DTO contains
+only: rank, publicDisplayName, avatar config, level, XP, badge indicators.
+
+## 11. Coding games **[decision, Phase 8]**
+
+Blockly (framework-agnostic, Apache-2.0) in the browser. Blocks compile to a small JSON
+instruction list executed by our own step interpreter (no `eval`, no generated JS), with step
+and loop limits. Server validates level completion by replaying the instruction list against
+the level definition.
+
+## 12. Environments
+
+- `development`: local PostgreSQL, `.env` (git-ignored) based on `.env.example`.
+- `production`: **[decision, Phase 10]**.
