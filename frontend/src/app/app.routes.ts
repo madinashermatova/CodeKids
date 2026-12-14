@@ -19,7 +19,14 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/dashboard/admin-dashboard').then((m) => m.AdminDashboardPage), data: { title: 'Dashboard' }, title: 'Admin · CodeKids Academy' },
-      { path: 'students', loadComponent: comingSoon, data: { title: 'Students' }, title: 'Students · Admin · CodeKids Academy' },
+      {
+        path: 'students',
+        children: [
+          { path: '', loadComponent: () => import('./features/admin/students/students-list').then((m) => m.StudentsListPage), data: { title: 'Students' }, title: 'Students · Admin · CodeKids Academy' },
+          { path: 'new', loadComponent: () => import('./features/admin/students/student-create').then((m) => m.StudentCreatePage), data: { title: 'New student' }, title: 'New student · Admin · CodeKids Academy' },
+          { path: ':id', loadComponent: () => import('./features/admin/students/student-detail').then((m) => m.StudentDetailPage), data: { title: 'Student' }, title: 'Student · Admin · CodeKids Academy' },
+        ],
+      },
       { path: 'courses', loadComponent: comingSoon, data: { title: 'Courses' }, title: 'Courses · Admin · CodeKids Academy' },
       { path: 'audit', loadComponent: comingSoon, data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
       { path: '**', redirectTo: '' },

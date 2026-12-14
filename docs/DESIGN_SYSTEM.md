@@ -186,6 +186,25 @@ Route `/leaderboard` (`features/leaderboard/leaderboard-page`).
   times, and a "Learning statistics" card that says plainly the numbers arrive in Phases 4–6.
   Loading text, error card with "Try again". No sample data in the admin area.
 
+## Forms (task 3.4)
+
+Global classes in `src/styles/_forms.scss`: `.ck-field` (label + control + hint/error),
+`.ck-label`, `.ck-optional`, `.ck-input` (inputs and selects, 44px high, `aria-invalid`
+shows the danger border), `.ck-hint`, `.ck-field-error` (text colour + danger bullet, never
+colour alone), `.ck-notice` (+ `.error`, `.success`) for messages above a form. Each error is
+linked to its control with `aria-describedby` or announced with `role="alert"`.
+
+## Admin students screens (task 3.4)
+
+- List: search (300 ms debounce), status and sort selects, "New student"; table scrolls
+  inside its frame on small screens; "Showing x–y of n" + Previous/Next. Filters live in the
+  URL. Different empty states for "no students yet" and "no matches".
+- Create: two-column form (one column on phones); password choice "Generate an easy
+  password" (default) or "Type a password". After saving, a green credentials card shows the
+  username and password **once**, with a copy button.
+- Detail: Details form on the left, Account card on the right (≥1280px). Deactivate and reset
+  password ask for confirmation inline (no modal) and say what happens to the student.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the

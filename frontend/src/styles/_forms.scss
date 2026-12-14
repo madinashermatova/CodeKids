@@ -1,0 +1,84 @@
+// Shared form controls for admin screens (docs/DESIGN_SYSTEM.md "Forms").
+// Usage: <div class="ck-field"><label class="ck-label" for="x">…</label>
+//          <input class="ck-input" id="x" />  <p class="ck-field-error">…</p></div>
+
+.ck-field {
+  display: grid;
+  gap: var(--ck-space-2);
+  min-width: 0;
+}
+
+.ck-label {
+  font-weight: var(--ck-weight-semibold);
+}
+
+.ck-optional {
+  font-weight: normal;
+  color: var(--ck-color-text-muted);
+}
+
+.ck-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--ck-space-3);
+  border: 1px solid var(--ck-color-border-strong);
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-surface);
+  color: var(--ck-color-text);
+
+  &:focus-visible {
+    border-color: var(--ck-color-primary);
+    box-shadow: var(--ck-focus-ring);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--ck-color-danger);
+  }
+
+  &:disabled {
+    background: var(--ck-color-surface-muted);
+  }
+}
+
+.ck-hint {
+  margin: 0;
+  font-size: var(--ck-text-sm);
+  color: var(--ck-color-text-muted);
+}
+
+.ck-field-error {
+  margin: 0;
+  font-size: var(--ck-text-sm);
+  color: var(--ck-color-text);
+
+  &::before {
+    content: '• ';
+    color: var(--ck-color-danger);
+  }
+}
+
+// Inline notice: info by default, .error / .success variants. Pair with role="alert"/"status".
+.ck-notice {
+  display: flex;
+  gap: var(--ck-space-2);
+  align-items: flex-start;
+  padding: var(--ck-space-3) var(--ck-space-4);
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-primary-soft);
+  color: var(--ck-color-ink);
+
+  > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  &.error {
+    background: var(--ck-tint-danger);
+    color: var(--ck-color-text);
+  }
+
+  &.success {
+    background: var(--ck-tint-success);
+    color: var(--ck-color-text);
+  }
+}

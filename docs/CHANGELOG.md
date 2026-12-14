@@ -183,3 +183,12 @@
   "coming soon" until 3.4 / 3.7 / 3.10. The 2.7 placeholder `AdminHome` was replaced.
 - Frontend tests: admin area (7). Verified in the browser against the `_test` database with
   generated test accounts (desktop 1440px and mobile 375px, no console errors).
+
+## 2026-12-14 — Phase 3 (task 3.4)
+- Admin students UI on the real `/admin/students` API: list (search, status, sort,
+  pagination in the URL), create (generated password shown once, or typed), detail (edit,
+  deactivate/activate with confirmation, password reset). Server field errors (e.g.
+  `USERNAME_TAKEN`, password policy) are shown next to the field.
+- Global form styles `src/styles/_forms.scss`.
+- Frontend tests: students (14). Verified in the browser against the `_test` database with
+  generated test accounts (create, open, deactivate, filter; 1440px and 375px).

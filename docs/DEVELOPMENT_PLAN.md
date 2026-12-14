@@ -10,7 +10,7 @@ screens accepted by the Product Owner 2026-12-14).
 (approved 2026-12-14 with decisions P2-1 auth strategy, P2-2 dependencies, P2-3 first migration,
 P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 **Phase 3 — Admin panel: 🔄 in progress** (approved 2026-12-14 with decisions P3-1…P3-7).
-Last completed task: 3.3 Admin layout + dashboard. Next task: 3.4 Students UI.
+Last completed task: 3.4 Students UI. Next task: 3.5 Courses/modules/lessons API.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -63,7 +63,7 @@ to the dev database.
   Question, AnswerOption) + DB constraint tests
 - ✅ 3.2 Admin students API (list/search/paginate, create, edit, activate/deactivate, reset password, audit)
 - ✅ 3.3 Admin layout + dashboard (real counts)
-- ⬜ 3.4 Students UI
+- ✅ 3.4 Students UI
 - ⬜ 3.5 Courses/modules/lessons API (CRUD, ordering, prerequisites with cycle check, publish rules)
 - ⬜ 3.6 Video provider adapter + attach video API
 - ⬜ 3.7 Courses/modules/lessons UI

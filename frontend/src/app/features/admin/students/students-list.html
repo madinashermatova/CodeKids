@@ -1,0 +1,107 @@
+<div class="toolbar">
+  <div class="search">
+    <label class="ck-visually-hidden" for="student-search">Search students</label>
+    <svg [lucideIcon]="icons.search" [size]="18" aria-hidden="true" />
+    <input
+      id="student-search"
+      class="ck-input"
+      type="search"
+      placeholder="Search name or username"
+      maxlength="64"
+      autocomplete="off"
+      [value]="searchText()"
+      (input)="onSearch($any($event.target).value)"
+    />
+  </div>
+
+  <label class="ck-visually-hidden" for="student-status">Status</label>
+  <select id="student-status" class="ck-input" (change)="onStatus($any($event.target).value)">
+    <option value="all" [selected]="q().status === 'all'">All students</option>
+    <option value="active" [selected]="q().status === 'active'">Active</option>
+    <option value="inactive" [selected]="q().status === 'inactive'">Deactivated</option>
+  </select>
+
+  <label class="ck-visually-hidden" for="student-sort">Sort</label>
+  <select id="student-sort" class="ck-input" (change)="onSort($any($event.target).value)">
+    @for (s of sorts; track s.value) {
+      <option [value]="s.value" [selected]="q().sort === s.value">{{ s.label }}</option>
+    }
+  </select>
+
+  <a ckButton routerLink="new" class="add">
+    <svg [lucideIcon]="icons.add" [size]="18" /> New student
+  </a>
+</div>
+
+@if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()">
+      <svg [lucideIcon]="icons.retry" [size]="16" /> Try again
+    </button>
+  </div>
+} @else if (page(); as p) {
+  @if (p.data.length === 0) {
+    <div class="empty">
+      @if (filtered()) {
+        <p>No students match these filters.</p>
+        <button ckButton variant="secondary" type="button" (click)="clearFilters()">Clear filters</button>
+      } @else {
+        <p>No students yet. Create the first account and hand the username and password to the student.</p>
+        <a ckButton routerLink="new"><svg [lucideIcon]="icons.add" [size]="18" /> New student</a>
+      }
+    </div>
+  } @else {
+    <div class="table-wrap" [attr.aria-busy]="loading()">
+      <table>
+        <caption class="ck-visually-hidden">Students</caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Username</th>
+            <th scope="col">Status</th>
+            <th scope="col">Last sign-in</th>
+            <th scope="col">Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of p.data; track s.id) {
+            <tr>
+              <td>
+                <a class="name" [routerLink]="s.id">{{ s.firstName }} {{ s.lastName }}</a>
+                <span class="sub">{{ s.publicDisplayName }}</span>
+              </td>
+              <td class="mono">{{ s.username }}</td>
+              <td>
+                @if (s.isActive) {
+                  <ck-badge tone="success">Active</ck-badge>
+                } @else {
+                  <ck-badge tone="neutral">Deactivated</ck-badge>
+                }
+              </td>
+              <td>{{ lastSeen(s.lastLoginAt) }}</td>
+              <td>{{ date(s.createdAt) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages">
+      @if (range(); as r) {
+        <p class="ck-muted" aria-live="polite">Showing {{ r.from }}–{{ r.to }} of {{ r.total }}</p>
+      }
+      <div class="pager-buttons">
+        <button ckButton variant="secondary" size="sm" type="button" [disabled]="p.meta.page <= 1" (click)="goToPage(p.meta.page - 1)">
+          <svg [lucideIcon]="icons.prev" [size]="16" /> Previous
+        </button>
+        <button ckButton variant="secondary" size="sm" type="button" [disabled]="!hasNext()" (click)="goToPage(p.meta.page + 1)">
+          Next <svg [lucideIcon]="icons.next" [size]="16" />
+        </button>
+      </div>
+    </nav>
+  }
+} @else {
+  <p class="ck-muted" role="status">Loading students…</p>
+}

@@ -1,0 +1,103 @@
+<a class="back" routerLink=".."><svg [lucideIcon]="icons.back" [size]="16" /> All students</a>
+
+@if (current(); as st) {
+  <header class="head">
+    <div>
+      <h2>{{ st.firstName }} {{ st.lastName }}</h2>
+      <p class="ck-muted">
+        <span class="mono">{{ st.username }}</span> · last sign-in {{ lastSeen(st.lastLoginAt) }}
+      </p>
+    </div>
+    @if (st.isActive) {
+      <ck-badge tone="success">Active</ck-badge>
+    } @else {
+      <ck-badge tone="neutral">Deactivated</ck-badge>
+    }
+  </header>
+
+  <div class="layout">
+    <ck-card padding="lg">
+      <h3>Details</h3>
+      @if (message(); as m) {
+        <p class="ck-notice" [class.success]="m.kind === 'success'" [class.error]="m.kind === 'error'"
+          [attr.role]="m.kind === 'error' ? 'alert' : 'status'">{{ m.text }}</p>
+      }
+      <ck-student-form mode="edit" [initial]="st" [busy]="saving()" [serverErrors]="errors()" (submitted)="save($event)" />
+    </ck-card>
+
+    <ck-card padding="lg" class="account">
+      <h3>Account</h3>
+
+      @if (accountError(); as err) {
+        <p class="ck-notice error" role="alert">{{ err }}</p>
+      }
+
+      @if (newPassword(); as pw) {
+        <ck-credentials-card heading="New password" [username]="st.username" [password]="pw" />
+      }
+      @if (passwordSet()) {
+        <p class="ck-notice success" role="status">Password changed. The student was signed out everywhere.</p>
+      }
+
+      <section aria-labelledby="status-h">
+        <h4 id="status-h">Sign-in access</h4>
+        @if (st.isActive) {
+          @if (confirm() === 'deactivate') {
+            <div class="confirm" role="group" aria-labelledby="deact-q">
+              <p id="deact-q">Deactivate {{ st.firstName }}? They are signed out on every device and cannot sign in until you activate the account again. Their progress is kept.</p>
+              <div class="row">
+                <button ckButton type="button" [disabled]="working()" (click)="setActive(false)">Deactivate</button>
+                <button ckButton variant="ghost" type="button" (click)="ask('none')">Cancel</button>
+              </div>
+            </div>
+          } @else {
+            <p class="ck-muted">The student can sign in.</p>
+            <button ckButton variant="secondary" type="button" (click)="ask('deactivate')">Deactivate account…</button>
+          }
+        } @else {
+          <p class="ck-muted">The student cannot sign in.</p>
+          <button ckButton type="button" [disabled]="working()" (click)="setActive(true)">Activate account</button>
+        }
+      </section>
+
+      <section aria-labelledby="pw-h">
+        <h4 id="pw-h">Password</h4>
+        @if (confirm() === 'reset') {
+          <div class="confirm" role="group" aria-labelledby="pw-q">
+            <p id="pw-q">Set a new password? {{ st.firstName }} is signed out everywhere and must use the new one.</p>
+            <label class="choice">
+              <input type="radio" name="pw-mode" [checked]="!typePassword()" (change)="typePassword.set(false)" />
+              Generate an easy password
+            </label>
+            <label class="choice">
+              <input type="radio" name="pw-mode" [checked]="typePassword()" (change)="typePassword.set(true)" />
+              Type a password
+            </label>
+            @if (typePassword()) {
+              <div class="ck-field">
+                <label class="ck-label" for="reset-pw">New password</label>
+                <input class="ck-input" id="reset-pw" type="text" autocomplete="new-password" maxlength="128"
+                  [value]="typedPassword()" (input)="typedPassword.set($any($event.target).value)" />
+                <p class="ck-hint">At least 8 characters, without the username.</p>
+              </div>
+            }
+            <div class="row">
+              <button ckButton type="button" [disabled]="working()" (click)="resetPassword()">Set new password</button>
+              <button ckButton variant="ghost" type="button" (click)="ask('none')">Cancel</button>
+            </div>
+          </div>
+        } @else {
+          <p class="ck-muted">Students who forget their password ask you to reset it.</p>
+          <button ckButton variant="secondary" type="button" (click)="ask('reset')">Reset password…</button>
+        }
+      </section>
+    </ck-card>
+  </div>
+} @else if (loadError(); as err) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span>{{ err }}</span>
+  </div>
+} @else {
+  <p class="ck-muted" role="status">Loading student…</p>
+}

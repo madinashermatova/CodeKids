@@ -1,0 +1,48 @@
+@use 'breakpoints' as bp;
+
+form {
+  display: grid;
+  gap: var(--ck-space-6);
+}
+
+.grid {
+  display: grid;
+  gap: var(--ck-space-5);
+
+  @include bp.up(md) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.mono {
+  font-family: var(--ck-font-mono);
+}
+
+.password {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: var(--ck-space-4);
+  border: 1px solid var(--ck-color-border);
+  border-radius: var(--ck-radius-card);
+}
+
+.choice {
+  display: flex;
+  gap: var(--ck-space-2);
+  align-items: center;
+  min-height: 32px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ck-color-primary);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ck-space-3);
+}

@@ -1,0 +1,79 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="grid">
+    <div class="ck-field">
+      <label class="ck-label" for="sf-first">First name</label>
+      <input class="ck-input" id="sf-first" formControlName="firstName" autocomplete="off"
+        [attr.aria-invalid]="!!problem('firstName')" [attr.aria-describedby]="problem('firstName') ? 'sf-first-err' : null" />
+      @if (problem('firstName'); as p) { <p class="ck-field-error" id="sf-first-err">{{ p }}</p> }
+    </div>
+
+    <div class="ck-field">
+      <label class="ck-label" for="sf-last">Last name</label>
+      <input class="ck-input" id="sf-last" formControlName="lastName" autocomplete="off"
+        [attr.aria-invalid]="!!problem('lastName')" [attr.aria-describedby]="problem('lastName') ? 'sf-last-err' : null" />
+      @if (problem('lastName'); as p) { <p class="ck-field-error" id="sf-last-err">{{ p }}</p> }
+    </div>
+
+    <div class="ck-field">
+      <label class="ck-label" for="sf-username">Username</label>
+      <input class="ck-input mono" id="sf-username" formControlName="username" autocomplete="off" autocapitalize="none" spellcheck="false"
+        [attr.aria-invalid]="!!problem('username')" aria-describedby="sf-username-hint" />
+      <p class="ck-hint" id="sf-username-hint">The student signs in with this. Example: aziza.k</p>
+      @if (problem('username'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+    </div>
+
+    <div class="ck-field">
+      <label class="ck-label" for="sf-display">Display name <span class="ck-optional">(optional)</span></label>
+      <input class="ck-input" id="sf-display" formControlName="publicDisplayName" autocomplete="off"
+        [attr.aria-invalid]="!!problem('publicDisplayName')" aria-describedby="sf-display-hint" />
+      <p class="ck-hint" id="sf-display-hint">Shown on the leaderboard. Leave empty for "First L.".</p>
+      @if (problem('publicDisplayName'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+    </div>
+
+    <div class="ck-field">
+      <label class="ck-label" for="sf-year">Birth year <span class="ck-optional">(optional)</span></label>
+      <input class="ck-input" id="sf-year" formControlName="birthYear" inputmode="numeric" maxlength="4" autocomplete="off"
+        [attr.aria-invalid]="!!problem('birthYear')" [attr.aria-describedby]="problem('birthYear') ? 'sf-year-err' : null" />
+      @if (problem('birthYear'); as p) { <p class="ck-field-error" id="sf-year-err">{{ p }}</p> }
+    </div>
+
+    <div class="ck-field">
+      <label class="ck-label" for="sf-locale">Language</label>
+      <select class="ck-input" id="sf-locale" formControlName="locale">
+        <option value="uz">Oʻzbekcha</option>
+        <option value="ru">Русский</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+  </div>
+
+  @if (mode() === 'create') {
+    <fieldset class="password">
+      <legend class="ck-label">Password</legend>
+      <label class="choice">
+        <input type="radio" name="sf-pw-mode" [checked]="!typePassword()" (change)="setTypePassword(false)" />
+        Generate an easy password <span class="ck-muted">(recommended — shown once after saving)</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="sf-pw-mode" [checked]="typePassword()" (change)="setTypePassword(true)" />
+        Type a password
+      </label>
+      @if (typePassword()) {
+        <div class="ck-field">
+          <label class="ck-label" for="sf-password">New password</label>
+          <input class="ck-input" id="sf-password" type="text" formControlName="password" autocomplete="new-password"
+            [attr.aria-invalid]="!!problem('password')" aria-describedby="sf-password-hint" />
+          <p class="ck-hint" id="sf-password-hint">At least 8 characters, without the username.</p>
+          @if (problem('password'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+        </div>
+      }
+    </fieldset>
+  }
+
+  <div class="actions">
+    <ng-content select="[formCancel]" />
+    <button ckButton type="submit" [disabled]="busy()" [attr.aria-busy]="busy()">
+      {{ busy() ? 'Saving…' : mode() === 'create' ? 'Create student' : 'Save changes' }}
+    </button>
+  </div>
+</form>

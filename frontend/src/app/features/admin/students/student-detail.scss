@@ -1,0 +1,92 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  justify-self: start;
+  min-height: 32px;
+  font-weight: var(--ck-weight-semibold);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+
+  h2 {
+    font-size: var(--ck-text-xl);
+  }
+}
+
+.mono {
+  font-family: var(--ck-font-mono);
+}
+
+.layout {
+  display: grid;
+  gap: var(--ck-space-5);
+  align-items: start;
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+h3 {
+  margin-bottom: var(--ck-space-4);
+  font-size: var(--ck-text-lg);
+}
+
+h4 {
+  font-size: var(--ck-text-md);
+}
+
+.ck-notice {
+  margin-bottom: var(--ck-space-4);
+}
+
+.account {
+  display: grid;
+  gap: var(--ck-space-5);
+
+  section {
+    display: grid;
+    gap: var(--ck-space-2);
+    justify-items: start;
+  }
+}
+
+.confirm {
+  display: grid;
+  gap: var(--ck-space-3);
+  width: 100%;
+  padding: var(--ck-space-4);
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-surface-muted);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-2);
+}
+
+.choice {
+  display: flex;
+  gap: var(--ck-space-2);
+  align-items: center;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ck-color-primary);
+  }
+}
