@@ -60,26 +60,45 @@ Append-only. Index `(entityType, entityId)`, `(createdAt)`.
 - Migrations: `npm run prisma:migrate --workspace backend` (dev),
   `npm run prisma:deploy --workspace backend` (other environments).
 
-## Phase 3 — content
+## Phase 3 — content ✅ (migration `20261214063000_content`, task 3.1)
 
-**Course** — `id, slug (unique), title, description, level, coverImage, status
-(DRAFT|PUBLISHED|ARCHIVED), sortOrder`.
-**CoursePrerequisite** — `courseId, prerequisiteId` (PK both; check `courseId <> prerequisiteId`).
-**Module** — `id, courseId, title, description, sortOrder, status`. Unique `(courseId, sortOrder)`
-deferrable for reordering.
-**Lesson** — `id, moduleId, title, description, objectives (text[]), estimatedMinutes,
-sortOrder, status, xpReward`.
-**Video** — `id, lessonId (unique), provider, providerRef, durationSeconds, segmentSeconds
-(default 10), requiredCoverage (default 0.90)`.
-**Quiz** — `id, lessonId (unique), passingScore (default 80), attemptsPerSet (default 3),
-shuffleQuestions, xpReward`.
-**Question** — `id, quizId, type (SINGLE|MULTIPLE|TRUE_FALSE|CODE_READING|OUTPUT|LOGIC),
-prompt, codeSnippet?, imageUrl?, explanation?, points (default 1), sortOrder`.
-**AnswerOption** — `id, questionId, text, isCorrect, sortOrder`. `isCorrect` never leaves the
-server before submission.
+Enums: `ContentStatus` (DRAFT|PUBLISHED|ARCHIVED) · `CourseLevel` (BEGINNER|INTERMEDIATE|ADVANCED)
+· `VideoProvider` (MP4_URL|YOUTUBE) · `QuestionType` (SINGLE_CHOICE|MULTIPLE_CHOICE|TRUE_FALSE|
+CODE_READING|OUTPUT_PREDICTION|LOGIC).
 
-Content translations (uz/ru) **[decision, later]**: either `*_Translation` tables keyed by
-locale or jsonb localized fields. Recommendation: translation tables.
+**Course** — `id, slug (citext, unique), title, description, level, coverImageUrl?, status,
+sortOrder, publishedAt?`. Slug `^[a-z0-9]+(-[a-z0-9]+)*$`, 2–60 chars. PUBLISHED ⇒ `publishedAt`
+set. Cover image https only.
+**CoursePrerequisite** — PK `(courseId, prerequisiteId)`; check `courseId <> prerequisiteId`;
+longer cycles are rejected by the service. `courseId` cascades, `prerequisiteId` RESTRICT (a
+course others depend on cannot be deleted).
+**Module** — `id, courseId, title, description, sortOrder, status`. Unique `(courseId, sortOrder)`.
+**Lesson** — `id, moduleId, title, description, objectives text[] (≤ 10, NOT NULL),
+estimatedMinutes (1–600), sortOrder, status, xpReward (0–1000)`. Unique `(moduleId, sortOrder)`.
+**Video** — `id, lessonId (unique), provider, providerRef, durationSeconds (1–21600),
+segmentSeconds (5–60, default 10), requiredCoverage (0.50–1.00, default 0.90)`. `providerRef`
+must match the provider: MP4_URL → `https://…`; YOUTUBE → 11-char video id. No video files in
+the database (P3-1).
+**Quiz** — `id, lessonId (unique), passingScore (1–100, default 80), attemptsPerSet (1–10,
+default 3), shuffleQuestions`. Quiz XP is decided with the XP ledger in Phase 6 (lesson
+`xpReward` covers completion for now).
+**Question** — `id, quizId, type, prompt, codeSnippet?, codeLanguage? (html|css|javascript|
+typescript, only with code), imageUrl? (https) + imageAlt (required with an image, P3-5),
+explanation?, points (1–10), sortOrder`. Unique `(quizId, sortOrder)`.
+**AnswerOption** — `id, questionId, text, isCorrect, sortOrder`. Unique `(questionId, sortOrder)`.
+`isCorrect` never leaves the server before submission. Per-type rules (exactly one correct
+option for single-choice, two options for true/false, …) are enforced by the service (3.8).
+
+Deletion: content rows cascade down the tree (Course → … → AnswerOption), so a never-published
+DRAFT can be removed in one statement. Learning-history tables (Phase 4–5) will reference
+lessons/quizzes with `ON DELETE RESTRICT`, so used content can only be archived (P3-2).
+
+Ordering: positions are plain unique indexes (declared in `schema.prisma`; Prisma would drop
+hand-written deferrable constraints in later migrations). A reorder runs in one transaction:
+move the parent's rows to `sortOrder + 1 000 000`, then write the final positions.
+
+Content translations (uz/ru) **[decision, later]** (P3-6): recommendation is translation tables
+keyed by locale.
 
 ## Phase 4–5 — progress & assessment
 

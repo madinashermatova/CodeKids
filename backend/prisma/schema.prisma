@@ -1,5 +1,5 @@
 // CodeKids Academy — database schema. See docs/DATABASE.md.
-// Tables are added in the phase that needs them. Phase 2: identity.
+// Tables are added in the phase that needs them. Phase 2: identity. Phase 3: content.
 // Constraints Prisma cannot express (citext extension, single SUPER_ADMIN partial index,
 // append-only audit log, CHECKs) are added by hand in the migration SQL.
 
@@ -96,4 +96,195 @@ model AuditLog {
   @@index([entityType, entityId])
   @@index([createdAt])
   @@index([actorId])
+}
+
+// ── Phase 3 — content ──────────────────────────────────────────────────────────────────
+// Course → Module → Lesson → (Video, Quiz → Question → AnswerOption).
+// Inside the content tree child rows cascade with their parent, so a never-published DRAFT
+// can be deleted in one go. Learning history (Phase 4–5) will reference lessons with
+// ON DELETE RESTRICT, so content that students used can only be archived.
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+/// Where a lesson video is played from (docs/ARCHITECTURE.md §7). Free providers only (P3-1).
+enum VideoProvider {
+  /// providerRef = https URL of an MP4 file.
+  MP4_URL
+  /// providerRef = 11-character YouTube video id (played via youtube-nocookie.com).
+  YOUTUBE
+}
+
+enum QuestionType {
+  SINGLE_CHOICE
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  CODE_READING
+  OUTPUT_PREDICTION
+  LOGIC
+}
+
+model Course {
+  id            String        @id @default(uuid(7)) @db.Uuid
+  /// URL name, e.g. "javascript-basics". Lower-case letters, digits and single hyphens.
+  slug          String        @unique @db.Citext
+  title         String        @db.VarChar(120)
+  description   String        @default("") @db.VarChar(2000)
+  level         CourseLevel   @default(BEGINNER)
+  coverImageUrl String?       @db.VarChar(500)
+  status        ContentStatus @default(DRAFT)
+  /// Position in the catalogue (ascending).
+  sortOrder     Int           @default(0)
+  publishedAt   DateTime?     @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+
+  modules       Module[]
+  /// Courses this course requires.
+  prerequisites CoursePrerequisite[] @relation("CourseRequires")
+  /// Courses that require this course.
+  requiredBy    CoursePrerequisite[] @relation("CourseRequiredBy")
+
+  @@index([status, sortOrder])
+}
+
+/// "courseId requires prerequisiteId". Cycles are rejected by the service.
+model CoursePrerequisite {
+  courseId       String @db.Uuid
+  prerequisiteId String @db.Uuid
+
+  course       Course @relation("CourseRequires", fields: [courseId], references: [id], onDelete: Cascade)
+  /// Restrict: a course others depend on cannot be deleted.
+  prerequisite Course @relation("CourseRequiredBy", fields: [prerequisiteId], references: [id], onDelete: Restrict)
+
+  @@id([courseId, prerequisiteId])
+  @@index([prerequisiteId])
+}
+
+model Module {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  courseId    String        @db.Uuid
+  title       String        @db.VarChar(120)
+  description String        @default("") @db.VarChar(2000)
+  /// Position inside the course; unique per course. Reorders run in one transaction (see DATABASE.md).
+  sortOrder   Int
+  status      ContentStatus @default(DRAFT)
+  createdAt   DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime      @updatedAt @db.Timestamptz(3)
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@unique([courseId, sortOrder])
+  @@index([courseId])
+}
+
+model Lesson {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  moduleId         String        @db.Uuid
+  title            String        @db.VarChar(120)
+  description      String        @default("") @db.VarChar(2000)
+  /// Learning objectives, one short sentence each.
+  objectives       String[]      @default([])
+  estimatedMinutes Int           @default(10) @db.SmallInt
+  /// Position inside the module; unique per module.
+  sortOrder        Int
+  status           ContentStatus @default(DRAFT)
+  /// XP for completing the lesson (awarded in Phase 6).
+  xpReward         Int           @default(50)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+
+  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  video  Video?
+  quiz   Quiz?
+
+  @@unique([moduleId, sortOrder])
+  @@index([moduleId])
+}
+
+/// Metadata and provider reference only — video files are never stored in the database.
+model Video {
+  id               String        @id @default(uuid(7)) @db.Uuid
+  lessonId         String        @unique @db.Uuid
+  provider         VideoProvider
+  providerRef      String        @db.VarChar(500)
+  durationSeconds  Int
+  /// Server-side watch tracking granularity (docs/ARCHITECTURE.md §6).
+  segmentSeconds   Int           @default(10) @db.SmallInt
+  /// Share of segments that must be watched, 0.50–1.00.
+  requiredCoverage Decimal       @default(0.90) @db.Decimal(3, 2)
+  createdAt        DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
+
+  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+}
+
+/// The mandatory test after a lesson video. Rules are enforced by the server (Phase 5).
+model Quiz {
+  id               String   @id @default(uuid(7)) @db.Uuid
+  lessonId         String   @unique @db.Uuid
+  /// Percent needed to pass.
+  passingScore     Int      @default(80) @db.SmallInt
+  /// Attempts before the student must rewatch the video.
+  attemptsPerSet   Int      @default(3) @db.SmallInt
+  shuffleQuestions Boolean  @default(false)
+  createdAt        DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(3)
+
+  lesson    Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  questions Question[]
+}
+
+model Question {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  quizId       String       @db.Uuid
+  type         QuestionType
+  prompt       String       @db.VarChar(2000)
+  /// Code shown with the question (code-reading / output-prediction).
+  codeSnippet  String?      @db.VarChar(4000)
+  /// html | css | javascript | typescript — for syntax highlighting only.
+  codeLanguage String?      @db.VarChar(20)
+  /// P3-5: image by URL only (no uploads yet). Alt text is required with an image.
+  imageUrl     String?      @db.VarChar(500)
+  imageAlt     String?      @db.VarChar(200)
+  /// Shown after submission.
+  explanation  String?      @db.VarChar(2000)
+  points       Int          @default(1) @db.SmallInt
+  /// Position inside the quiz; unique per quiz.
+  sortOrder    Int
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime     @updatedAt @db.Timestamptz(3)
+
+  quiz    Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  options AnswerOption[]
+
+  @@unique([quizId, sortOrder])
+  @@index([quizId])
+}
+
+/// `isCorrect` must never be sent to a student before the attempt is submitted.
+model AnswerOption {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  questionId String   @db.Uuid
+  text       String   @db.VarChar(500)
+  isCorrect  Boolean
+  /// Position inside the question; unique per question.
+  sortOrder  Int
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([questionId, sortOrder])
+  @@index([questionId])
 }

@@ -157,3 +157,13 @@
 - Docs: public-route list corrected (health/login/refresh/logout), security test matrix in
   `ARCHITECTURE.md` §5.
 - Phase 2 accepted by the Product Owner.
+
+## 2026-12-14 — Phase 3 (task 3.1)
+- Phase 3 plan approved with decisions P3-1…P3-7 (`DEVELOPMENT_PLAN.md`).
+- Content schema + migration `20261214063000_content` (additive): Course, CoursePrerequisite,
+  Module, Lesson, Video, Quiz, Question, AnswerOption with CHECK constraints (slug format,
+  https-only URLs, provider-specific video refs, quiz limits, image alt text) and unique
+  positions. SQL reviewed and approved by the Product Owner (P3-7); applied to the dev database
+  (no drift, existing rows untouched). Test databases recreated from scratch.
+- `test/content-constraints.e2e-spec.ts` (14 tests); test reset also truncates content tables.
+

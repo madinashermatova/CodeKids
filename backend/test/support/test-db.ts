@@ -47,11 +47,14 @@ export async function emptyIdentityTables(tx: Prisma.TransactionClient): Promise
 }
 
 /**
- * Empties all identity tables, including the append-only AuditLog (TRUNCATE does not fire the
+ * Empties all identity and content tables, including the append-only AuditLog (TRUNCATE does not fire the
  * row-level trigger). Refuses to run unless connected to a database whose name ends in _test.
  */
 export async function resetTestDatabase(prisma: PrismaClient): Promise<void> {
   const [{ db }] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!db.endsWith('_test')) throw new Error('resetTestDatabase refused: not a _test database');
-  await prisma.$executeRawUnsafe('TRUNCATE "AuditLog", "Session", "StudentProfile", "User"');
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE "AuditLog", "Session", "StudentProfile", "User", ' +
+      '"AnswerOption", "Question", "Quiz", "Video", "Lesson", "Module", "CoursePrerequisite", "Course"',
+  );
 }
