@@ -16,8 +16,14 @@ export const routes: Routes = [
   {
     path: 'admin',
     canActivate: [authGuard, roleGuard('SUPER_ADMIN')],
-    loadComponent: () => import('./features/admin/admin-home').then((m) => m.AdminHome),
-    title: 'Admin · CodeKids Academy',
+    loadComponent: () => import('./layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
+    children: [
+      { path: '', pathMatch: 'full', loadComponent: () => import('./features/admin/dashboard/admin-dashboard').then((m) => m.AdminDashboardPage), data: { title: 'Dashboard' }, title: 'Admin · CodeKids Academy' },
+      { path: 'students', loadComponent: comingSoon, data: { title: 'Students' }, title: 'Students · Admin · CodeKids Academy' },
+      { path: 'courses', loadComponent: comingSoon, data: { title: 'Courses' }, title: 'Courses · Admin · CodeKids Academy' },
+      { path: 'audit', loadComponent: comingSoon, data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
+      { path: '**', redirectTo: '' },
+    ],
   },
   {
     path: '',

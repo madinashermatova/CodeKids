@@ -1,0 +1,49 @@
+<a class="skip-link" href="#admin-main">Skip to content</a>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Admin sidebar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><svg [lucideIcon]="icons.logo" [size]="20" /></span>
+      <span class="brand-name">CodeKids <span>Admin</span></span>
+    </div>
+
+    <nav aria-label="Admin sections">
+      <ul class="nav-list">
+        @for (item of nav; track item.path) {
+          <li>
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: item.exact }"
+              ariaCurrentWhenActive="page"
+            >
+              <svg [lucideIcon]="item.icon" [size]="20" />
+              <span>{{ item.label }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="account">
+      <p class="account-name">
+        <span class="ck-visually-hidden">Signed in as </span>{{ auth.user()?.username }}
+        <span class="account-role">Super admin</span>
+      </p>
+      <button type="button" class="nav-link sign-out" [disabled]="signingOut()" (click)="signOut()">
+        <svg [lucideIcon]="icons.signOut" [size]="20" />
+        <span>{{ signingOut() ? 'Signing out…' : 'Sign out' }}</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-col">
+    <header class="topbar">
+      <h1 class="page-title">{{ pageTitle() }}</h1>
+    </header>
+    <main id="admin-main" class="content" tabindex="-1">
+      <router-outlet />
+    </main>
+  </div>
+</div>

@@ -1,0 +1,59 @@
+@if (loading() && !data()) {
+  <p class="state" role="status">Loading the dashboard…</p>
+} @else if (error(); as message) {
+  <ck-card class="state error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="22" />
+    <p>{{ message }}</p>
+    <button ckButton variant="secondary" type="button" (click)="load()">
+      <svg [lucideIcon]="icons.retry" [size]="18" /> Try again
+    </button>
+  </ck-card>
+} @else if (data(); as d) {
+  <section aria-labelledby="students-h">
+    <h2 id="students-h">Students</h2>
+    <div class="tiles">
+      <ck-stat-tile [icon]="icons.students" label="Total students" [value]="d.students.total" [hint]="d.students.createdLast30Days + ' new in 30 days'" />
+      <ck-stat-tile [icon]="icons.active" tone="success" label="Active" [value]="d.students.active" [hint]="d.students.signedInLast7Days + ' signed in this week'" />
+      <ck-stat-tile [icon]="icons.inactive" tone="neutral" label="Deactivated" [value]="d.students.inactive" />
+    </div>
+  </section>
+
+  <section aria-labelledby="content-h">
+    <h2 id="content-h">Content</h2>
+    <div class="tiles">
+      <ck-stat-tile [icon]="icons.courses" tone="magic" label="Courses" [value]="courseTotal()"
+        [hint]="d.content.courses.published + ' published · ' + d.content.courses.draft + ' draft'" />
+      <ck-stat-tile [icon]="icons.lessons" tone="info" label="Lessons" [value]="d.content.lessons.total"
+        [hint]="d.content.lessons.published + ' published · ' + d.content.modules + ' modules'" />
+      <ck-stat-tile [icon]="icons.video" tone="primary" label="Lessons with video" [value]="d.content.lessonsWithVideo" />
+      <ck-stat-tile [icon]="icons.quiz" tone="reward" label="Lessons with a quiz" [value]="d.content.lessonsWithQuiz"
+        [hint]="d.content.questions + ' questions'" />
+    </div>
+  </section>
+
+  <div class="columns">
+    <ck-card>
+      <h2 class="card-title">Recent activity</h2>
+      @if (d.recentActivity.length === 0) {
+        <p class="ck-muted">No activity yet. Sign-ins and student account changes appear here.</p>
+      } @else {
+        <ul class="activity">
+          @for (a of d.recentActivity; track a.id) {
+            <li>
+              <span><strong>{{ a.student?.publicDisplayName ?? 'Admin' }}</strong> · {{ describe(a) }}</span>
+              <time [attr.datetime]="a.createdAt" class="ck-muted">{{ ago(a.createdAt) }}</time>
+            </li>
+          }
+        </ul>
+      }
+    </ck-card>
+
+    <ck-card>
+      <h2 class="card-title">Learning statistics</h2>
+      <p class="ck-muted">
+        Completed lessons, quiz scores and achievements appear here once students can take
+        lessons and quizzes (development phases 4–6). Nothing is estimated in the meantime.
+      </p>
+    </ck-card>
+  </div>
+}

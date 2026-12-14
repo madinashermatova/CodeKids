@@ -133,6 +133,21 @@ Errors: `400 VALIDATION_ERROR` (per-field details, incl. `password` policy issue
 Audit actions: `STUDENT_CREATED` / `STUDENT_PASSWORD_RESET` (`metadata.passwordGenerated`),
 `STUDENT_UPDATED` (`metadata.fields`), `STUDENT_ACTIVATED`, `STUDENT_DEACTIVATED`.
 
+### `GET /api/v1/admin/dashboard` — `SUPER_ADMIN` · since 3.3
+```json
+{ "data": {
+  "students": { "total": 12, "active": 10, "inactive": 2, "signedInLast7Days": 7, "createdLast30Days": 3 },
+  "content": { "courses": { "draft": 1, "published": 2, "archived": 0 }, "modules": 4,
+               "lessons": { "total": 9, "published": 6 }, "lessonsWithVideo": 8,
+               "lessonsWithQuiz": 5, "questions": 40 },
+  "recentActivity": [ { "id": "…", "action": "LOGIN_SUCCEEDED", "createdAt": "…",
+                        "student": { "id": "…", "publicDisplayName": "Aziza K." } } ],
+  "generatedAt": "…" } }
+```
+Real counts only. `recentActivity`: last 8 of `LOGIN_SUCCEEDED` and `STUDENT_*` audit
+entries; students are named by public display name only (`null` = the admin). Failed logins,
+IPs and metadata are not included. Learning, quiz and reward statistics arrive with Phases 4–6.
+
 Planned groups: `admin/courses`,
 `admin/quizzes`, `courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

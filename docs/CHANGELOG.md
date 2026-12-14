@@ -174,3 +174,12 @@
   checked against the policy. Audit entries for every change (field names only).
 - Search escapes LIKE wildcards (`%`, `_`) — found by the new tests.
 - Tests: `test/admin-students.e2e-spec.ts` (20), `temporary-password.spec.ts` (4).
+
+## 2026-12-14 — Phase 3 (task 3.3)
+- `GET /api/v1/admin/dashboard`: real student and content counts + recent activity (display
+  names only). E2E tests (3).
+- Frontend: `AdminLayout` (sidebar / scrollable section bar, sign out), admin dashboard page
+  with loading/error/retry, `AdminApi`. Students, Courses and Audit log routes show
+  "coming soon" until 3.4 / 3.7 / 3.10. The 2.7 placeholder `AdminHome` was replaced.
+- Frontend tests: admin area (7). Verified in the browser against the `_test` database with
+  generated test accounts (desktop 1440px and mobile 375px, no console errors).

@@ -69,8 +69,8 @@ Auth on the client (`src/app/core/auth`, since 2.6):
 - Guards (UX only — the API enforces everything): `authGuard`, `roleGuard(...roles)`,
   `guestGuard`; they await the start-up restore. `safeReturnUrl` accepts in-app paths only.
   `homeFor(role)`: student → `/dashboard`, admin → `/admin`.
-- Routes (2.7): `/login` (`guestGuard`), `/admin` (`authGuard` + `roleGuard('SUPER_ADMIN')`,
-  landing page until Phase 3), student shell `''` (`authGuard` + `roleGuard('STUDENT')`).
+- Routes (2.7): `/login` (`guestGuard`), `/admin` (`authGuard` + `roleGuard('SUPER_ADMIN')`;
+  since 3.3 `AdminLayout` with dashboard, students, courses, audit log), student shell `''` (`authGuard` + `roleGuard('STUDENT')`).
   Router uses `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 - `CurrentIdentity` loads `GET /me` once per signed-in user and exposes `{ displayName,
   firstName, avatarTheme }` (falls back to the login result). Layout, dashboard greeting and

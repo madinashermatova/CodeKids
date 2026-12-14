@@ -177,6 +177,15 @@ Route `/leaderboard` (`features/leaderboard/leaderboard-page`).
 - "Forgot your password? Ask your teacher to reset it." — there is no self-service reset.
 - Sign out: last item in the student sidebar/drawer; on the admin landing page a secondary button.
 
+## Admin layout (task 3.3)
+
+- Desktop-first. ≥1024px: sticky sidebar (brand "CodeKids Admin", sections Dashboard ·
+  Students · Courses · Audit log, account name + Sign out at the bottom). Below 1024px: brand
+  and Sign out in one row, sections as a horizontally scrollable bar — no drawer.
+- Dashboard: `ck-stat-tile` groups (Students, Content), "Recent activity" list with relative
+  times, and a "Learning statistics" card that says plainly the numbers arrive in Phases 4–6.
+  Loading text, error card with "Try again". No sample data in the admin area.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the
