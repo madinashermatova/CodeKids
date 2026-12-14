@@ -26,3 +26,7 @@ Thumbs.db
 
 # Claude local settings
 .claude/settings.local.json
+
+# Generated Prisma client (rebuilt by `prisma generate` on install/build)
+backend/src/generated/
+backend/dist-seed/

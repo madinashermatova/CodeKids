@@ -4,16 +4,18 @@ Legend: ✅ done · 🔄 in progress · ⏸ awaiting approval · ⬜ not started
 
 ## Current status
 
-**Phase 1 — Architecture & design system: 🔄 in progress** (approved 2026-12-12, with
-decisions D1–D4: local PostgreSQL, git init, Prisma 7.x, npm-workspaces monorepo).
-Last completed task: 1.8 Student layout shell. Next task: 1.9 Screen 1 — Student Dashboard.
+**Phase 1 — Architecture & design system: ✅ done** (approved 2026-12-12 with decisions D1–D4;
+screens accepted by the Product Owner 2026-12-14).
+**Phase 2 — Authentication & core foundation: 🔄 in progress** (approved 2026-12-14 with
+decisions P2-1 auth strategy, P2-2 dependencies, P2-3 first migration, P2-4 dev-only demo student).
+Last completed task: 2.5 Roles guard + rate limits. Next task: 2.6 Frontend auth service, interceptors, route guards.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
 - ✅ 0.2 Record specification and AI rules (`docs/PROJECT_SPEC.md`, `CLAUDE.md`)
 - ✅ 0.3 Audit report (`docs/AUDIT_REPORT.md`)
 
-## Phase 1 — Architecture & design system 🔄
+## Phase 1 — Architecture & design system ✅
 Part A — foundations
 - ✅ 1.1 `git init`, `.gitignore`, root npm-workspaces `package.json`, README skeleton
 - ✅ 1.2 `docs/ARCHITECTURE.md` (modules, data flow, auth strategy, video-progress strategy)
@@ -25,15 +27,25 @@ Part A — foundations
 - ✅ 1.8 Student layout shell (sidebar + mobile nav)
 
 Part B — prototype (frontend only, labelled mock data in `features/*/mock/`)
-- ⬜ 1.9 Screen 1: Student Dashboard
-- ⬜ 1.10 Screen 2: Video Lesson + Quiz
-- ⬜ 1.11 Screen 3: Leaderboard
-- ⬜ 1.12 Responsive + reduced-motion + accessibility pass; present for approval ⏸
+- ✅ 1.9 Screen 1: Student Dashboard
+- ✅ 1.10 Screen 2: Video Lesson + Quiz (simulated playback, mock quiz server)
+- ✅ 1.11 Screen 3: Leaderboard (placeholder XP ordering; final formula pending approval)
+- ✅ 1.12 Responsive + reduced-motion + accessibility pass — Phase 1 approved 2026-12-14
 
-## Phase 2 — Authentication & core foundation ⬜
-Backend scaffold (NestJS), Prisma + Postgres, User model + migration, admin seed, login /
-refresh / logout, guards, RBAC, rate limiting, frontend auth service, interceptor, login page,
-route guards, role-based navigation, access tests.
+## Phase 2 — Authentication & core foundation 🔄
+Decisions (approved 2026-12-14): P2-1 auth per `ARCHITECTURE.md` §5 (+ Origin check on refresh) ·
+P2-2 NestJS 12, Prisma 7.10 + adapter-pg, argon2, @nestjs/jwt (no Passport), throttler,
+class-validator, cookie-parser, helmet, @nestjs/config, Jest · P2-3 first migration = identity
+tables in `DATABASE.md` · P2-4 dev-only demo student seed behind `SEED_DEMO_STUDENT`.
+- ✅ 2.1 `backend/` NestJS workspace: env validation, helmet, validation pipe, error envelope,
+  request id, `GET /api/v1/health`, Angular dev proxy
+- ✅ 2.2 Prisma 7 schema (User, StudentProfile, Session, AuditLog) + first migration
+- ✅ 2.3 SUPER_ADMIN seed from env (+ dev-only demo student)
+- ✅ 2.4 Auth endpoints: login, refresh (rotation + reuse detection), logout, me
+- ✅ 2.5 `@Roles`/RolesGuard, login rate limit (throttler), audit log review (default-deny guard + `@Public` + login audit already done in 2.4)
+- ⬜ 2.6 Frontend auth service, interceptors, route guards, session restore
+- ⬜ 2.7 Login page, logout, role-based navigation, `/me` replaces mock student
+- ⬜ 2.8 Access tests, docs, report
 
 ## Phase 3 — Admin panel ⬜
 Admin layout, dashboard, student CRUD + activation + password reset, course/module/lesson

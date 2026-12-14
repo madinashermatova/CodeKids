@@ -25,3 +25,105 @@
 - Student layout shell: sidebar/drawer, top bar, bottom tab bar, skip link; prototype routes with
   a "coming soon" page per section; mock current student in `src/app/mock/`.
 - Root `test:frontend` now runs once (`--watch=false`). `.claude/launch.json` for the dev server.
+
+## 2026-12-12 — Phase 1 (task 1.9)
+- Screen 1 — Student Dashboard (`features/student-dashboard/`) on labelled mock data: hero with
+  greeting, streak and level progress; continue-learning card; stats row; weekly activity chart
+  (CSS only); daily missions; leaderboard preview; recent achievement medallions; coding games
+  entry. Responsive (stacked < 1280px).
+- Draft dashboard view models (future `GET /api/v1/me/dashboard`).
+- Original SVG mascot (`shared/illustrations/mascot`).
+- Leaderboard feature started: public-only `LeaderboardEntry` model and reusable
+  `li[ckLeaderboardRow]` (reused by screen 3).
+- 9 new unit tests (22 total).
+
+## 2026-12-12 — Phase 1 (task 1.10)
+- Screen 2 — Video Lesson + Quiz at `/lessons` (replaces the coming-soon page).
+- `features/lessons`: lesson/outline models, `WatchTracker` (segment-based coverage, seek never
+  credits, watch cycles), simulated video player, lesson info, module outline, lesson page.
+- `features/quizzes`: quiz models (no correctness data in questions), `QuizGateway` +
+  `QuizSession` UI state, question / result / panel components.
+- ⚠️ MOCK: `lessons/mock/lesson.mock.ts`, `quizzes/mock/mock-quiz-server.ts` (in-memory stand-in
+  mirroring the Phase 5 rules: 80% pass, 3 attempts per round, lock → rewatch → new round, XP once).
+- Correct answers/explanations revealed only after passing; failed attempts get hints.
+- Tests: `lessons/lesson.spec.ts` (tracker, mock server rules, quiz session, page).
+
+## 2026-12-12 — Phase 1 (task 1.11)
+- Screen 3 — Leaderboard at `/leaderboard` (replaces the coming-soon page): period and course
+  filters, top-3 podium, rankings list, "Your position" card, empty state, ranking note.
+- Leaderboard models: `LeaderboardPeriod`, `LeaderboardQuery`, `LeaderboardStanding`,
+  `LeaderboardResult` (public fields only).
+- ⚠️ MOCK: `leaderboard/mock/leaderboard.mock.ts` — 18 sample students; placeholder ordering by
+  period XP (not the approved algorithm).
+- `li[ckLeaderboardRow]`: optional achievement indicator; "(you)" no longer truncates (also fixes
+  the dashboard preview).
+- Tests: `leaderboard/leaderboard.spec.ts`.
+
+## 2026-12-12 — Phase 1 (task 1.12)
+- Audit of all three screens at 375 / 768 / 1440 px (overflow, headings, accessible names,
+  tap targets, text contrast, focus visibility, keyboard drawer flow).
+- Fixed: `ckButton` focus ring was hidden by variant shadows → 3px outline.
+- Fixed: muted text contrast on tinted cards (4.3:1) → `--ck-color-text-muted` = slate-600.
+- Fixed: mobile drawer focus management (focus in, `inert` background, focus return,
+  `role="dialog"`/`aria-modal`, auto-close on desktop resize); nav landmarks labelled.
+- Fixed: "See all" / breadcrumb links below 24px tap height.
+- Rewatch scroll respects `prefers-reduced-motion`.
+- Layout spec extended (focus + inert).
+
+## 2026-12-14 — Phase 2 (task 2.1)
+- Phase 1 accepted; Phase 2 plan approved (P2-1…P2-4).
+- `backend/` workspace: NestJS 12.6, `@nestjs/config`, helmet, class-validator /
+  class-transformer; dev: Nest CLI 12, Jest 30 + ts-jest, supertest, TypeScript 6.
+- Validated env (`NODE_ENV`, `PORT`, `FRONTEND_ORIGIN`), `backend/.env.example`.
+- `/api/v1` prefix, request ids, error envelope filter (no internals leaked), strict
+  validation pipe, `GET /api/v1/health`.
+- Angular dev proxy `/api` → `:3000`; root scripts `start:backend`, `build:backend`, `test:backend`.
+- Tests: `config/env.validation.spec.ts`, `test/app.e2e-spec.ts`.
+- `npm audit`: 0 production vulnerabilities; 19 moderate/low in dev-only tooling
+  (minimatch via Nest CLI / Jest) — not shipped, left for upstream fixes.
+
+## 2026-12-14 — Phase 2 (task 2.2)
+- Dependencies: `@prisma/client` + `@prisma/adapter-pg` 7.10.1, `pg` 8; dev `prisma` 7.10.1, `@types/pg`.
+- `backend/prisma.config.ts`, `prisma/schema.prisma` (User, StudentProfile, Session, AuditLog),
+  migration `20261214050420_identity` with manual constraints (citext, single SUPER_ADMIN,
+  CHECKs, append-only audit trigger). Applied to the local database.
+- `DatabaseModule` / `PrismaService`; `/api/v1/health` checks the database (503 when down).
+- `DATABASE_URL` required and validated (never echoed); `.env.example` updated.
+- Generated client git-ignored; `postinstall`/`prebuild` run `prisma generate`.
+- Tests: `test/db-constraints.e2e-spec.ts` (real DB, rolled-back transactions).
+- `npm audit`: 3 high in `effect` 3.20.0, pinned by the Prisma **CLI** (dev tool, config
+  parsing only; not loaded by the running API). Waiting for an upstream Prisma release.
+
+## 2026-12-14 — Phase 2 (task 2.3)
+- Dependency: `argon2` 0.45 (approved in P2-2; prebuilt binary, no build tools needed).
+- `PasswordHasher` (argon2id), password policy, `readSeedConfig` (env validation that never
+  echoes values), idempotent `seedIdentity` (single admin, dev-only labelled demo student,
+  audit log entries), script `npm run db:seed --workspace backend` (compiles to `dist-seed/`
+  so it does not disturb the dev server).
+- `.env.example`: `SEED_ADMIN_*`, `SEED_DEMO_STUDENT*` placeholders (no values).
+- Tests: password policy, hasher, seed config (unit); seed against the real DB in
+  rolled-back transactions (e2e). Shared `test/support/test-db.ts`.
+
+## 2026-12-14 — Phase 2 (task 2.4)
+- Dependencies: `@nestjs/jwt` 12, `cookie-parser` 1.4 (+ `@types/cookie-parser`), approved in P2-2.
+- Endpoints: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /me`.
+- Global default-deny `AccessTokenGuard` (+ `@Public()`, `@CurrentUser()`); health is public.
+- Refresh rotation with reuse detection (10 s grace for concurrent tabs), absolute session
+  expiry, Origin check on cookie endpoints, generic login errors with constant-time behaviour
+  for unknown usernames, argon2 rehash on login, `AuditService` (login success/failure, logout,
+  token reuse — never passwords or tokens).
+- Env: `JWT_ACCESS_SECRET` (required, ≥ 32 chars), `ACCESS_TOKEN_TTL_SECONDS`,
+  `REFRESH_TOKEN_TTL_DAYS`. A random development secret was generated into the local `.env`.
+- Tests: e2e now run against a separate `<db>_test` database (created + migrated automatically);
+  `test/auth.e2e-spec.ts` (17 cases).
+
+## 2026-12-14 — Phase 2 (task 2.5)
+- Dependency: `@nestjs/throttler` 6.8 (approved in P2-2).
+- `@Roles()` + global `RolesGuard` after `AccessTokenGuard`; `/admin` controllers without
+  `@Roles()` fail closed.
+- Login/refresh/logout rate limits (IP + username 10/15 min, IP 100/15 min, session 60/min),
+  kid-friendly `RATE_LIMITED` message.
+- Env `TRUST_PROXY` (default 0) for correct client IPs behind a reverse proxy.
+- Tests: `test/access-control.e2e-spec.ts`; test-only resettable throttler storage
+  (`test/support/rate-limit.ts`).
+

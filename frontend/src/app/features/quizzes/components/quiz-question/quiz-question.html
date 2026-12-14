@@ -1,0 +1,74 @@
+@let s = session();
+@let st = s.status();
+@if (s.current(); as q) {
+  <div class="top">
+    <span class="count ck-num">Question {{ s.index() + 1 }} of {{ s.questions().length }}</span>
+    <ck-badge tone="neutral" class="ck-num">Attempt {{ attemptNumber() }} of {{ st.attemptsPerSet }}</ck-badge>
+  </div>
+  <ck-progress-bar
+    size="sm"
+    [value]="s.index() + 1"
+    [max]="s.questions().length"
+    label="Question progress"
+  />
+
+  <nav class="dots" aria-label="Jump to question">
+    @for (item of s.questions(); track item.id; let i = $index) {
+      <button
+        type="button"
+        class="dot"
+        [class.answered]="(s.answers()[item.id]?.length ?? 0) > 0"
+        [class.active]="i === s.index()"
+        [attr.aria-label]="'Question ' + (i + 1)"
+        [attr.aria-current]="i === s.index() ? 'step' : null"
+        (click)="s.goTo(i)"
+      ></button>
+    }
+  </nav>
+
+  <fieldset class="question">
+    <legend>
+      <span class="type">{{ typeLabel() }}</span>
+      <span class="prompt">{{ q.prompt }}</span>
+    </legend>
+
+    @if (q.code) {
+      <pre class="code"><code>{{ q.code }}</code></pre>
+    }
+
+    <div class="options" [class.multi]="q.multiSelect">
+      @for (o of q.options; track o.id; let i = $index) {
+        <label class="option" [class.selected]="s.isSelected(q.id, o.id)">
+          <input
+            [type]="q.multiSelect ? 'checkbox' : 'radio'"
+            [name]="q.id"
+            [value]="o.id"
+            [checked]="s.isSelected(q.id, o.id)"
+            (change)="s.select(q, o.id)"
+          />
+          <span class="key" aria-hidden="true">{{ 'ABCD'[i] }}</span>
+          <span class="text" [class.mono]="q.type === 'logic' || q.type === 'output-prediction'">{{ o.text }}</span>
+        </label>
+      }
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button ckButton variant="secondary" type="button" [disabled]="s.index() === 0" (click)="s.prev()">
+      <svg [lucideIcon]="icons.prev" [size]="16" /> Back
+    </button>
+    <span class="answered ck-num">{{ s.answeredCount() }}/{{ s.questions().length }} answered</span>
+    @if (s.isLast()) {
+      <button ckButton type="button" [disabled]="!s.allAnswered()" (click)="s.submit()">
+        Submit answers <svg [lucideIcon]="icons.send" [size]="16" />
+      </button>
+    } @else {
+      <button ckButton type="button" (click)="s.next()">
+        Next <svg [lucideIcon]="icons.next" [size]="16" />
+      </button>
+    }
+  </div>
+  @if (s.isLast() && !s.allAnswered()) {
+    <p class="need-all">Answer every question to submit.</p>
+  }
+}

@@ -3,14 +3,14 @@
 A gamified programming-education platform for children and teenagers: video lessons,
 mandatory quizzes, coding games, XP, levels, rewards and leaderboards.
 
-> Status: **Phase 1 — Architecture & design system** (in progress). See
+> Status: **Phase 2 — Authentication & core foundation** (in progress). See
 > [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Repository layout
 
 ```
 frontend/          Angular application (student + admin UI)
-backend/           NestJS REST API (added in Phase 2)
+backend/           NestJS REST API
 packages/shared/   Shared TypeScript API contract types (added with the backend)
 docs/              Specification, architecture, database, API, design system, plan
 ```
@@ -20,14 +20,23 @@ npm workspaces manage all apps from the repository root.
 ## Requirements
 
 - Node.js 22+ (developed on 24.x), npm 10+
-- PostgreSQL 17+ (needed from Phase 2)
+- PostgreSQL 17+ with a role that has `CREATEDB` (Prisma's shadow database)
 
 ## Getting started
 
 ```bash
 npm install            # installs all workspaces
-npm run start:frontend # http://localhost:4200
+cp backend/.env.example backend/.env   # then edit; never commit .env
+npm run prisma:migrate --workspace backend   # create/update the local database schema
+npm run db:seed --workspace backend          # create the SUPER_ADMIN (SEED_* values in backend/.env)
+
+npm run start:backend  # API on http://localhost:3000/api/v1 (watch mode)
+npm run start:frontend # http://localhost:4200 — proxies /api to the backend
+
+npm run build:backend
 npm run build:frontend
+npm run test:backend                   # unit tests
+npm run test:e2e --workspace backend   # HTTP + DB tests (uses a separate <db>_test database)
 npm run test:frontend
 ```
 
@@ -43,3 +52,7 @@ npm run test:frontend
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Design tokens and UI standards |
 | [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Phases and task status |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Notable changes |
+
+> Note: `npm run build:backend` empties `backend/dist`, which the running `start:backend` watch
+> server uses — restart the dev server after a production build. `db:seed` compiles into
+> `backend/dist-seed` and is safe to run while the dev server is up.

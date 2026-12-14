@@ -1,0 +1,108 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.card {
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--ck-space-5);
+}
+
+.see-all {
+  display: inline-block;
+  padding-block: var(--ck-space-1); // ≥24px tap target
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-semibold);
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--ck-space-4);
+
+  @include bp.up(sm) {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ck-space-1);
+  text-align: center;
+}
+
+.medal {
+  --m1: var(--ck-color-primary);
+  --m2: var(--ck-color-accent);
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--ck-space-2);
+  border-radius: 50%;
+  color: var(--ck-white);
+  background:
+    radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.6), transparent 42%),
+    linear-gradient(150deg, var(--m2), var(--m1));
+  box-shadow:
+    inset 0 -4px 0 rgb(0 0 0 / 0.14),
+    inset 0 0 0 4px rgb(255 255 255 / 0.35),
+    var(--ck-shadow-md);
+  transition: transform var(--ck-duration-base) var(--ck-ease-spring);
+
+  .item:hover & {
+    transform: translateY(-3px) rotate(-6deg);
+  }
+}
+
+.tier-gold {
+  --m1: color-mix(in srgb, var(--ck-color-reward) 70%, var(--ck-color-danger));
+  --m2: var(--ck-color-reward);
+  color: var(--ck-color-ink);
+}
+.tier-silver {
+  --m1: var(--ck-slate-500);
+  --m2: var(--ck-slate-200);
+  color: var(--ck-color-ink);
+}
+.tier-bronze {
+  --m1: color-mix(in srgb, var(--ck-color-danger) 60%, var(--ck-color-ink));
+  --m2: color-mix(in srgb, var(--ck-color-reward) 50%, var(--ck-color-danger));
+}
+.tier-special {
+  --m1: var(--ck-color-magic);
+  --m2: var(--ck-color-info);
+}
+
+.title {
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-bold);
+  line-height: var(--ck-leading-tight);
+}
+
+.when {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}
+
+.empty {
+  text-align: center;
+  padding: var(--ck-space-6) 0;
+}

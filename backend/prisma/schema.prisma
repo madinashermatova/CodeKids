@@ -1,0 +1,99 @@
+// CodeKids Academy — database schema. See docs/DATABASE.md.
+// Tables are added in the phase that needs them. Phase 2: identity.
+// Constraints Prisma cannot express (citext extension, single SUPER_ADMIN partial index,
+// append-only audit log, CHECKs) are added by hand in the migration SQL.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  STUDENT
+}
+
+enum Locale {
+  en
+  uz
+  ru
+}
+
+/// Login identity. No email or phone: students sign in with a username issued by the admin.
+model User {
+  id           String    @id @default(uuid(7)) @db.Uuid
+  /// Case-insensitive unique (citext).
+  username     String    @unique @db.Citext
+  passwordHash String
+  role         Role
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime? @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime  @updatedAt @db.Timestamptz(3)
+
+  studentProfile StudentProfile?
+  sessions       Session[]
+  auditLogs      AuditLog[]
+
+  @@index([role])
+}
+
+/// Private profile data of a student. Public queries may select only publicDisplayName and
+/// avatarConfig.
+model StudentProfile {
+  userId            String   @id @db.Uuid
+  firstName         String   @db.VarChar(60)
+  lastName          String   @db.VarChar(60)
+  /// Shown on leaderboards. Unique, case-insensitive.
+  publicDisplayName String   @unique @db.Citext
+  birthYear         Int?     @db.SmallInt
+  avatarConfig      Json     @default("{}")
+  locale            Locale   @default(uz)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+/// One refresh-token chain. The token itself is never stored — only its SHA-256 hash.
+/// Rotation keeps familyId; reuse of a rotated token revokes the whole family.
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @unique @db.Char(64)
+  familyId         String    @db.Uuid
+  expiresAt        DateTime  @db.Timestamptz(3)
+  revokedAt        DateTime? @db.Timestamptz(3)
+  userAgent        String?   @db.VarChar(255)
+  ip               String?   @db.Inet
+  createdAt        DateTime  @default(now()) @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+/// Append-only record of security-relevant and admin actions (UPDATE/DELETE blocked by trigger).
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  /// Null for system actions or failed logins with an unknown username.
+  actorId    String?  @db.Uuid
+  action     String   @db.VarChar(64)
+  entityType String   @db.VarChar(64)
+  entityId   String?  @db.VarChar(64)
+  metadata   Json     @default("{}")
+  ip         String?  @db.Inet
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@index([actorId])
+}

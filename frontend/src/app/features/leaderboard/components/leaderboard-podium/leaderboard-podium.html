@@ -1,0 +1,23 @@
+<ol class="podium" aria-label="Top 3">
+  @for (e of top(); track e.displayName) {
+    <li class="place" [attr.data-rank]="e.rank" [class.me]="e.isCurrentStudent">
+      <div class="who">
+        @if (e.rank === 1) {
+          <svg class="crown" [lucideIcon]="crown" [size]="24" aria-hidden="true" />
+        }
+        <ck-avatar [size]="e.rank === 1 ? 'xl' : 'lg'" [name]="e.displayName" [theme]="e.avatarTheme" />
+        <span class="name">
+          {{ e.displayName }}
+          @if (e.isCurrentStudent) {
+            <span class="you">(you)</span>
+          }
+        </span>
+        <span class="meta ck-num">Lv {{ e.level }} · {{ e.xp }} XP</span>
+      </div>
+      <div class="step" aria-hidden="true">
+        <span class="num ck-num">{{ e.rank }}</span>
+      </div>
+      <span class="ck-visually-hidden">Rank {{ e.rank }}</span>
+    </li>
+  }
+</ol>

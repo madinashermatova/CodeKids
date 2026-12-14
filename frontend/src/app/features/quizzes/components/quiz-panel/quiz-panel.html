@@ -1,0 +1,90 @@
+@let s = session();
+@let st = s.status();
+<ck-card padding="lg">
+  <section class="panel" aria-labelledby="quiz-title">
+    <header class="head">
+      <span class="icon" aria-hidden="true"><svg [lucideIcon]="icons.quiz" [size]="22" /></span>
+      <div class="titles">
+        <h3 id="quiz-title">Lesson quiz</h3>
+        <p class="rules ck-num">
+          {{ st.questionCount }} questions · pass with {{ st.passingScore }}% · {{ st.attemptsPerSet }} attempts per round
+        </p>
+      </div>
+      @if (st.passed) {
+        <ck-badge tone="success">Passed</ck-badge>
+      } @else if (st.lockedForRewatch) {
+        <ck-badge tone="danger">Locked</ck-badge>
+      }
+    </header>
+
+    @if (s.view() === 'taking') {
+      <ck-quiz-question [session]="s" />
+    } @else if (s.view() === 'result' && s.result()) {
+      <ck-quiz-result
+        [result]="s.result()!"
+        [questions]="s.questions()"
+        (retry)="retry()"
+        (rewatch)="rewatch.emit()"
+        (nextLesson)="nextLesson.emit()"
+      />
+    } @else {
+      <div class="attempts" aria-label="Attempts in this round">
+        <span class="attempts-label ck-num">Round {{ st.attemptSet }} · attempts</span>
+        <span class="dots">
+          @for (d of attemptDots(); track $index) {
+            <span class="dot" [class]="d" [attr.title]="'Attempt ' + ($index + 1) + ': ' + d"></span>
+          }
+        </span>
+        <span class="ck-num left">{{ s.attemptsRemaining() }} left</span>
+      </div>
+
+      @if (st.passed) {
+        <div class="state ok">
+          <svg [lucideIcon]="icons.passed" [size]="28" />
+          <div>
+            <p class="state-title">Quiz passed · best score {{ st.bestScore }}%</p>
+            <p>This lesson is complete. Great work!</p>
+          </div>
+        </div>
+      } @else if (st.lockedForRewatch) {
+        <div class="state locked">
+          <svg [lucideIcon]="icons.lock" [size]="28" />
+          <div>
+            <p class="state-title">Quiz locked — rewatch the video</p>
+            <p>
+              All {{ st.attemptsPerSet }} attempts were used. Watch the lesson video again to
+              unlock {{ st.attemptsPerSet }} new attempts.
+            </p>
+          </div>
+          <button ckButton variant="secondary" type="button" (click)="rewatch.emit()">
+            <svg [lucideIcon]="icons.rewatch" [size]="16" /> Rewatch
+          </button>
+        </div>
+      } @else if (st.videoRequired) {
+        <div class="state waiting">
+          <svg [lucideIcon]="icons.lock" [size]="28" />
+          <div>
+            <p class="state-title">Finish the video to unlock the quiz</p>
+            <p>The quiz checks what you learned in the video, so watch it first.</p>
+          </div>
+        </div>
+      } @else {
+        <div class="state ready">
+          <svg [lucideIcon]="icons.target" [size]="28" />
+          <div>
+            <p class="state-title">Ready when you are!</p>
+            <p>Score {{ st.passingScore }}% or more to complete the lesson and earn XP.</p>
+          </div>
+          <button ckButton type="button" (click)="s.start()">
+            <svg [lucideIcon]="icons.play" [size]="16" />
+            Start attempt {{ st.attemptsUsedInSet + 1 }} of {{ st.attemptsPerSet }}
+          </button>
+        </div>
+      }
+
+      @if (s.error()) {
+        <p class="error" role="alert">Could not submit ({{ s.error() }}). Please try again.</p>
+      }
+    }
+  </section>
+</ck-card>

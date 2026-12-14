@@ -1,0 +1,113 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-6);
+  padding: var(--ck-space-6);
+  border-radius: var(--ck-radius-lg);
+  color: var(--ck-color-text-inverse);
+  background:
+    radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.18), transparent 40%),
+    radial-gradient(circle at 10% 110%, color-mix(in srgb, var(--ck-color-info) 45%, transparent), transparent 45%),
+    linear-gradient(135deg, var(--ck-color-ink), var(--ck-color-primary));
+  box-shadow: var(--ck-shadow-lg);
+
+  @include bp.up(md) {
+    padding: var(--ck-space-8) var(--ck-space-10);
+  }
+}
+
+.copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-3);
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  height: 28px;
+  padding: 0 var(--ck-space-3);
+  border-radius: var(--ck-radius-pill);
+  background: var(--ck-color-reward);
+  color: var(--ck-color-ink);
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-extrabold);
+}
+
+h2 {
+  color: inherit;
+  font-size: var(--ck-text-2xl);
+
+  @include bp.up(md) {
+    font-size: var(--ck-text-3xl);
+  }
+}
+
+.sub {
+  max-width: 46ch;
+  opacity: 0.88;
+}
+
+.level {
+  max-width: 420px;
+  margin-top: var(--ck-space-2);
+}
+
+.level-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+}
+
+.level-badge {
+  padding: 2px var(--ck-space-2);
+  border-radius: var(--ck-radius-sm);
+  background: rgb(255 255 255 / 0.16);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-extrabold);
+}
+
+.level-xp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  font-weight: var(--ck-weight-semibold);
+}
+
+.track {
+  height: 12px;
+  border-radius: var(--ck-radius-pill);
+  background: rgb(255 255 255 / 0.18);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ck-color-reward), var(--ck-white));
+  transition: width var(--ck-duration-slow) var(--ck-ease-out);
+}
+
+.art {
+  display: none;
+  flex-shrink: 0;
+
+  @include bp.up(sm) {
+    display: block;
+  }
+}

@@ -1,0 +1,133 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-5);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-3);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-tint-magic);
+  color: var(--ck-color-magic);
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.rules {
+  font-size: var(--ck-text-sm);
+  color: var(--ck-color-text-muted);
+}
+
+.attempts {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-3);
+  font-size: var(--ck-text-sm);
+}
+
+.attempts-label {
+  font-weight: var(--ck-weight-semibold);
+}
+
+.dots {
+  display: inline-flex;
+  gap: var(--ck-space-1);
+}
+
+.dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--ck-color-border-strong);
+
+  &.used {
+    background: var(--ck-color-danger);
+    border-color: var(--ck-color-danger);
+  }
+  &.next {
+    border-color: var(--ck-color-primary);
+  }
+}
+
+.left {
+  color: var(--ck-color-text-muted);
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ck-space-3);
+  padding: var(--ck-space-5);
+  border-radius: var(--ck-radius-card);
+  background: var(--ck-color-surface-muted);
+
+  @include bp.up(md) {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  > div {
+    flex: 1;
+    font-size: var(--ck-text-sm);
+    color: var(--ck-color-text-muted);
+  }
+
+  > svg {
+    flex-shrink: 0;
+  }
+}
+
+.state-title {
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-md);
+  font-weight: var(--ck-weight-bold);
+  color: var(--ck-color-text);
+}
+
+.ready {
+  background: var(--ck-color-primary-soft);
+  > svg {
+    color: var(--ck-color-primary);
+  }
+}
+.ok {
+  background: var(--ck-tint-success);
+  > svg {
+    color: var(--ck-color-success);
+  }
+}
+.locked {
+  background: var(--ck-tint-danger);
+  > svg {
+    color: var(--ck-color-danger);
+  }
+}
+.waiting > svg {
+  color: var(--ck-color-text-muted);
+}
+
+.error {
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-semibold);
+  color: var(--ck-color-text);
+}

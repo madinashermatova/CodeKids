@@ -1,0 +1,25 @@
+<fieldset class="periods">
+  <legend class="ck-visually-hidden">Period</legend>
+  @for (p of periods; track p[0]) {
+    <label class="seg" [class.on]="period() === p[0]">
+      <input
+        type="radio"
+        name="lb-period"
+        [value]="p[0]"
+        [checked]="period() === p[0]"
+        (change)="period.set(p[0])"
+      />
+      {{ p[1] }}
+    </label>
+  }
+</fieldset>
+
+<label class="course">
+  <span class="ck-visually-hidden">Course</span>
+  <select [value]="courseCode() ?? ''" (change)="onCourse($event)">
+    <option value="">All courses</option>
+    @for (c of courses(); track c.code) {
+      <option [value]="c.code" [selected]="courseCode() === c.code">{{ c.title }}</option>
+    }
+  </select>
+</label>

@@ -1,0 +1,82 @@
+<header class="head">
+  <div>
+    <h2>Top learners</h2>
+    <p class="ck-muted">Learn, practise and climb the ranks with other CodeKids.</p>
+  </div>
+  <ck-leaderboard-filters [(period)]="period" [(courseCode)]="courseCode" [courses]="courses" />
+</header>
+
+@let r = result();
+<p class="scope" aria-live="polite">
+  <svg [lucideIcon]="icons.users" [size]="16" aria-hidden="true" />
+  <span class="ck-num">{{ scopeLabel() }} · {{ r.participantCount }} {{ r.participantCount === 1 ? 'student' : 'students' }}</span>
+</p>
+
+@if (r.entries.length === 0) {
+  <ck-card padding="lg" class="empty">
+    <span class="empty-icon" aria-hidden="true"><svg [lucideIcon]="icons.trophy" [size]="28" /></span>
+    <h3>No one is on this board yet</h3>
+    <p class="ck-muted">Earn XP in this course to be the first on the leaderboard!</p>
+    <a ckButton routerLink="/lessons">Start a lesson</a>
+  </ck-card>
+} @else {
+  <ck-card padding="lg" class="podium-card">
+    <ck-leaderboard-podium [top]="podium()" />
+  </ck-card>
+
+  <div class="layout">
+    <ck-card padding="md">
+      <h3 class="list-title">Rankings</h3>
+      @if (rest().length > 0) {
+        <ol class="list" start="4" aria-label="Rankings from 4th place">
+          @for (e of rest(); track e.displayName) {
+            <li ckLeaderboardRow [entry]="e" [achievementCount]="e.achievementCount"></li>
+          }
+        </ol>
+      } @else {
+        <p class="ck-muted">Only the top {{ podium().length }} so far.</p>
+      }
+      @if (meOutsideList(); as me) {
+        <p class="gap" aria-hidden="true">···</p>
+        <ol class="list" aria-label="Your position">
+          <li ckLeaderboardRow [entry]="me" [achievementCount]="me.achievementCount"></li>
+        </ol>
+      }
+    </ck-card>
+
+    <aside class="side">
+      <ck-card padding="md" class="me-card">
+        <h3>Your position</h3>
+        @if (r.currentStudent; as me) {
+          <div class="me-row">
+            <ck-avatar size="lg" [name]="me.displayName" [theme]="me.avatarTheme" />
+            <div>
+              <p class="me-rank ck-num">#{{ me.rank }} <span class="ck-muted">of {{ r.participantCount }}</span></p>
+              <p class="ck-muted ck-num">{{ me.xp }} XP · Level {{ me.level }}</p>
+            </div>
+          </div>
+          <p class="hint">
+            <svg [lucideIcon]="icons.up" [size]="16" aria-hidden="true" />
+            @if (r.nextAbove; as above) {
+              <span class="ck-num">Earn {{ xpToPass() }} XP to pass {{ above.displayName }}</span>
+            } @else {
+              <span>You're #1 — amazing! Keep learning to stay on top.</span>
+            }
+          </p>
+        } @else {
+          <p class="ck-muted">You haven't earned XP here yet. Finish a lesson or quiz to join the board!</p>
+        }
+      </ck-card>
+
+      <section class="note" aria-labelledby="lb-how">
+        <p id="lb-how" class="note-title"><svg [lucideIcon]="icons.info" [size]="16" aria-hidden="true" /> How ranking works</p>
+        <p>
+          Prototype · sample data. Students are ordered by XP earned in the selected period. The
+          final ranking formula (quiz quality, consistency, no rewards for rushing) is still being
+          designed and needs Product Owner approval.
+        </p>
+        <p>Only your display name, avatar, level and XP are shown to others.</p>
+      </section>
+    </aside>
+  </div>
+}

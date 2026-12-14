@@ -11,7 +11,8 @@
   --ck-white: #ffffff;
   --ck-slate-50: #f8fafc; // Main Background
   --ck-slate-900: #0f172a; // Primary Text
-  --ck-slate-500: #64748b; // Secondary Text
+  --ck-slate-500: #64748b; // Secondary Text (palette)
+  --ck-slate-600: #475569; // Muted text: AA on tinted surfaces too
   --ck-green-500: #22c55e; // Success Green
   --ck-amber-400: #fbbf24; // Reward Gold
   --ck-rose-400: #fb7185; // Coral
@@ -40,7 +41,8 @@
   --ck-color-border-strong: var(--ck-slate-300);
 
   --ck-color-text: var(--ck-slate-900);
-  --ck-color-text-muted: var(--ck-slate-500);
+  // slate-500 is only 4.3:1 on slate-100 / blue-50 cards, so muted text uses slate-600 (≥6.9:1).
+  --ck-color-text-muted: var(--ck-slate-600);
   --ck-color-text-inverse: var(--ck-white);
 
   --ck-color-success: var(--ck-green-500);

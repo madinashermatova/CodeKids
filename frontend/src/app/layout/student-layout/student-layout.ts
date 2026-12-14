@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   ActivatedRoute,
@@ -35,6 +45,8 @@ export class StudentLayout {
   protected readonly student = MOCK_CURRENT_STUDENT;
 
   protected readonly drawerOpen = signal(false);
+  private readonly menuBtn = viewChild.required<ElementRef<HTMLButtonElement>>('menuBtn');
+  private readonly injector = inject(Injector);
 
   /** Title from the deepest active route's `data.title`. */
   protected readonly pageTitle = toSignal(
@@ -53,6 +65,16 @@ export class StudentLayout {
         takeUntilDestroyed(),
       )
       .subscribe(() => this.drawerOpen.set(false));
+
+    // Growing to the desktop layout turns the drawer into the static sidebar: close it so the
+    // page is never left inert.
+    // (matchMedia is absent in some test environments.)
+    const desktop = typeof window.matchMedia === 'function' ? window.matchMedia('(min-width: 1024px)') : null;
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) this.drawerOpen.set(false);
+    };
+    desktop?.addEventListener('change', onChange);
+    inject(DestroyRef).onDestroy(() => desktop?.removeEventListener('change', onChange));
   }
 
   protected toggleDrawer(): void {
@@ -60,7 +82,10 @@ export class StudentLayout {
   }
 
   protected closeDrawer(): void {
+    if (!this.drawerOpen()) return;
     this.drawerOpen.set(false);
+    // Return focus to the control that opened the drawer once the page is no longer inert.
+    afterNextRender({ write: () => this.menuBtn().nativeElement.focus() }, { injector: this.injector });
   }
 
   private readTitle(): string {

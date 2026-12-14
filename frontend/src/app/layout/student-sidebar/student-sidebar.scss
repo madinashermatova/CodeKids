@@ -26,6 +26,10 @@
     transform: none;
     visibility: visible;
     box-shadow: var(--ck-shadow-lg);
+    // Become visible (and focusable) immediately on open; stay visible while sliding out on close.
+    transition:
+      transform var(--ck-duration-slow) var(--ck-ease-out),
+      visibility 0s;
   }
 
   @include bp.up(lg) {

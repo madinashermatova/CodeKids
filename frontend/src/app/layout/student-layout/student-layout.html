@@ -11,9 +11,10 @@
     (closeRequested)="closeDrawer()"
   />
 
-  <div class="main-col">
+  <div class="main-col" [inert]="drawerOpen()">
     <header class="topbar">
       <button
+        #menuBtn
         type="button"
         class="ck-icon-btn menu-btn"
         aria-label="Open menu"
@@ -53,7 +54,7 @@
     </main>
   </div>
 
-  <nav class="tabbar" aria-label="Quick navigation">
+  <nav class="tabbar" aria-label="Quick navigation" [inert]="drawerOpen()">
     @for (item of tabNav; track item.path) {
       <a class="tab" [routerLink]="item.path" [attr.aria-label]="item.label" routerLinkActive="active" ariaCurrentWhenActive="page">
         <svg [lucideIcon]="item.icon" [size]="22" />

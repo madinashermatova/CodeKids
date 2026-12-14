@@ -1,0 +1,38 @@
+import { Injectable } from '@nestjs/common';
+import type { Prisma } from '../generated/prisma/client';
+import { PrismaService } from '../database/prisma.service';
+
+export type AuditAction =
+  | 'LOGIN_SUCCEEDED'
+  | 'LOGIN_FAILED'
+  | 'LOGOUT'
+  | 'REFRESH_TOKEN_REUSE_DETECTED';
+
+export interface AuditEntry {
+  readonly action: AuditAction;
+  readonly entityType: string;
+  readonly entityId?: string | null;
+  readonly actorId?: string | null;
+  readonly ip?: string | null;
+  /** Never put passwords, tokens or hashes here. */
+  readonly metadata?: Prisma.InputJsonObject;
+}
+
+/** Writes to the append-only AuditLog table. */
+@Injectable()
+export class AuditService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async record(entry: AuditEntry, db: Prisma.TransactionClient = this.prisma): Promise<void> {
+    await db.auditLog.create({
+      data: {
+        action: entry.action,
+        entityType: entry.entityType,
+        entityId: entry.entityId ?? null,
+        actorId: entry.actorId ?? null,
+        ip: entry.ip ?? null,
+        metadata: entry.metadata ?? {},
+      },
+    });
+  }
+}

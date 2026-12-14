@@ -1,0 +1,81 @@
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-5);
+  height: 100%;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-4);
+}
+
+.course-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--ck-radius-card);
+  color: var(--ck-color-ink);
+  background: linear-gradient(145deg, var(--ck-white), var(--ck-color-reward));
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.06),
+    var(--ck-shadow-sm);
+}
+
+.titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.kicker {
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ck-color-text-muted);
+}
+
+.lesson {
+  padding: var(--ck-space-4);
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-primary-soft);
+}
+
+.module {
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-semibold);
+  color: var(--ck-color-primary);
+}
+
+.lesson-title {
+  margin-top: var(--ck-space-1);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+  font-size: var(--ck-text-lg);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  margin-top: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+  color: var(--ck-color-text-muted);
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+  margin-top: auto;
+  font-size: var(--ck-text-sm);
+}

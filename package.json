@@ -5,12 +5,16 @@
   "description": "CodeKids Academy — gamified programming education platform for children and teenagers",
   "workspaces": [
     "frontend",
+    "backend",
     "packages/*"
   ],
   "scripts": {
     "start:frontend": "npm run start --workspace frontend",
     "build:frontend": "npm run build --workspace frontend",
-    "test:frontend": "npm run test --workspace frontend -- --watch=false"
+    "test:frontend": "npm run test --workspace frontend -- --watch=false",
+    "start:backend": "npm run start:dev --workspace backend",
+    "build:backend": "npm run build --workspace backend",
+    "test:backend": "npm run test --workspace backend"
   },
   "engines": {
     "node": ">=22"

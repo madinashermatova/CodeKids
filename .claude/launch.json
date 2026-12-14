@@ -4,8 +4,20 @@
     {
       "name": "frontend",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "start:frontend"],
+      "runtimeArgs": [
+        "run",
+        "start:frontend"
+      ],
       "port": 4200
+    },
+    {
+      "name": "backend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "start:backend"
+      ],
+      "port": 3000
     }
   ]
 }

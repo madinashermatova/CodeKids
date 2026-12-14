@@ -1,0 +1,74 @@
+@let r = result();
+<div class="summary" [class.pass]="r.passed" [class.fail]="!r.passed" role="status">
+  <div
+    class="ring"
+    [style.--score]="r.scorePercent"
+    role="img"
+    [attr.aria-label]="'Score ' + r.scorePercent + ' percent'"
+  >
+    <span class="score ck-num">{{ r.scorePercent }}%</span>
+  </div>
+  <div class="msg">
+    @if (r.passed) {
+      <h3>Great job — you passed! 🎉</h3>
+      <p>{{ r.correctCount }} of {{ r.questionCount }} correct. The lesson is complete.</p>
+      @if (r.xpAwarded > 0) {
+        <p class="xp ck-num"><svg [lucideIcon]="icons.xp" [size]="16" /> +{{ r.xpAwarded }} XP earned</p>
+      }
+    } @else if (locked()) {
+      <h3>Let's watch the lesson again</h3>
+      <p>
+        {{ r.correctCount }} of {{ r.questionCount }} correct — you need {{ r.status.passingScore }}%.
+        You've used all {{ r.status.attemptsPerSet }} attempts, so rewatch the video to unlock
+        {{ r.status.attemptsPerSet }} new attempts.
+      </p>
+    } @else {
+      <h3>Almost there — keep going!</h3>
+      <p>
+        {{ r.correctCount }} of {{ r.questionCount }} correct — you need {{ r.status.passingScore }}% to pass.
+        <strong class="ck-num">{{ attemptsLeft() }} {{ attemptsLeft() === 1 ? 'attempt' : 'attempts' }} left.</strong>
+      </p>
+    }
+  </div>
+</div>
+
+<h4 class="review-title">Review</h4>
+<ol class="review">
+  @for (f of r.feedback; track f.questionId; let i = $index) {
+    @let q = questionFor(f.questionId);
+    <li class="item" [class.ok]="f.correct" [class.bad]="!f.correct">
+      <svg class="mark" [lucideIcon]="f.correct ? icons.ok : icons.bad" [size]="20" />
+      <div class="body">
+        <p class="q">{{ i + 1 }}. {{ q?.prompt }}</p>
+        <p class="verdict">{{ f.correct ? 'Correct' : 'Not quite' }}</p>
+        @if (f.correctOptionIds) {
+          <p class="answer">Answer: <strong>{{ optionText(q, f.correctOptionIds) }}</strong></p>
+        }
+        @if (f.explanation) {
+          <p class="explain">{{ f.explanation }}</p>
+        } @else if (f.hint) {
+          <p class="explain">Hint: {{ f.hint }}</p>
+        }
+      </div>
+    </li>
+  }
+</ol>
+@if (!r.passed) {
+  <p class="note">Answers and full explanations unlock once you pass, so every attempt is real practice.</p>
+}
+
+<div class="actions">
+  @if (r.passed) {
+    <button ckButton type="button" (click)="nextLesson.emit()">
+      Next lesson <svg [lucideIcon]="icons.next" [size]="16" />
+    </button>
+  } @else if (locked()) {
+    <button ckButton type="button" (click)="rewatch.emit()">
+      <svg [lucideIcon]="icons.rewatch" [size]="16" /> Rewatch video
+    </button>
+  } @else {
+    <button ckButton type="button" (click)="retry.emit()">
+      <svg [lucideIcon]="icons.retry" [size]="16" /> Try again
+    </button>
+  }
+</div>

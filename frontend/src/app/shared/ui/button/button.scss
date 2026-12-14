@@ -91,3 +91,9 @@
 :host(.variant-reward:hover) {
   filter: brightness(0.96);
 }
+
+// Keyboard focus: an outline (not box-shadow) so the variant shadows above can't hide it.
+:host(:focus-visible) {
+  outline: 3px solid var(--ck-color-primary);
+  outline-offset: 2px;
+}

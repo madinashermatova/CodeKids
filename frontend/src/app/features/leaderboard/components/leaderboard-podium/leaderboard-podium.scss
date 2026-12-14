@@ -1,0 +1,106 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.podium {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--ck-space-2);
+
+  @include bp.up(md) {
+    gap: var(--ck-space-4);
+    max-width: 560px;
+    margin-inline: auto;
+  }
+}
+
+.place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ck-space-3);
+  min-width: 0;
+
+  &[data-rank='1'] {
+    order: 2;
+  }
+  &[data-rank='2'] {
+    order: 1;
+  }
+  &[data-rank='3'] {
+    order: 3;
+  }
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--ck-space-1);
+  max-width: 100%;
+  text-align: center;
+}
+
+.crown {
+  color: var(--ck-color-reward);
+}
+
+.name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+  font-size: var(--ck-text-sm);
+
+  @include bp.up(md) {
+    font-size: var(--ck-text-md);
+  }
+}
+
+.you {
+  color: var(--ck-color-primary);
+  font-weight: var(--ck-weight-medium);
+}
+
+.meta {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}
+
+.step {
+  --step: var(--ck-slate-200);
+  display: grid;
+  place-items: start center;
+  width: 100%;
+  padding-top: var(--ck-space-3);
+  border-radius: var(--ck-radius-control) var(--ck-radius-control) 0 0;
+  background: var(--step);
+  height: 64px;
+
+  [data-rank='1'] & {
+    --step: var(--ck-color-reward);
+    height: 96px;
+  }
+  [data-rank='3'] & {
+    --step: color-mix(in srgb, var(--ck-color-reward) 45%, var(--ck-color-danger));
+    height: 48px;
+  }
+  .me & {
+    box-shadow: inset 0 0 0 3px var(--ck-color-primary);
+  }
+}
+
+.num {
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-2xl);
+  font-weight: var(--ck-weight-extrabold);
+  color: var(--ck-color-ink);
+}

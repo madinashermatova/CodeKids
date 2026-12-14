@@ -1,0 +1,86 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+}
+
+.crumbs ol {
+  list-style: none;
+  margin: 0 0 var(--ck-space-5);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+  color: var(--ck-color-text-muted);
+
+  a {
+    display: inline-block;
+    padding-block: var(--ck-space-1); // ≥24px tap target
+    color: inherit;
+
+    &:hover {
+      color: var(--ck-color-primary);
+    }
+  }
+
+  [aria-current] {
+    color: var(--ck-color-text);
+    font-weight: var(--ck-weight-semibold);
+  }
+}
+
+.layout {
+  display: grid;
+  gap: var(--ck-space-6);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+.main,
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-6);
+  min-width: 0;
+}
+
+.player-anchor {
+  scroll-margin-top: calc(var(--ck-topbar-height) + var(--ck-space-4));
+}
+
+.side {
+  @include bp.up(xl) {
+    position: sticky;
+    top: calc(var(--ck-topbar-height) + var(--ck-space-6));
+  }
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--ck-space-2);
+  padding: var(--ck-space-4);
+  border: 1px dashed var(--ck-color-border-strong);
+  border-radius: var(--ck-radius-card);
+}
+
+.demo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+  font-size: var(--ck-text-sm);
+}
+
+.demo-text {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}

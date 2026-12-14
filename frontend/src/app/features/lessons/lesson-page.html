@@ -1,0 +1,42 @@
+<nav class="crumbs" aria-label="Breadcrumb">
+  <ol>
+    <li><a routerLink="/courses">My Courses</a></li>
+    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+    <li><a routerLink="/courses">{{ lesson.courseTitle }}</a></li>
+    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+    <li>{{ lesson.moduleTitle }}</li>
+    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+    <li aria-current="page">Lesson {{ lesson.number }}</li>
+  </ol>
+</nav>
+
+<div class="layout">
+  <div class="main">
+    <div #player class="player-anchor">
+      <ck-video-player [tracker]="tracker" [title]="lesson.title" [durationSeconds]="lesson.video.durationSeconds" />
+    </div>
+    <ck-lesson-info
+      [lesson]="lesson"
+      [watchedPercent]="tracker.coveragePercent()"
+      [watchMet]="tracker.requirementMet()"
+    />
+    <ck-quiz-panel [session]="quiz" (rewatch)="startRewatch()" (nextLesson)="goToNextLesson()" />
+  </div>
+
+  <aside class="side">
+    <ck-module-nav [module]="outline" [courseTitle]="lesson.courseTitle" />
+
+    <section class="demo" aria-labelledby="demo-title">
+      <p id="demo-title" class="demo-title">
+        <svg [lucideIcon]="icons.demo" [size]="16" /> Prototype controls
+      </p>
+      <p class="demo-text">
+        For design review only. Playback is simulated in real time (12 min). Grading and attempt
+        rules run in a mock server that mirrors the Phase 5 backend rules.
+      </p>
+      <button ckButton variant="secondary" size="sm" type="button" (click)="tracker.demoMarkAllWatched()">
+        Skip video (demo)
+      </button>
+    </section>
+  </aside>
+</div>

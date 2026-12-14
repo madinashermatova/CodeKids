@@ -1,10 +1,18 @@
-<aside class="sidebar" [class.open]="open()" id="student-nav" aria-label="Main navigation">
+<aside
+  class="sidebar"
+  [class.open]="open()"
+  id="student-nav"
+  aria-label="Sidebar"
+  [attr.role]="open() ? 'dialog' : null"
+  [attr.aria-modal]="open() ? 'true' : null"
+>
   <div class="brand">
     <span class="brand-mark" aria-hidden="true">
       <svg [lucideIcon]="icons.logo" [size]="20" />
     </span>
     <span class="brand-name">CodeKids <span>Academy</span></span>
     <button
+      #closeBtn
       type="button"
       class="ck-icon-btn drawer-close"
       aria-label="Close menu"
@@ -14,7 +22,7 @@
     </button>
   </div>
 
-  <nav>
+  <nav aria-label="Main navigation">
     <ul class="nav-list">
       @for (item of nav; track item.path) {
         <li>

@@ -1,0 +1,92 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-3);
+  padding: var(--ck-space-2) var(--ck-space-3);
+  border-radius: var(--ck-radius-control);
+  font-size: var(--ck-text-sm);
+}
+
+:host(.me) {
+  background: var(--ck-color-primary-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ck-color-primary) 30%, transparent);
+}
+
+.rank {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--ck-color-surface-muted);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-extrabold);
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}
+
+// Podium medals: gold / silver / bronze fills with dark text (see contrast notes)
+:host([data-rank='1']) .rank {
+  background: var(--ck-color-reward);
+  color: var(--ck-color-ink);
+}
+:host([data-rank='2']) .rank {
+  background: var(--ck-slate-200);
+  color: var(--ck-color-ink);
+}
+:host([data-rank='3']) .rank {
+  background: color-mix(in srgb, var(--ck-color-reward) 45%, var(--ck-color-danger));
+  color: var(--ck-color-ink);
+}
+
+.name {
+  display: flex;
+  gap: var(--ck-space-1);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  font-weight: var(--ck-weight-semibold);
+}
+
+.nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.you {
+  flex-shrink: 0; // "(you)" stays visible; the name truncates instead
+  color: var(--ck-color-primary);
+  font-weight: var(--ck-weight-medium);
+}
+
+.ach {
+  display: none; // hidden on phones so names stay readable
+  @include bp.up(md) {
+    display: inline-flex;
+  }
+  align-items: center;
+  gap: 2px;
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-semibold);
+  color: var(--ck-color-text-muted);
+
+  svg {
+    color: var(--ck-color-magic); // decorative icon; the number uses muted text for contrast
+  }
+}
+
+.lvl {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}
+
+.xp {
+  min-width: 64px;
+  text-align: right;
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+}

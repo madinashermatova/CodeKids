@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--ck-space-4);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-4);
+}
+
+.mission {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-3);
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-primary-soft);
+  color: var(--ck-color-primary);
+}
+
+.done .icon {
+  background: var(--ck-tint-success);
+  color: var(--ck-color-success);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ck-space-2);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ck-space-2);
+}
+
+.title {
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-semibold);
+}
+
+.done .title {
+  color: var(--ck-color-text-muted);
+  text-decoration: line-through;
+}
+
+.xp {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  padding: 0 var(--ck-space-2);
+  border-radius: var(--ck-radius-pill);
+  background: var(--ck-tint-reward);
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-bold);
+}

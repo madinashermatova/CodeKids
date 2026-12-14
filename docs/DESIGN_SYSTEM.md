@@ -17,7 +17,7 @@ Source of truth: `frontend/src/styles/_tokens.scss`. Components use `var(--ck-�
 | `--ck-color-surface` | `#FFFFFF` | Cards |
 | `--ck-color-bg` | `#F8FAFC` | Page background |
 | `--ck-color-text` | `#0F172A` | Body text |
-| `--ck-color-text-muted` | `#64748B` | Secondary text |
+| `--ck-color-text-muted` | `#475569` | Secondary text (slate-600; see note below) |
 | `--ck-color-success` | `#22C55E` | Passed, completed, correct |
 | `--ck-color-reward` | `#FBBF24` | XP, coins, gold medals, streaks |
 | `--ck-color-danger` | `#FB7185` | Incorrect answers, locked, errors |
@@ -26,8 +26,9 @@ Source of truth: `frontend/src/styles/_tokens.scss`. Components use `var(--ck-�
 
 Tints (`--ck-tint-*`) are 12–16% mixes of an accent over white for chip/icon backgrounds.
 
-Contrast (WCAG, computed): white on `#2563EB` 5.17:1 ✅ AA · `#64748B` on white 4.76:1 ✅ AA,
-on `#F8FAFC` 4.55:1 ✅ AA · navy on gold 8.8:1 ✅ · white on violet 4.23:1 (large text only) ·
+Contrast (WCAG, computed): white on `#2563EB` 5.17:1 ✅ AA · muted `#475569` on white 7.6:1,
+on `#F1F5F9` / `#EFF6FF` ≥6.9:1 ✅ AA (the palette's `#64748B` is only 4.3:1 on those tinted
+cards, so since task 1.12 it is not used for text) · navy on gold 8.8:1 ✅ · white on violet 4.23:1 (large text only) ·
 gold 1.67, green 2.28, coral 2.69, cyan 2.43 on white ❌. Therefore gold/green/coral/cyan are
 **never** text colours on white — they are fills with navy/dark text, or icon/bar colours that
 always sit next to a text label.
@@ -63,7 +64,21 @@ h1 34/800 · h2 28/700 · h3 22/700 · h4 18/600. Numbers use `.ck-num` (tabular
 
 150 / 200 / 250ms (`--ck-duration-fast/base/slow`), `--ck-ease-out` for UI, `--ck-ease-spring`
 only for reward moments (XP pop, badge unlock). `prefers-reduced-motion: reduce` sets all
-durations to 0 globally.
+durations to 0 globally and shortens CSS animations to one near-instant run. JS-driven motion
+must check it too (e.g. the lesson page's rewatch scroll uses `behavior: 'auto'` then).
+
+## Accessibility checklist (task 1.12)
+
+- Skip link → `#main-content`; one `h1` (top bar), no skipped heading levels.
+- Keyboard focus: global `:focus-visible` ring; `ckButton` uses a 3px primary **outline** so
+  variant shadows can't hide it.
+- Mobile drawer: `role="dialog"` + `aria-modal` while open, focus moves to "Close menu", the
+  page and tab bar are `inert`, Escape/scrim close it and focus returns to "Open menu"; it
+  closes automatically when the viewport grows to the desktop layout.
+- Tap targets ≥ 24×24 px (icon buttons 44×44; text links get vertical padding).
+- Text contrast ≥ 4.5:1 everywhere, checked with an in-browser audit at 375 / 768 / 1440 px.
+- Native controls for choices (radios, checkboxes, select), visually hidden labels where the
+  visual label is an icon or position.
 
 ## Breakpoints
 
@@ -102,7 +117,58 @@ Global helpers (`_base.scss`): `.ck-icon-btn` (44px square icon button, needs `a
 - Skip-to-content link; active link has `aria-current="page"`; page title from route
   `data.title`.
 
+## Screen 1 — Student Dashboard (prototype)
+
+`features/student-dashboard/`. Layout (≥1280px): full-width hero; main column (continue
+learning, stats row, weekly activity) + 320px+ side column (daily missions, leaderboard
+preview); bottom row (achievements 3fr, coding games 2fr). Below 1280px everything stacks.
+Section components live in `components/`; API codes (course, mission, achievement) map to icons
+in `dashboard-icons.ts` so the backend never sends presentation details. A "Prototype · sample
+data" note is shown while the page runs on `mock/dashboard.mock.ts`.
+
+Reward visuals: achievement medallions are CSS-gradient discs by tier (gold, silver, bronze,
+special = violet→cyan); podium ranks use gold/silver/bronze fills with navy text.
+
+## Screen 2 — Video Lesson + Quiz (prototype)
+
+Route `/lessons` (`features/lessons/lesson-page`). Breadcrumbs → two columns from `xl`
+(main: video player, lesson info, quiz panel; side: module outline + dashed "Prototype controls").
+Below `xl` everything stacks.
+
+- **Video player** — dark surface, big play/replay button, segment strip (one cell per 10 s
+  segment; filled = credited), seek slider, clock. Space / `k` toggles playback. Playback is
+  *simulated* in Phase 1 (no provider chosen yet); seeking never credits segments.
+- **Lesson info** — badge, duration/XP chips, description, watch-requirement box
+  ("Watch 90% of the video to unlock the quiz", "Skipping ahead doesn't count"), objectives.
+- **Module outline** — completed / current / locked icons, `aria-current="step"` on the current lesson.
+- **Quiz panel** states: waiting for video → ready (attempt dots, "Start attempt N of 3") →
+  question view (type label, code block, A–D option cards, jump dots, Back/Next/Submit) →
+  result (score ring, pass/fail message, per-question review) → locked (rewatch required).
+- **Answer reveal rule**: correct options and full explanations are shown only after the student
+  passes; failed attempts show which questions were wrong plus an answer-free hint, so answers
+  cannot be memorised between attempts.
+
+## Screen 3 — Leaderboard (prototype)
+
+Route `/leaderboard` (`features/leaderboard/leaderboard-page`).
+
+- **Filters** — period segmented control (native radios: This week · This month · All time) and
+  a course `<select>` (All courses + each course). A live "scope" line announces the result.
+- **Podium** — top 3; DOM order 1·2·3, CSS order 2·1·3. Gold / silver / bronze steps with ink
+  text; crown on #1; the current student's step gets a primary inset ring.
+- **Rankings** — `li[ckLeaderboardRow]` from 4th place (top 10 shown). Optional achievement
+  indicator (hidden below `md`). If the current student is outside the top 10, a "···" gap and
+  their own row follow the list. "(you)" never truncates; the name does.
+- **Your position** — rank of N, XP, level, and "Earn N XP to pass <name>" (or a #1 message).
+- **Empty state** — when nobody has XP for the filter, with a "Start a lesson" action.
+- **Privacy** — rows carry only rank, display name, avatar theme, level, XP and achievement count.
+- **Ranking rule** — prototype orders by XP earned in the period (ties → level → name). This is a
+  placeholder and is labelled on the page; the final formula needs Product Owner approval.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the
 final 3D asset pipeline is a later decision.
+
+- **Mascot** (`shared/illustrations/mascot`): original friendly round robot drawn in SVG with
+  tokens; waves twice on load, antenna glows; both animations disabled by reduced motion.

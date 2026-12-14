@@ -75,25 +75,73 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
 
 - Controllers: routing, DTO validation, auth decorators only.
 - Services: all business rules; transactions via `prisma.$transaction`.
-- Global: `ValidationPipe({ whitelist, forbidNonWhitelisted, transform })`, `helmet`,
-  `@nestjs/throttler`, strict CORS (configured origin list), exception filter producing the
-  error format in `docs/API.md`.
-- Config validated at boot; the app refuses to start with missing secrets.
+- Global (`src/app.setup.ts`, shared by `main.ts` and the e2e tests): prefix `/api/v1`,
+  `helmet`, no `X-Powered-By`, request-id middleware (`X-Request-Id`), `ValidationPipe({
+  whitelist, forbidNonWhitelisted, transform })` → `VALIDATION_ERROR` with per-field details,
+  catch-all exception filter producing the error format in `docs/API.md` (5xx details are
+  logged, never returned). `@nestjs/throttler` is added with the auth endpoints (2.5).
+- **No CORS.** Development: the Angular dev server proxies `/api` to `:3000`
+  (`frontend/proxy.conf.json`). Production: API and frontend share one origin. The cookie-based
+  refresh endpoint additionally checks `Origin` against `FRONTEND_ORIGIN`.
+- Config validated at boot (`src/config/env.validation.ts`); the app refuses to start with a
+  missing or invalid variable and never prints the values.
+- Module format: NestJS 12 ships ES modules; the app compiles to CommonJS and loads them via
+  Node's `require(esm)` (Node ≥ 22.12). Jest therefore runs with `--experimental-vm-modules`,
+  exactly as in the official Nest 12 template.
+- Database: `DatabaseModule` (global) provides `PrismaService` (Prisma 7 client generated into
+  `src/generated/prisma`, git-ignored, rebuilt on `npm install`/build; `@prisma/adapter-pg`).
+  The Prisma CLI reads `backend/.env` via Node's `process.loadEnvFile` (no dotenv).
+- Tests: unit `src/**/*.spec.ts` (`npm run test:backend`), HTTP e2e `test/**/*.e2e-spec.ts`
+  booting the real app in-process (`npm run test:e2e --workspace backend`); DB tests run against
+  the local database inside always-rolled-back transactions. Since 2.4 the e2e run uses a
+  separate database `<dev db>_test` (`test/support/global-setup.js` creates it and runs
+  `prisma migrate deploy`; suites truncate it, refusing any database not named `*_test`).
+  The database role therefore needs `CREATEDB`.
 
 ## 5. Authentication & authorization
 
 - Login with **username + password** (students need no email — less child PII).
-- Hashing: **Argon2id**.
-- Access token: JWT, 15 min, held in memory on the client.
+- Hashing: **Argon2id** (`argon2` package; m=64 MiB, t=3, p=1 — above the OWASP minimum).
+  Parameters live in `PasswordHasher`; `needsRehash` lets login upgrade old hashes later.
+- Password policy (`auth/password-policy.ts`): admin ≥ 12 chars, students ≥ 8, max 128, must not
+  contain the username or be one repeated character. Kept simple enough to explain to children.
+- Accounts: the single SUPER_ADMIN is created only by `npm run db:seed` from `SEED_ADMIN_*` env
+  values. The seed is idempotent and never overwrites an existing password or a different
+  admin. A labelled demo student (`SEED_DEMO_STUDENT=true`) is refused when
+  `NODE_ENV=production`. Seed actions are written to `AuditLog`.
+- Access token: JWT HS256 (`JWT_ACCESS_SECRET`, iss `codekids-api`, aud `codekids-web`), 15 min,
+  held in memory on the client. Claims: `sub` (user id), `role`, `fid` (session family). The
+  global `AccessTokenGuard` verifies the signature **and** that the family still exists for an
+  active user (one indexed query), so logout / deactivation / theft take effect immediately;
+  the role used for authorization is read from the database, not the token.
 - Refresh token: random 256-bit value, stored **hashed** in `Session` table, sent as httpOnly
   cookie scoped to `/api/v1/auth`, rotated on every refresh; reuse of an old token revokes the
-  whole session family.
+  whole session family. Implementation (`auth/session.service.ts`): `revokedAt` is set only by
+  rotation; logout, deactivation and detected reuse **delete** the family's rows. A rotated
+  token presented again within 10 s (two tabs refreshing at once) gets a sibling session; later
+  it counts as reuse (`REFRESH_TOKEN_REUSE_DETECTED` audit entry). Rotation keeps the family's
+  absolute expiry (`REFRESH_TOKEN_TTL_DAYS`, default 7) — after that the user signs in again.
 - Deactivation or admin password reset deletes all sessions → user is logged out immediately.
 - Roles: `SUPER_ADMIN`, `STUDENT`. `@Roles()` + `RolesGuard` on every admin route; default-deny
   global auth guard (`@Public()` only on login/refresh).
 - Single SUPER_ADMIN created by a seed script from env vars; there is **no** registration
   endpoint for any role. The DB enforces at most one SUPER_ADMIN (partial unique index).
 - Login rate-limited per IP + username; generic error message ("invalid credentials").
+  Implemented with `@nestjs/throttler` on the auth controller only (`auth/rate-limit.ts`):
+  - IP + username (case-insensitive): 10 attempts / 15 min — password guessing on one account;
+  - whole IP: 100 / 15 min — username spraying; generous because a classroom shares one IP;
+  - refresh/logout: 60 / min per IP.
+  Counted before validation, so malformed requests count too. `429 RATE_LIMITED` with a
+  `Retry-After-<name>` header (seconds). Counters are in memory (one API instance); a shared
+  store is required before running several instances. `TRUST_PROXY` (number of reverse proxies)
+  must match the deployment so the real client IP is used.
+- Authorization order (global guards): `AccessTokenGuard` → `RolesGuard`. `@Roles(...)` on a
+  route/controller admits only those roles (role read from the DB). Any controller under
+  `/admin` without `@Roles()` is denied to everyone — a forgotten decorator fails closed.
+- Audit entries so far: `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (reason: unknown_user / bad_password
+  / disabled), `LOGOUT`, `REFRESH_TOKEN_REUSE_DETECTED`, `SEED_ADMIN_CREATED`,
+  `SEED_DEMO_STUDENT_CREATED`. Never passwords, tokens or hashes. Rate-limited requests are not
+  audited (they would flood the table).
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).
 

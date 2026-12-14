@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterRenderEffect,
+  computed,
+  input,
+  output,
+  viewChild,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { LucideDynamicIcon, LucideSparkles, LucideX } from '@lucide/angular';
 import { STUDENT_NAV } from '../student-layout/student-nav';
@@ -22,6 +31,8 @@ export class StudentSidebar {
   readonly levelInfo = input.required<SidebarLevelInfo>();
   readonly closeRequested = output<void>();
 
+  private readonly closeBtn = viewChild.required<ElementRef<HTMLButtonElement>>('closeBtn');
+
   protected readonly nav = STUDENT_NAV;
   protected readonly icons = { close: LucideX, logo: LucideSparkles };
 
@@ -29,4 +40,11 @@ export class StudentSidebar {
     const { xp, xpForNextLevel } = this.levelInfo();
     return xpForNextLevel > 0 ? Math.min(100, Math.round((xp / xpForNextLevel) * 100)) : 0;
   });
+
+  constructor() {
+    // Drawer opened: move keyboard focus into it (the page behind is inert).
+    afterRenderEffect(() => {
+      if (this.open()) this.closeBtn().nativeElement.focus();
+    });
+  }
 }

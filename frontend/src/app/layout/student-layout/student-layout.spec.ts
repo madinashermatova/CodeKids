@@ -43,10 +43,16 @@ describe('StudentLayout', () => {
     await harness.fixture.whenStable();
     expect(sidebar.classList).toContain('open');
     expect(menuBtn.getAttribute('aria-expanded')).toBe('true');
+    // Focus moves into the drawer; the page behind it is inert.
+    expect(document.activeElement).toBe(el.querySelector('.drawer-close'));
+    expect((el.querySelector('.main-col') as HTMLElement).inert).toBe(true);
+    expect((el.querySelector('.tabbar') as HTMLElement).inert).toBe(true);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     await harness.fixture.whenStable();
     expect(sidebar.classList).not.toContain('open');
+    expect((el.querySelector('.main-col') as HTMLElement).inert).toBe(false);
+    expect(document.activeElement).toBe(menuBtn);
   });
 
   it('shows only tab-bar items in the bottom navigation', async () => {
