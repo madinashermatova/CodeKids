@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AdminModule } from './admin/admin.module';
 import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
@@ -18,6 +19,7 @@ import { HealthController } from './health/health.controller';
     DatabaseModule,
     AuditModule,
     AuthModule,
+    AdminModule,
   ],
   controllers: [HealthController],
 })

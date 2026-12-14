@@ -6,7 +6,12 @@ export type AuditAction =
   | 'LOGIN_SUCCEEDED'
   | 'LOGIN_FAILED'
   | 'LOGOUT'
-  | 'REFRESH_TOKEN_REUSE_DETECTED';
+  | 'REFRESH_TOKEN_REUSE_DETECTED'
+  | 'STUDENT_CREATED'
+  | 'STUDENT_UPDATED'
+  | 'STUDENT_ACTIVATED'
+  | 'STUDENT_DEACTIVATED'
+  | 'STUDENT_PASSWORD_RESET';
 
 export interface AuditEntry {
   readonly action: AuditAction;

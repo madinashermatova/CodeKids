@@ -168,7 +168,8 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
   `/admin` without `@Roles()` is denied to everyone — a forgotten decorator fails closed.
 - Audit entries so far: `LOGIN_SUCCEEDED`, `LOGIN_FAILED` (reason: unknown_user / bad_password
   / disabled), `LOGOUT`, `REFRESH_TOKEN_REUSE_DETECTED`, `SEED_ADMIN_CREATED`,
-  `SEED_DEMO_STUDENT_CREATED`. Never passwords, tokens or hashes. Rate-limited requests are not
+  `SEED_DEMO_STUDENT_CREATED`, and since 3.2 `STUDENT_CREATED`, `STUDENT_UPDATED`,
+  `STUDENT_ACTIVATED`, `STUDENT_DEACTIVATED`, `STUDENT_PASSWORD_RESET`. Never passwords, tokens or hashes. Rate-limited requests are not
   audited (they would flood the table).
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).

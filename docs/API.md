@@ -102,6 +102,37 @@ the cookie, `204`. Idempotent.
 ```
 `profile` is `null` for the admin. Never contains password or session data.
 
-Planned groups: `admin/students`, `admin/courses`,
+### Admin — students · `SUPER_ADMIN` only · since 3.2
+
+Only accounts with role `STUDENT` are reachable; the admin's own id returns `404`. Responses
+never contain password hashes, sessions or tokens. Every change is audited (field names only).
+
+`StudentSummary`: `{ id, username, firstName, lastName, publicDisplayName, avatarTheme,
+isActive, lastLoginAt, createdAt }` · `StudentDetail` adds `{ birthYear, locale, updatedAt }`.
+
+| Method & path | Body / query | Result |
+|---|---|---|
+| `GET /admin/students` | `page`, `pageSize` (≤100), `search` (username, first/last/display name; `%` `_` literal), `status` = `all`\|`active`\|`inactive`, `sort` = `createdAt:desc` (default)\|`createdAt:asc`\|`lastName:asc`\|`username:asc`\|`lastLoginAt:desc` | `{ data: StudentSummary[], meta }` |
+| `GET /admin/students/:id` | — | `{ data: StudentDetail }` |
+| `POST /admin/students` | `username`, `firstName`, `lastName`, optional `publicDisplayName` (default "First L.", numbered if taken), `birthYear` (2000–now), `locale` (`uz`\|`ru`\|`en`, default `uz`), `password` | `201 { data: { student, temporaryPassword } }` |
+| `PATCH /admin/students/:id` | any of `username`, `firstName`, `lastName`, `publicDisplayName`, `birthYear` (`null` clears), `locale` | `{ data: StudentDetail }` |
+| `POST /admin/students/:id/deactivate` | — | `{ data: StudentDetail }`; deletes all sessions (signed out at once); idempotent |
+| `POST /admin/students/:id/activate` | — | `{ data: StudentDetail }`; idempotent |
+| `POST /admin/students/:id/reset-password` | optional `password` | `{ data: { temporaryPassword } }`; deletes all sessions |
+
+Passwords (P3-3): omit `password` and the server generates a child-friendly one
+(`word-word-123`), returned **once** as `temporaryPassword`; an admin-typed password must meet
+the student policy and is never echoed (`temporaryPassword: null`). Responses that can carry a
+password send `Cache-Control: no-store`. Role, active state and password cannot be changed via
+`PATCH` (unknown fields → `400`).
+
+Errors: `400 VALIDATION_ERROR` (per-field details, incl. `password` policy issues) ·
+`404 NOT_FOUND` · `409 USERNAME_TAKEN` (unique across all accounts, case-insensitive) ·
+`409 DISPLAY_NAME_TAKEN` · `409 CONFLICT` (concurrent change).
+
+Audit actions: `STUDENT_CREATED` / `STUDENT_PASSWORD_RESET` (`metadata.passwordGenerated`),
+`STUDENT_UPDATED` (`metadata.fields`), `STUDENT_ACTIVATED`, `STUDENT_DEACTIVATED`.
+
+Planned groups: `admin/courses`,
 `admin/quizzes`, `courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

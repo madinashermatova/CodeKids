@@ -167,3 +167,10 @@
   (no drift, existing rows untouched). Test databases recreated from scratch.
 - `test/content-constraints.e2e-spec.ts` (14 tests); test reset also truncates content tables.
 
+## 2026-12-14 — Phase 3 (task 3.2)
+- `AdminModule` with `/api/v1/admin/students`: list (pagination, search, status, sort), get,
+  create, update, activate/deactivate (signs out at once), reset password. Child-friendly
+  one-time generated passwords (`word-word-123`, 256-word list) or admin-typed passwords
+  checked against the policy. Audit entries for every change (field names only).
+- Search escapes LIKE wildcards (`%`, `_`) — found by the new tests.
+- Tests: `test/admin-students.e2e-spec.ts` (20), `temporary-password.spec.ts` (4).
