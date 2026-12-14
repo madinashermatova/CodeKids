@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { LucideBookOpen, LucideClock3, LucideTarget, LucideTrophy } from '@lucide/angular';
 import { StatTile } from '../../shared/ui';
 import { ContinueLearning } from './components/continue-learning/continue-learning';
@@ -8,6 +8,7 @@ import { GamesPromo } from './components/games-promo/games-promo';
 import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard-preview';
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
+import { CurrentIdentity, StudentIdentity } from '../../core/auth';
 import { MOCK_DASHBOARD } from './mock/dashboard.mock';
 import { StudentDashboardData } from './models/dashboard.models';
 
@@ -18,6 +19,18 @@ export function formatDuration(totalMinutes: number): string {
   const rest = m % 60;
   if (h === 0) return `${rest}m`;
   return rest === 0 ? `${h}h` : `${h}h ${rest}m`;
+}
+
+function withIdentity(data: StudentDashboardData, you: StudentIdentity): StudentDashboardData {
+  const me = data.leaderboard.currentStudent;
+  return {
+    ...data,
+    student: { ...data.student, firstName: you.firstName, displayName: you.displayName, avatarTheme: you.avatarTheme },
+    leaderboard: {
+      ...data.leaderboard,
+      currentStudent: me ? { ...me, displayName: you.displayName, avatarTheme: you.avatarTheme } : null,
+    },
+  };
 }
 
 /** Screen 1 — Student Dashboard (Phase 1 prototype). */
@@ -40,7 +53,9 @@ export function formatDuration(totalMinutes: number): string {
 export class StudentDashboard {
   // ⚠️ MOCK: Phase 1 prototype. Phase 4 replaces this with a DashboardService (GET /me/dashboard)
   // and adds loading / error states.
-  protected readonly data: StudentDashboardData = MOCK_DASHBOARD;
+  // The signed-in student's name and avatar are real (CurrentIdentity); everything else is sample.
+  private readonly identity = inject(CurrentIdentity).identity;
+  protected readonly data = computed<StudentDashboardData>(() => withIdentity(MOCK_DASHBOARD, this.identity()));
 
   protected readonly icons = {
     lessons: LucideBookOpen,
@@ -49,5 +64,5 @@ export class StudentDashboard {
     level: LucideTrophy,
   };
 
-  protected readonly learningTime = computed(() => formatDuration(this.data.stats.learningMinutes));
+  protected readonly learningTime = computed(() => formatDuration(this.data().stats.learningMinutes));
 }

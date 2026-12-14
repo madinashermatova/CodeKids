@@ -2,7 +2,7 @@ import { PasswordHasher } from '../src/auth/password-hasher';
 import { SeedConfig } from '../src/database/seed/seed-config';
 import { SeedConflictError, seedIdentity } from '../src/database/seed/seed-identity';
 import { PrismaClient } from '../src/generated/prisma/client';
-import { createTestPrisma, emptyIdentityTables, inRollback } from './support/test-db';
+import { createTestPrisma, emptyIdentityTables, inRollback, resetTestDatabase } from './support/test-db';
 
 const CONFIG: SeedConfig = {
   nodeEnv: 'development',
@@ -19,6 +19,12 @@ describe('identity seed (real DB, rolled back)', () => {
   });
   afterAll(async () => {
     await prisma.$disconnect();
+  });
+
+  // Start every case from an empty _test database: rows left by other suites (e.g. audit
+  // entries that reference users) must not decide the outcome.
+  beforeEach(async () => {
+    await resetTestDatabase(prisma);
   });
 
   it('creates the admin and a labelled demo student with argon2id hashes', async () => {

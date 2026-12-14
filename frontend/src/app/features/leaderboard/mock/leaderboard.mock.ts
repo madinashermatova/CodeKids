@@ -3,6 +3,7 @@
 // period, ties → higher level → name) is a PLACEHOLDER: the final ranking algorithm is not
 // approved yet (docs/PROJECT_SPEC.md §6) and must not be copied into the backend as-is.
 import { MOCK_CURRENT_STUDENT } from '../../../mock/current-student.mock';
+import type { StudentIdentity } from '../../../core/auth';
 import { CkAvatarTheme } from '../../../shared/ui';
 import {
   LeaderboardCourseOption,
@@ -68,9 +69,18 @@ function xpFor(student: MockStudent, query: LeaderboardQuery): number {
   return i < 0 ? 0 : perCourse[i];
 }
 
-/** In-memory stand-in for the leaderboard endpoint. Students with 0 XP are not ranked. */
-export function mockLeaderboard(query: LeaderboardQuery, limit = 10): LeaderboardResult {
-  const ranked: LeaderboardStanding[] = STUDENTS.map((st) => ({ st, xp: xpFor(st, query) }))
+const SAMPLE_YOU = MOCK_CURRENT_STUDENT.displayName;
+
+/**
+ * In-memory stand-in for the leaderboard endpoint. Students with 0 XP are not ranked.
+ * `you`: the real signed-in identity shown on the sample "current student" row (its XP stays sample).
+ */
+export function mockLeaderboard(query: LeaderboardQuery, you?: Pick<StudentIdentity, 'displayName' | 'avatarTheme'>, limit = 10): LeaderboardResult {
+  const students = you
+    ? STUDENTS.map((st) => (st.displayName === SAMPLE_YOU ? { ...st, displayName: you.displayName, avatarTheme: you.avatarTheme } : st))
+    : STUDENTS;
+  const youName = you?.displayName ?? SAMPLE_YOU;
+  const ranked: LeaderboardStanding[] = students.map((st) => ({ st, xp: xpFor(st, query) }))
     .filter((r) => r.xp > 0)
     .sort(
       (a, b) =>
@@ -83,7 +93,7 @@ export function mockLeaderboard(query: LeaderboardQuery, limit = 10): Leaderboar
       level: st.level,
       xp,
       achievementCount: st.achievementCount,
-      isCurrentStudent: st.displayName === MOCK_CURRENT_STUDENT.displayName,
+      isCurrentStudent: st.displayName === youName,
     }));
 
   const meIndex = ranked.findIndex((r) => r.isCurrentStudent);

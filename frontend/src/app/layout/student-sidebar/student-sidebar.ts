@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
-import { LucideDynamicIcon, LucideSparkles, LucideX } from '@lucide/angular';
+import { LucideDynamicIcon, LucideLogOut, LucideSparkles, LucideX } from '@lucide/angular';
 import { STUDENT_NAV } from '../student-layout/student-nav';
 
 export interface SidebarLevelInfo {
@@ -29,12 +29,14 @@ export interface SidebarLevelInfo {
 export class StudentSidebar {
   readonly open = input(false);
   readonly levelInfo = input.required<SidebarLevelInfo>();
+  readonly signingOut = input(false);
   readonly closeRequested = output<void>();
+  readonly signOutRequested = output<void>();
 
   private readonly closeBtn = viewChild.required<ElementRef<HTMLButtonElement>>('closeBtn');
 
   protected readonly nav = STUDENT_NAV;
-  protected readonly icons = { close: LucideX, logo: LucideSparkles };
+  protected readonly icons = { close: LucideX, logo: LucideSparkles, signOut: LucideLogOut };
 
   protected readonly xpPercent = computed(() => {
     const { xp, xpForNextLevel } = this.levelInfo();

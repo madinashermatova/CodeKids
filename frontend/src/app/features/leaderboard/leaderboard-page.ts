@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LucideDynamicIcon, LucideInfo, LucideTrendingUp, LucideTrophy, LucideUsers } from '@lucide/angular';
+import { CurrentIdentity } from '../../core/auth';
 import { Avatar, Button, Card } from '../../shared/ui';
 import { LeaderboardFilters, PERIOD_LABEL } from './components/leaderboard-filters/leaderboard-filters';
 import { LeaderboardPodium } from './components/leaderboard-podium/leaderboard-podium';
@@ -22,8 +23,9 @@ export class LeaderboardPage {
 
   // ⚠️ MOCK: Phase 7 loads this from GET /api/v1/leaderboard?period=&course=.
   protected readonly courses = MOCK_LEADERBOARD_COURSES;
+  private readonly identity = inject(CurrentIdentity).identity;
   protected readonly result = computed(() =>
-    mockLeaderboard({ period: this.period(), courseCode: this.courseCode() }),
+    mockLeaderboard({ period: this.period(), courseCode: this.courseCode() }, this.identity()),
   );
 
   protected readonly podium = computed(() => this.result().entries.slice(0, 3));

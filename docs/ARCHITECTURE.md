@@ -52,6 +52,31 @@ src/app/
 src/styles/    tokens, typography, base, utilities
 ```
 
+Auth on the client (`src/app/core/auth`, since 2.6):
+- `AuthService` (signals `user`, `status`, `isAuthenticated`): access token **in memory only**;
+  refresh token is the httpOnly cookie. `restoreSession()` runs in `provideAppInitializer`
+  before the first route. A non-secret `localStorage` flag `ck_has_session` only says "this
+  browser signed in before", so anonymous visits do not fire a refresh that must fail.
+- Refresh is single-flight (parallel 401s → one `POST /auth/refresh`). Outcomes: `ok`,
+  `rejected` (401/403 → session cleared, redirect to `/login?returnUrl=…`), `failed` (network —
+  the user stays signed in). Logout clears the session even if the API call fails and tells
+  other tabs via `BroadcastChannel('ck-auth')`.
+- Interceptors (`provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor]))`):
+  `authInterceptor` adds `Authorization: Bearer` only to `/api/v1/*` (never to other hosts or
+  the cookie endpoints) and refreshes + retries once on 401; `apiErrorInterceptor` turns every
+  failure into `ApiError { status, code, message, details, requestId }` (`NETWORK_ERROR` when
+  the server is unreachable).
+- Guards (UX only — the API enforces everything): `authGuard`, `roleGuard(...roles)`,
+  `guestGuard`; they await the start-up restore. `safeReturnUrl` accepts in-app paths only.
+  `homeFor(role)`: student → `/dashboard`, admin → `/admin`.
+- Routes (2.7): `/login` (`guestGuard`), `/admin` (`authGuard` + `roleGuard('SUPER_ADMIN')`,
+  landing page until Phase 3), student shell `''` (`authGuard` + `roleGuard('STUDENT')`).
+  Router uses `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
+- `CurrentIdentity` loads `GET /me` once per signed-in user and exposes `{ displayName,
+  firstName, avatarTheme }` (falls back to the login result). Layout, dashboard greeting and
+  the leaderboard "you" row use it; level / XP / notifications stay labelled sample data until
+  their APIs exist.
+
 Rules: presentation components receive data via inputs; feature-level "page" components talk
 to feature services; services talk to the API. Mock data for the Phase 1 prototype lives only
 in `*.mock.ts` files — `features/<feature>/mock/` for feature data and `src/app/mock/` for
@@ -123,7 +148,10 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
   absolute expiry (`REFRESH_TOKEN_TTL_DAYS`, default 7) — after that the user signs in again.
 - Deactivation or admin password reset deletes all sessions → user is logged out immediately.
 - Roles: `SUPER_ADMIN`, `STUDENT`. `@Roles()` + `RolesGuard` on every admin route; default-deny
-  global auth guard (`@Public()` only on login/refresh).
+  global auth guard. `@Public()` only on `GET /health`, `POST /auth/login`, `/auth/refresh`,
+  `/auth/logout` (the last two are protected by the refresh cookie + Origin check instead).
+  `test/security-baseline.e2e-spec.ts` scans every registered route and fails if this list
+  changes, so a new public route is always a deliberate, reviewed change.
 - Single SUPER_ADMIN created by a seed script from env vars; there is **no** registration
   endpoint for any role. The DB enforces at most one SUPER_ADMIN (partial unique index).
 - Login rate-limited per IP + username; generic error message ("invalid credentials").
@@ -144,6 +172,25 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
   audited (they would flood the table).
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).
+
+### Security tests (Phase 2 baseline)
+
+| Threat | Covered by |
+|---|---|
+| New route accidentally public | route inventory + anonymous 401 sweep (`security-baseline`) |
+| Forged / altered access token (other key, `alg: none`, HS512, wrong iss/aud, forged role) | `security-baseline`, `auth` |
+| Expired token, unknown user, missing / dead session family | `security-baseline`, `auth` |
+| Stolen refresh token reused | reuse detection revokes the family (`auth`) |
+| Cross-site refresh/logout (CSRF) | SameSite=Strict cookie + Origin check (`auth`) |
+| Student reaching admin routes; forgotten `@Roles` | `access-control` |
+| Role escalation via token claims | role read from DB (`access-control`) |
+| Password guessing / spraying | per IP+username and per IP limits (`access-control`) |
+| Account enumeration | identical error for unknown user and wrong password (`auth`) |
+| Secrets in responses (hashes, refresh token) | `security-baseline`, `auth` |
+| Second admin, weak hash, audit tampering | DB constraints/trigger (`db-constraints`) |
+| Frontend: token persisted, bearer leaked to other hosts, stale tab after logout | `core/auth/auth.spec.ts` |
+
+Frontend guards are UX only; every rule above is enforced and tested on the API.
 
 ## 6. Video progress (server-validated)
 

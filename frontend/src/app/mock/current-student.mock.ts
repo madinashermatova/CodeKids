@@ -1,6 +1,7 @@
-// ⚠️ MOCK DATA — Phase 1 UI prototype only.
-// Replaced by the authenticated session (GET /api/v1/me) in Phase 2. Do not import from
-// production services.
+// ⚠️ MOCK DATA — Phase 1 UI prototype only. Do not import from production services.
+// Since 2.7 the layout shows the real signed-in identity (CurrentIdentity); only the progress
+// fields (level, XP, notifications) are still used there, until the progress APIs exist.
+// The identity fields remain only as the sample student inside other mock files.
 import { CkAvatarTheme } from '../shared/ui';
 
 export interface MockCurrentStudent {

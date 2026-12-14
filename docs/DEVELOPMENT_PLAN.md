@@ -6,9 +6,10 @@ Legend: ✅ done · 🔄 in progress · ⏸ awaiting approval · ⬜ not started
 
 **Phase 1 — Architecture & design system: ✅ done** (approved 2026-12-12 with decisions D1–D4;
 screens accepted by the Product Owner 2026-12-14).
-**Phase 2 — Authentication & core foundation: 🔄 in progress** (approved 2026-12-14 with
-decisions P2-1 auth strategy, P2-2 dependencies, P2-3 first migration, P2-4 dev-only demo student).
-Last completed task: 2.5 Roles guard + rate limits. Next task: 2.6 Frontend auth service, interceptors, route guards.
+**Phase 2 — Authentication & core foundation: ✅ done** (accepted by the Product Owner 2026-12-14)
+(approved 2026-12-14 with decisions P2-1 auth strategy, P2-2 dependencies, P2-3 first migration,
+P2-4 dev-only demo student). All tasks 2.1–2.8 done.
+**Phase 3 — Admin panel: ⏸ plan awaiting approval.**
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -32,7 +33,7 @@ Part B — prototype (frontend only, labelled mock data in `features/*/mock/`)
 - ✅ 1.11 Screen 3: Leaderboard (placeholder XP ordering; final formula pending approval)
 - ✅ 1.12 Responsive + reduced-motion + accessibility pass — Phase 1 approved 2026-12-14
 
-## Phase 2 — Authentication & core foundation 🔄
+## Phase 2 — Authentication & core foundation ✅
 Decisions (approved 2026-12-14): P2-1 auth per `ARCHITECTURE.md` §5 (+ Origin check on refresh) ·
 P2-2 NestJS 12, Prisma 7.10 + adapter-pg, argon2, @nestjs/jwt (no Passport), throttler,
 class-validator, cookie-parser, helmet, @nestjs/config, Jest · P2-3 first migration = identity
@@ -43,9 +44,9 @@ tables in `DATABASE.md` · P2-4 dev-only demo student seed behind `SEED_DEMO_STU
 - ✅ 2.3 SUPER_ADMIN seed from env (+ dev-only demo student)
 - ✅ 2.4 Auth endpoints: login, refresh (rotation + reuse detection), logout, me
 - ✅ 2.5 `@Roles`/RolesGuard, login rate limit (throttler), audit log review (default-deny guard + `@Public` + login audit already done in 2.4)
-- ⬜ 2.6 Frontend auth service, interceptors, route guards, session restore
-- ⬜ 2.7 Login page, logout, role-based navigation, `/me` replaces mock student
-- ⬜ 2.8 Access tests, docs, report
+- ✅ 2.6 Frontend auth service, interceptors, route guards, session restore (guards wired to routes in 2.7)
+- ✅ 2.7 Login page, logout, role-based navigation, `/me` replaces mock student
+- ✅ 2.8 Access tests (route inventory, token forgery, secret leakage, cross-tab logout), docs, report
 
 ## Phase 3 — Admin panel ⬜
 Admin layout, dashboard, student CRUD + activation + password reset, course/module/lesson

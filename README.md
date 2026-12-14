@@ -3,7 +3,7 @@
 A gamified programming-education platform for children and teenagers: video lessons,
 mandatory quizzes, coding games, XP, levels, rewards and leaderboards.
 
-> Status: **Phase 2 — Authentication & core foundation** (in progress). See
+> Status: **Phase 2 — Authentication & core foundation** (done, accepted 2026-12-14); next: Phase 3 — Admin panel. See
 > [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Repository layout
@@ -29,6 +29,7 @@ npm install            # installs all workspaces
 cp backend/.env.example backend/.env   # then edit; never commit .env
 npm run prisma:migrate --workspace backend   # create/update the local database schema
 npm run db:seed --workspace backend          # create the SUPER_ADMIN (SEED_* values in backend/.env)
+# then sign in at http://localhost:4200/login with the SEED_* username/password
 
 npm run start:backend  # API on http://localhost:3000/api/v1 (watch mode)
 npm run start:frontend # http://localhost:4200 — proxies /api to the backend

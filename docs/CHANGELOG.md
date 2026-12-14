@@ -127,3 +127,33 @@
 - Tests: `test/access-control.e2e-spec.ts`; test-only resettable throttler storage
   (`test/support/rate-limit.ts`).
 
+## 2026-12-14 — Phase 2 (task 2.6)
+- Frontend `core/`: `ApiError` + `apiErrorInterceptor`, `AuthApi` (real endpoints),
+  `AuthService` (in-memory token, session restore at start-up, single-flight refresh, logout
+  with cross-tab sync), `authInterceptor` (Bearer + one refresh/retry), `authGuard`,
+  `roleGuard`, `guestGuard`, `safeReturnUrl`, `homeFor`.
+- `app.config.ts`: `provideHttpClient` with interceptors, `provideAppInitializer` restore.
+- No new dependencies. Tests: `core/auth/auth.spec.ts` (22 cases).
+
+## 2026-12-14 — Phase 2 (task 2.7)
+- Login page (`features/auth/login`): reactive form, child-friendly error copy per code,
+  loading state, show/hide password, safe `returnUrl`, role-based landing.
+- Routes guarded: `/login` (guest), `/admin` (super admin landing page — tools come in Phase 3),
+  student area (student only).
+- Sign out in the student sidebar/drawer and on the admin page.
+- `CurrentIdentity` (`GET /me`): real name/avatar in the top bar, dashboard greeting and the
+  leaderboard "you" row; progress numbers remain labelled sample data.
+- Router scroll restoration (new page opens at the top — previously kept the old scroll).
+- Tests: login page (9), layout auth cases (4). Verified in the browser against a backend on
+  the `_test` database with generated test accounts (the dev database was not touched).
+
+## 2026-12-14 — Phase 2 (task 2.8) — Phase 2 complete
+- `backend/test/security-baseline.e2e-spec.ts` (14 tests): scans all registered routes and
+  fails if the public allow-list changes; every non-public route returns 401 anonymously;
+  rejects expired, wrong-issuer/audience, HS512, `alg: none`, unknown-user and dead-family
+  tokens; login/refresh/`/me` responses contain no hashes or refresh token.
+- Frontend: cross-tab sign-out tests (BroadcastChannel).
+- `seed-identity` e2e suite resets the `_test` database before each case.
+- Docs: public-route list corrected (health/login/refresh/logout), security test matrix in
+  `ARCHITECTURE.md` §5.
+- Phase 2 accepted by the Product Owner.

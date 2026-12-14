@@ -1,0 +1,80 @@
+<div class="login">
+  <section class="intro" aria-hidden="true">
+    <ck-mascot [size]="132" />
+    <p class="intro-title">Ready to code?</p>
+    <p class="intro-text">Watch lessons, pass quizzes and earn XP on your coding adventure.</p>
+  </section>
+
+  <main class="panel">
+    <div class="brand">CodeKids <span>Academy</span></div>
+    <h1>Sign in</h1>
+    <p class="lead">Use the username and password from your teacher.</p>
+
+    @if (needsSignIn && !error()) {
+      <p class="notice" role="status">
+        <svg [lucideIcon]="icons.info" [size]="18" />
+        <span>Please sign in to continue.</span>
+      </p>
+    }
+
+    @if (error(); as message) {
+      <p class="notice error" role="alert">
+        <svg [lucideIcon]="icons.alert" [size]="18" />
+        <span>{{ message }}</span>
+      </p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          [attr.aria-invalid]="invalid('username')"
+          [attr.aria-describedby]="invalid('username') ? 'username-error' : null"
+        />
+        @if (invalid('username')) {
+          <p class="field-error" id="username-error">Enter your username.</p>
+        }
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password">
+          <input
+            #passwordInput
+            id="password"
+            [type]="showPassword() ? 'text' : 'password'"
+            formControlName="password"
+            autocomplete="current-password"
+            [attr.aria-invalid]="invalid('password')"
+            [attr.aria-describedby]="invalid('password') ? 'password-error' : null"
+          />
+          <button
+            type="button"
+            class="reveal"
+            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-pressed]="showPassword()"
+            (click)="togglePassword()"
+          >
+            <svg [lucideIcon]="showPassword() ? icons.hide : icons.show" [size]="20" />
+          </button>
+        </div>
+        @if (invalid('password')) {
+          <p class="field-error" id="password-error">Enter your password.</p>
+        }
+      </div>
+
+      <button ckButton type="submit" size="lg" block [disabled]="submitting()" [attr.aria-busy]="submitting()">
+        <svg [lucideIcon]="icons.signIn" [size]="20" />
+        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+      </button>
+    </form>
+
+    <p class="help">Forgot your password? Ask your teacher to reset it.</p>
+  </main>
+</div>

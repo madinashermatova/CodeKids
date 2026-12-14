@@ -20,6 +20,7 @@ import {
 } from '@angular/router';
 import { LucideBell, LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { filter, map } from 'rxjs';
+import { AuthService, CurrentIdentity } from '../../core/auth';
 import { MOCK_CURRENT_STUDENT } from '../../mock/current-student.mock';
 import { Avatar } from '../../shared/ui';
 import { StudentSidebar } from '../student-sidebar/student-sidebar';
@@ -41,8 +42,12 @@ export class StudentLayout {
   protected readonly tabNav = STUDENT_NAV.filter((item) => item.inTabBar);
   protected readonly icons = { bell: LucideBell, menu: LucideMenu };
 
-  // MOCK until Phase 2 session service exists.
-  protected readonly student = MOCK_CURRENT_STUDENT;
+  private readonly auth = inject(AuthService);
+  /** Real: who is signed in (login result + GET /me). */
+  protected readonly identity = inject(CurrentIdentity).identity;
+  /** ⚠️ MOCK: level / XP / notifications have no API until Phases 4–5. */
+  protected readonly progress = MOCK_CURRENT_STUDENT;
+  protected readonly signingOut = signal(false);
 
   protected readonly drawerOpen = signal(false);
   private readonly menuBtn = viewChild.required<ElementRef<HTMLButtonElement>>('menuBtn');
@@ -75,6 +80,11 @@ export class StudentLayout {
     };
     desktop?.addEventListener('change', onChange);
     inject(DestroyRef).onDestroy(() => desktop?.removeEventListener('change', onChange));
+  }
+
+  protected async signOut(): Promise<void> {
+    this.signingOut.set(true);
+    await this.auth.logout();
   }
 
   protected toggleDrawer(): void {

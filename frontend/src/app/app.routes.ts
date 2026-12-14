@@ -1,13 +1,27 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard, roleGuard } from './core/auth';
 
-// Phase 1 prototype routing. Auth guards are added in Phase 2.
+// Guards are UX only — the API enforces every rule again.
 // Sections not built yet render ComingSoon.
 const comingSoon = () =>
   import('./shared/components/coming-soon/coming-soon').then((m) => m.ComingSoon);
 
 export const routes: Routes = [
   {
+    path: 'login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./features/auth/login/login-page').then((m) => m.LoginPage),
+    title: 'Sign in · CodeKids Academy',
+  },
+  {
+    path: 'admin',
+    canActivate: [authGuard, roleGuard('SUPER_ADMIN')],
+    loadComponent: () => import('./features/admin/admin-home').then((m) => m.AdminHome),
+    title: 'Admin · CodeKids Academy',
+  },
+  {
     path: '',
+    canActivate: [authGuard, roleGuard('STUDENT')],
     loadComponent: () =>
       import('./layout/student-layout/student-layout').then((m) => m.StudentLayout),
     children: [

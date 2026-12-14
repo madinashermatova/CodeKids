@@ -165,6 +165,18 @@ Route `/leaderboard` (`features/leaderboard/leaderboard-page`).
 - **Ranking rule** — prototype orders by XP earned in the period (ties → level → name). This is a
   placeholder and is labelled on the page; the final formula needs Product Owner approval.
 
+## Sign-in screen (task 2.7)
+
+- ≥1024px: two columns — navy→blue gradient intro with the mascot ("Ready to code?") and a
+  white form column. Below 1024px only the form (the intro is decorative, `aria-hidden`).
+- Inputs 48px high, visible labels, `autocomplete="username"` / `current-password`, show/hide
+  password toggle (44px, `aria-pressed`). Field errors linked with `aria-describedby`.
+- Messages: info notice (`role="status"`) when sent from a protected page; error notice
+  (`role="alert"`, danger tint, dark text) with child-friendly copy per error code — never
+  says whether the username exists. After a failure the password is cleared and focused.
+- "Forgot your password? Ask your teacher to reset it." — there is no self-service reset.
+- Sign out: last item in the student sidebar/drawer; on the admin landing page a secondary button.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the
