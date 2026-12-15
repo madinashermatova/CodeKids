@@ -311,6 +311,23 @@ the lesson VIDEO_IN_PROGRESS → VIDEO_WATCHED. It never completes the lesson (P
 Admin side effect: `DELETE /admin/lessons/:id/video` returns `409 VIDEO_IN_USE` once any
 student has a watch cycle for it (replace it instead).
 
+### Student — dashboard · `STUDENT` · since 4.6
+
+| Route | Response |
+|---|---|
+| `GET /me/dashboard` | `{ data: DashboardView }`; never writes |
+
+`DashboardView` = `{ continueLearning, stats }` — only facts the server records (P4-7; no XP,
+streak, missions or ranks yet).
+- `continueLearning` = `{ course: { slug, title }, module: { title }, lesson: { id, title,
+  estimatedMinutes, state }, lessonNumber, lessonsInCourse, lessonsCompleted, courseStarted }`
+  or `null` when nothing open is left. The course is the open (not locked, not completed) one
+  the student touched most recently, else the first open course in catalogue order; the lesson
+  is its first lesson that is neither COMPLETED nor LOCKED.
+- `stats` = `{ lessonsCompleted, videosWatched, watchMinutes, coursesStarted, coursesCompleted }`
+  over published lessons/courses only; `watchMinutes` = video time credited by heartbeats
+  (whole minutes), not wall-clock time.
+
 Planned groups:
 `me/progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

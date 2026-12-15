@@ -115,50 +115,9 @@
   }
 }
 
-.level-card {
-  margin-top: auto;
-  padding: var(--ck-space-4);
-  border-radius: var(--ck-radius-card);
-  background: linear-gradient(150deg, var(--ck-color-ink), var(--ck-color-primary));
-  color: var(--ck-color-text-inverse);
-}
-
-.level-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--ck-space-2);
-}
-
-.level-label {
-  font-family: var(--ck-font-display);
-  font-weight: var(--ck-weight-extrabold);
-}
-
-.level-xp,
-.level-hint {
-  font-size: var(--ck-text-xs);
-  opacity: 0.85;
-}
-
-.level-track {
-  height: 8px;
-  margin: var(--ck-space-3) 0 var(--ck-space-2);
-  border-radius: var(--ck-radius-pill);
-  background: rgb(255 255 255 / 0.2);
-  overflow: hidden;
-}
-
-.level-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--ck-color-reward);
-}
-
 .sign-out {
   width: 100%;
-  margin-top: calc(-1 * var(--ck-space-3));
+  margin-top: auto;
   border: 0;
   background: transparent;
   cursor: pointer;

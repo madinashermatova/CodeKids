@@ -1,5 +1,9 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { apiErrorInterceptor } from '../../core/api/api-error.interceptor';
+import { AuthService, SessionUser, authInterceptor } from '../../core/auth';
 import { provideRouter } from '@angular/router';
 import { LeaderboardEntry } from '../leaderboard/models/leaderboard.models';
 import { DailyMissions } from './components/daily-missions/daily-missions';
@@ -7,9 +11,21 @@ import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
 import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard-preview';
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
-import { MOCK_DASHBOARD } from './mock/dashboard.mock';
-import { DailyMission, DashboardStudent, DayActivity, RecentAchievement } from './models/dashboard.models';
+import { DASHBOARD_URL, DashboardView } from './dashboard-api';
+import { DailyMission, DayActivity, RecentAchievement } from './models/dashboard.models';
 import { StudentDashboard, formatDuration } from './student-dashboard';
+
+// Test fixtures for the widgets kept for later phases (not shown on the page since 4.6).
+const TOP: LeaderboardEntry[] = [
+  { rank: 1, displayName: 'Timur R.', avatarTheme: 'astronaut', level: 9, xp: 820, isCurrentStudent: false },
+  { rank: 2, displayName: 'Malika S.', avatarTheme: 'coder-girl', level: 8, xp: 765, isCurrentStudent: false },
+  { rank: 3, displayName: 'Bekzod A.', avatarTheme: 'dragon', level: 8, xp: 710, isCurrentStudent: false },
+];
+const ME: LeaderboardEntry = { rank: 6, displayName: 'Aziza K.', avatarTheme: 'fox', level: 7, xp: 540, isCurrentStudent: true };
+const MEDALS: RecentAchievement[] = [
+  { code: 'quiz-ace', title: 'Quiz Ace', tier: 'gold', earnedLabel: 'Today' },
+  { code: 'streak', title: '5-Day Streak', tier: 'silver', earnedLabel: 'Yesterday' },
+];
 
 async function mount<T>(type: new () => T) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -29,55 +45,89 @@ describe('formatDuration', () => {
 });
 
 describe('StudentDashboard page', () => {
-  it('renders every dashboard section', async () => {
-    const { el } = await mount(StudentDashboard);
-    for (const selector of [
-      'ck-dashboard-hero',
-      'ck-continue-learning',
-      '.stats',
-      'ck-weekly-activity',
-      'ck-daily-missions',
-      'ck-leaderboard-preview',
-      'ck-recent-achievements',
-      'ck-games-promo',
-    ]) {
-      expect(el.querySelector(selector), selector).not.toBeNull();
-    }
-    expect(el.querySelector('.prototype-note')?.textContent).toContain('sample data');
-    expect(el.querySelectorAll('.stats ck-stat-tile').length).toBe(4);
+  // Backend response shapes (docs/API.md "Student — dashboard"), served by HttpTestingController.
+  const STUDENT: SessionUser = { id: 's-1', username: 'aziza.k', role: 'STUDENT', displayName: 'Aziza K.' };
+  const DATA: DashboardView = {
+    continueLearning: {
+      course: { slug: 'html-basics', title: 'HTML Basics' },
+      module: { title: 'Tags' },
+      lesson: { id: 'l-2', title: 'Links', estimatedMinutes: 12, state: 'VIDEO_IN_PROGRESS' },
+      lessonNumber: 2,
+      lessonsInCourse: 4,
+      lessonsCompleted: 1,
+      courseStarted: true,
+    },
+    stats: { lessonsCompleted: 1, videosWatched: 2, watchMinutes: 75, coursesStarted: 1, coursesCompleted: 0 },
+  };
+
+  async function open() {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const login = TestBed.inject(AuthService).login({ username: STUDENT.username, password: 'pw' });
+    http.expectOne('/api/v1/auth/login').flush({ data: { accessToken: 't-1', expiresIn: 900, user: STUDENT } });
+    await login;
+    const fixture = TestBed.createComponent(StudentDashboard);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    return { http, fixture, el };
+  }
+
+  it('shows the lesson to continue and the real stats, and no sample data', async () => {
+    const { http, fixture, el } = await open();
+    http.expectOne(DASHBOARD_URL).flush({ data: DATA });
+    await fixture.whenStable();
+    expect(el.querySelector('h2')?.textContent).toContain('Aziza');
+    expect(el.querySelector('ck-continue-learning a[ckButton]')?.getAttribute('href')).toBe('/lessons/l-2');
+    expect(el.querySelector('ck-continue-learning')?.textContent).toContain('Lesson 2 · Links');
+    const stats = [...el.querySelectorAll('.stats ck-stat-tile')].map((t) => t.textContent?.replace(/\s+/g, ' ').trim());
+    expect(stats).toHaveLength(4);
+    expect(stats[2]).toContain('1h 15m');
+    expect(el.querySelector('.soon')?.textContent).toContain('XP & levels');
+    expect(el.textContent).not.toMatch(/sample data|Level \d/);
   });
 
-  it('links the continue button to the lesson', async () => {
-    const { el } = await mount(StudentDashboard);
-    const link = el.querySelector<HTMLAnchorElement>('ck-continue-learning a[ckButton]');
-    expect(link?.getAttribute('href')).toBe(MOCK_DASHBOARD.continueLearning.lessonPath);
+  it('offers to start a course that has not been started', async () => {
+    const { http, fixture, el } = await open();
+    http.expectOne(DASHBOARD_URL).flush({ data: { ...DATA, continueLearning: { ...DATA.continueLearning!, courseStarted: false } } });
+    await fixture.whenStable();
+    expect(el.querySelector('ck-continue-learning a[ckButton]')?.textContent).toContain('Start');
+  });
+
+  it('says when every open lesson is done', async () => {
+    const { http, fixture, el } = await open();
+    http.expectOne(DASHBOARD_URL).flush({ data: { continueLearning: null, stats: { ...DATA.stats, coursesCompleted: 1 } } });
+    await fixture.whenStable();
+    expect(el.querySelector('.nothing')?.textContent).toContain('All caught up!');
+  });
+
+  it('shows an error with a retry', async () => {
+    const { http, fixture, el } = await open();
+    http.expectOne(DASHBOARD_URL).flush({ error: { code: 'INTERNAL', message: 'Something went wrong.', details: [], requestId: 'r' } }, { status: 500, statusText: 'Server Error' });
+    await fixture.whenStable();
+    expect(el.querySelector('[role=alert]')?.textContent).toContain('Something went wrong.');
+    el.querySelector<HTMLButtonElement>('[role=alert] button')!.click();
+    http.expectOne(DASHBOARD_URL).flush({ data: DATA });
+    await fixture.whenStable();
+    expect(el.querySelector('ck-continue-learning')).not.toBeNull();
   });
 });
 
 describe('DashboardHero', () => {
-  const student: DashboardStudent = {
-    ...MOCK_DASHBOARD.student,
-    xp: 2400,
-    levelStartXp: 1800,
-    nextLevelXp: 3000,
-  };
-
   @Component({
     imports: [DashboardHero],
-    template: `<ck-dashboard-hero [student]="student" [now]="now()" />`,
+    template: `<ck-dashboard-hero firstName="Aziza" message="Keep going" [now]="now()" />`,
   })
   class Host {
-    readonly student = student;
     readonly now = signal(new Date(2026, 0, 1, 9, 0));
   }
 
-  it('greets by time of day and shows progress inside the current level', async () => {
+  it('greets by time of day', async () => {
     const { fixture, el } = await mount(Host);
     expect(el.querySelector('h2')?.textContent).toContain('Good morning, Aziza');
-    // (2400 - 1800) / (3000 - 1800) = 50%
-    expect(el.querySelector('[role=progressbar]')?.getAttribute('aria-valuenow')).toBe('50');
-    expect(el.querySelector('.sub')?.textContent).toContain('600 XP away from Level 8');
-
+    expect(el.querySelector('.sub')?.textContent).toBe('Keep going');
     fixture.componentInstance.now.set(new Date(2026, 0, 1, 20, 0));
     await fixture.whenStable();
     expect(el.querySelector('h2')?.textContent).toContain('Good evening');
@@ -126,8 +176,8 @@ describe('WeeklyActivity', () => {
 });
 
 describe('LeaderboardPreview', () => {
-  const top: LeaderboardEntry[] = MOCK_DASHBOARD.leaderboard.top.slice();
-  const me = MOCK_DASHBOARD.leaderboard.currentStudent!;
+  const top: LeaderboardEntry[] = TOP;
+  const me = ME;
 
   @Component({
     imports: [LeaderboardPreview],
@@ -163,10 +213,10 @@ describe('RecentAchievements', () => {
     const { fixture, el } = await mount(Host);
     expect(el.querySelector('.empty')?.textContent).toContain('first badge');
 
-    fixture.componentInstance.items.set(MOCK_DASHBOARD.achievements.slice());
+    fixture.componentInstance.items.set(MEDALS);
     await fixture.whenStable();
     expect(el.querySelector('.empty')).toBeNull();
-    expect(el.querySelectorAll('.medal').length).toBe(MOCK_DASHBOARD.achievements.length);
+    expect(el.querySelectorAll('.medal').length).toBe(MEDALS.length);
     expect(el.querySelector('.medal.tier-gold')).not.toBeNull();
   });
 });

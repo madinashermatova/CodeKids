@@ -289,3 +289,15 @@
   tracker, prototype page) went with it; the 6 quiz-prototype tests moved to
   `features/quizzes/quiz-prototype.spec.ts`. Browser check on the test database: real YouTube playback sent heartbeats and
   the server credited the watched segment.
+
+## 2026-12-15 — Phase 4 (task 4.6)
+- `GET /me/dashboard` (student): lesson to continue (most recently touched open course, else
+  the first open one) and real stats — lessons completed, videos watched, credited watch time,
+  courses started/completed; published content only.
+- Dashboard page on that API: greeting, continue/start card or "all caught up", four stat
+  tiles, "Coming soon" card for XP, missions, leaderboard and achievements (P4-7). Loading and
+  error/retry states. The dashboard mock file was removed.
+- Student layout: removed the sample level card, "Level 7 · XP" line, avatar level badge and
+  the notification bell with its sample count.
+- Tests: backend e2e 168/168 (2 new dashboard scenarios, 401/403 checks), unit 64/64;
+  frontend 141/141.

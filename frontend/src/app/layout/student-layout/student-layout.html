@@ -7,7 +7,6 @@
 
   <ck-student-sidebar
     [open]="drawerOpen()"
-    [levelInfo]="progress"
     [signingOut]="signingOut()"
     (closeRequested)="closeDrawer()"
     (signOutRequested)="signOut()"
@@ -30,23 +29,11 @@
       <h1 class="page-title">{{ pageTitle() }}</h1>
 
       <div class="topbar-actions">
-        <button
-          type="button"
-          class="ck-icon-btn notify-btn"
-          [attr.aria-label]="'Notifications, ' + progress.unreadNotifications + ' unread'"
-        >
-          <svg [lucideIcon]="icons.bell" [size]="20" />
-          @if (progress.unreadNotifications > 0) {
-            <span class="dot" aria-hidden="true"></span>
-          }
-        </button>
-
         @let me = identity();
         <div class="user-chip">
-          <ck-avatar [name]="me.displayName" [theme]="me.avatarTheme" [level]="progress.level" />
+          <ck-avatar [name]="me.displayName" [theme]="me.avatarTheme" />
           <span class="user-text">
             <span class="user-name">{{ me.displayName }}</span>
-            <span class="user-level ck-num">Level {{ progress.level }} · {{ progress.xp }} XP</span>
           </span>
         </div>
       </div>

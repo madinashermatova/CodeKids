@@ -9,51 +9,29 @@
   gap: var(--ck-space-6);
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
-    'note'
     'hero'
     'main'
-    'side'
-    'bottom';
+    'soon';
 
   @include bp.up(xl) {
-    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
     grid-template-areas:
-      'note note'
       'hero hero'
-      'main side'
-      'bottom bottom';
+      'main soon';
+    align-items: start;
   }
-}
-
-.prototype-note {
-  grid-area: note;
-  justify-self: start;
-  margin-bottom: calc(var(--ck-space-4) * -1);
-  padding: 2px var(--ck-space-2);
-  border: 1px dashed var(--ck-color-border-strong);
-  border-radius: var(--ck-radius-sm);
-  font-size: var(--ck-text-xs);
-  color: var(--ck-color-text-muted);
 }
 
 .hero {
   grid-area: hero;
 }
 
-.main,
-.side {
+.main {
+  grid-area: main;
   display: flex;
   flex-direction: column;
   gap: var(--ck-space-6);
   min-width: 0;
-}
-
-.main {
-  grid-area: main;
-}
-
-.side {
-  grid-area: side;
 }
 
 .stats {
@@ -71,13 +49,67 @@
   }
 }
 
-.bottom {
-  grid-area: bottom;
-  display: grid;
-  gap: var(--ck-space-6);
-  grid-template-columns: minmax(0, 1fr);
-
-  @include bp.up(lg) {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+.nothing {
+  h3 {
+    margin: 0;
   }
+
+  p {
+    margin: var(--ck-space-2) 0 var(--ck-space-4);
+  }
+}
+
+.soon {
+  grid-area: soon;
+  padding: var(--ck-space-5) var(--ck-space-6);
+  border: 1px dashed var(--ck-color-border-strong);
+  border-radius: var(--ck-radius-card);
+
+  h3 {
+    margin: 0 0 var(--ck-space-4);
+    font-size: var(--ck-text-lg);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--ck-space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ck-space-3);
+  }
+
+  li > span:last-child {
+    display: grid;
+    gap: 2px;
+  }
+
+  .ck-muted {
+    font-size: var(--ck-text-sm);
+  }
+}
+
+.soon-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-primary-soft);
+  color: var(--ck-color-primary);
+}
+
+.grow {
+  flex: 1;
+}
+
+.ck-notice {
+  align-items: center;
+  margin: 0;
 }

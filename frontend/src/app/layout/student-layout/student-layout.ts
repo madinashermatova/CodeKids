@@ -18,10 +18,9 @@ import {
   RouterLinkActive,
   RouterOutlet,
 } from '@angular/router';
-import { LucideBell, LucideDynamicIcon, LucideMenu } from '@lucide/angular';
+import { LucideDynamicIcon, LucideMenu } from '@lucide/angular';
 import { filter, map } from 'rxjs';
 import { AuthService, CurrentIdentity } from '../../core/auth';
-import { MOCK_CURRENT_STUDENT } from '../../mock/current-student.mock';
 import { Avatar } from '../../shared/ui';
 import { StudentSidebar } from '../student-sidebar/student-sidebar';
 import { STUDENT_NAV } from './student-nav';
@@ -40,13 +39,11 @@ export class StudentLayout {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly tabNav = STUDENT_NAV.filter((item) => item.inTabBar);
-  protected readonly icons = { bell: LucideBell, menu: LucideMenu };
+  protected readonly icons = { menu: LucideMenu };
 
   private readonly auth = inject(AuthService);
   /** Real: who is signed in (login result + GET /me). */
   protected readonly identity = inject(CurrentIdentity).identity;
-  /** ⚠️ MOCK: level / XP / notifications have no API until Phases 4–5. */
-  protected readonly progress = MOCK_CURRENT_STUDENT;
   protected readonly signingOut = signal(false);
 
   protected readonly drawerOpen = signal(false);

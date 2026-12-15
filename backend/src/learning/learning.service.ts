@@ -71,6 +71,30 @@ export interface LessonView {
   readonly next: LessonRef | null;
 }
 
+/** GET /me/dashboard (task 4.6, P4-7): only facts the server records; no XP or missions yet. */
+export interface DashboardView {
+  /** The lesson to go on with; null when there is nothing open left to learn. */
+  readonly continueLearning: {
+    readonly course: { readonly slug: string; readonly title: string };
+    readonly module: { readonly title: string };
+    readonly lesson: LessonRef & { readonly estimatedMinutes: number };
+    /** 1-based position of the lesson in the course. */
+    readonly lessonNumber: number;
+    readonly lessonsInCourse: number;
+    readonly lessonsCompleted: number;
+    /** False when this would be the student's first lesson in the course. */
+    readonly courseStarted: boolean;
+  } | null;
+  readonly stats: {
+    readonly lessonsCompleted: number;
+    readonly videosWatched: number;
+    /** Video time credited by the server (not wall-clock time), in whole minutes. */
+    readonly watchMinutes: number;
+    readonly coursesStarted: number;
+    readonly coursesCompleted: number;
+  };
+}
+
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
 const PUBLISHED = 'PUBLISHED' as const;
 
@@ -140,6 +164,57 @@ export class LearningService {
           lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, estimatedMinutes: l.estimatedMinutes, state: stateOf.get(l.id)! })),
         })),
       nextLessonId: next?.id ?? null,
+    };
+  }
+
+  /**
+   * Continue = the open course the student touched most recently (by lesson progress), else the
+   * first open course in catalogue order they have not finished. Stats count only published
+   * lessons and courses, like the catalogue.
+   */
+  async dashboard(studentId: string): Promise<DashboardView> {
+    const [{ rows, progress, done }, activity] = await Promise.all([
+      this.load(studentId),
+      this.prisma.lessonProgress.findMany({
+        where: { studentId },
+        select: { lessonId: true, timeSpentSeconds: true, videoWatchedAt: true, updatedAt: true },
+      }),
+    ]);
+    const published = new Set(rows.flatMap((c) => c.modules.flatMap((m) => m.lessons.map((l) => l.id))));
+    const seen = activity.filter((a) => published.has(a.lessonId));
+    const touchedAt = new Map(seen.map((a) => [a.lessonId, a.updatedAt.getTime()]));
+    const cards = rows.map((c) => ({ row: c, card: this.card(c, progress, done) }));
+    const open = cards.filter((x) => !x.card.locked && !x.card.completed && x.card.lessonCount > 0);
+    const lastTouch = (c: CourseRow) => Math.max(0, ...c.modules.flatMap((m) => m.lessons).map((l) => touchedAt.get(l.id) ?? 0));
+    const pick = open.filter((x) => x.card.started).sort((a, b) => lastTouch(b.row) - lastTouch(a.row))[0] ?? open[0];
+
+    let continueLearning: DashboardView['continueLearning'] = null;
+    if (pick) {
+      const flat = pick.row.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
+      const states = lessonStates(false, flat.map((l) => progress.get(l.id) ?? null));
+      const i = states.findIndex((st) => st !== 'COMPLETED' && st !== 'LOCKED');
+      if (i >= 0) {
+        const l = flat[i];
+        continueLearning = {
+          course: { slug: pick.row.slug, title: pick.row.title },
+          module: { title: l.moduleTitle },
+          lesson: { id: l.id, title: l.title, estimatedMinutes: l.estimatedMinutes, state: states[i] },
+          lessonNumber: i + 1,
+          lessonsInCourse: flat.length,
+          lessonsCompleted: pick.card.completedLessons,
+          courseStarted: pick.card.started,
+        };
+      }
+    }
+    return {
+      continueLearning,
+      stats: {
+        lessonsCompleted: [...published].filter((id) => progress.get(id) === 'COMPLETED').length,
+        videosWatched: seen.filter((a) => a.videoWatchedAt !== null).length,
+        watchMinutes: Math.floor(seen.reduce((sum, a) => sum + a.timeSpentSeconds, 0) / 60),
+        coursesStarted: cards.filter((x) => x.card.started).length,
+        coursesCompleted: cards.filter((x) => x.card.completed).length,
+      },
     };
   }
 

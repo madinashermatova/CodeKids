@@ -197,9 +197,65 @@ describe('Student learning API (e2e, test database)', () => {
     expect(c).toMatchObject({ completedLessons: 0, started: false });
   });
 
+  it('the dashboard starts with the first open course and zero stats', async () => {
+    await course('css', [{ title: 'M', lessons: [{ title: 'c1' }] }]);
+    const html = await course('html', [{ title: 'Tags', lessons: [{ title: 'h1' }, { title: 'h2' }] }]);
+    await prisma.coursePrerequisite.create({ data: { courseId: (await prisma.course.findUniqueOrThrow({ where: { slug: 'css' } })).id, prerequisiteId: html.id } });
+    await prisma.course.update({ where: { slug: 'css' }, data: { sortOrder: 0 } });
+    await prisma.course.update({ where: { slug: 'html' }, data: { sortOrder: 1 } });
+    const d = (await get('/me/dashboard').expect(200)).body.data;
+    // css comes first in the catalogue but is locked, so html is suggested.
+    expect(d.continueLearning).toMatchObject({
+      course: { slug: 'html', title: 'HTML' },
+      module: { title: 'Tags' },
+      lesson: { id: html.lessons[0], title: 'h1', state: 'AVAILABLE', estimatedMinutes: 5 },
+      lessonNumber: 1,
+      lessonsInCourse: 2,
+      lessonsCompleted: 0,
+      courseStarted: false,
+    });
+    expect(d.stats).toEqual({ lessonsCompleted: 0, videosWatched: 0, watchMinutes: 0, coursesStarted: 0, coursesCompleted: 0 });
+    expect(JSON.stringify(d)).not.toMatch(SECRET);
+  });
+
+  it('the dashboard continues the most recently touched course and counts only real progress', async () => {
+    const a = await course('aaa', [{ title: 'A', lessons: [{ title: 'a1' }, { title: 'a2' }] }]);
+    const b = await course('bbb', [{ title: 'B', lessons: [{ title: 'b1' }, { title: 'b2', status: 'DRAFT' }] }]);
+    const done = await course('done', [{ title: 'D', lessons: [{ title: 'd1' }] }]);
+    await complete(done.lessons[0]);
+    await complete(a.lessons[0]);
+    await prisma.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: a.lessons[0] } }, data: { timeSpentSeconds: 130 } });
+    await prisma.lessonProgress.create({ data: { studentId, lessonId: b.lessons[0], status: 'VIDEO_WATCHED', videoWatchedAt: new Date(), timeSpentSeconds: 50 } });
+    // Progress on a lesson that is no longer published does not count.
+    await prisma.lessonProgress.create({ data: { studentId, lessonId: b.lessons[1], status: 'COMPLETED', videoWatchedAt: new Date(), completedAt: new Date(), timeSpentSeconds: 600 } });
+
+    let d = (await get('/me/dashboard').expect(200)).body.data;
+    expect(d.continueLearning).toMatchObject({ course: { slug: 'bbb' }, lesson: { id: b.lessons[0], state: 'VIDEO_WATCHED' }, lessonNumber: 1, lessonsInCourse: 1, courseStarted: true });
+    expect(d.stats).toEqual({ lessonsCompleted: 2, videosWatched: 3, watchMinutes: 3, coursesStarted: 3, coursesCompleted: 1 });
+
+    // Touching course aaa again makes it the one to continue.
+    await prisma.lessonProgress.create({ data: { studentId, lessonId: a.lessons[1], status: 'VIDEO_IN_PROGRESS' } });
+    d = (await get('/me/dashboard').expect(200)).body.data;
+    expect(d.continueLearning).toMatchObject({ course: { slug: 'aaa' }, lesson: { id: a.lessons[1], state: 'VIDEO_IN_PROGRESS' }, lessonNumber: 2, lessonsCompleted: 1 });
+
+    // Everything finished: nothing to continue.
+    for (const id of [a.lessons[1], b.lessons[0]]) {
+      await prisma.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: id } }, data: { status: 'COMPLETED', videoWatchedAt: new Date(), completedAt: new Date() } });
+    }
+    d = (await get('/me/dashboard').expect(200)).body.data;
+    expect(d.continueLearning).toBeNull();
+    expect(d.stats.coursesCompleted).toBe(3);
+
+    // Another student's dashboard is their own.
+    const other = (await get('/me/dashboard', await login(OTHER)).expect(200)).body.data;
+    expect(other.stats.lessonsCompleted).toBe(0);
+  });
+
   it('is for students only', async () => {
     await http().get('/api/v1/courses').expect(401);
+    await http().get('/api/v1/me/dashboard').expect(401);
     const admin = await login(ADMIN);
     expect((await get('/courses', admin).expect(403)).body.error.code).toBe('FORBIDDEN');
+    expect((await get('/me/dashboard', admin).expect(403)).body.error.code).toBe('FORBIDDEN');
   });
 });

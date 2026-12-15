@@ -16,6 +16,11 @@ export class LearningController {
     private readonly progress: VideoProgressService,
   ) {}
 
+  @Get('me/dashboard')
+  async dashboard(@CurrentUser() user: AuthUser) {
+    return { data: await this.learning.dashboard(user.id) };
+  }
+
   @Get('courses')
   async catalog(@CurrentUser() user: AuthUser) {
     return { data: await this.learning.catalog(user.id) };

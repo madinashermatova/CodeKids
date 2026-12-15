@@ -1,35 +1,55 @@
-@let d = data();
 <div class="page">
-  <p class="prototype-note" role="note">Prototype · sample data</p>
-
-  <ck-dashboard-hero class="hero" [student]="d.student" />
+  <ck-dashboard-hero class="hero" [firstName]="identity().firstName" [message]="message()" />
 
   <div class="main">
-    <ck-continue-learning [item]="d.continueLearning" />
+    @if (error(); as message) {
+      <div class="ck-notice error" role="alert">
+        <svg [lucideIcon]="icons.alert" [size]="18" />
+        <span class="grow">{{ message }}</span>
+        <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+      </div>
+    } @else if (data(); as d) {
+      @if (d.continueLearning; as c) {
+        <ck-continue-learning [item]="c" />
+      } @else {
+        <ck-card padding="lg" class="nothing">
+          <h3>{{ d.stats.coursesCompleted > 0 ? 'All caught up!' : 'No lessons to start yet' }}</h3>
+          <p class="ck-muted">
+            {{ d.stats.coursesCompleted > 0 ? 'You have completed every lesson that is open to you.' : 'Your teachers are preparing courses — check back soon.' }}
+          </p>
+          <a ckButton variant="secondary" routerLink="/courses">Browse courses</a>
+        </ck-card>
+      }
 
-    <section class="stats" aria-label="Learning statistics">
-      <ck-stat-tile [icon]="icons.lessons" label="Lessons completed" [value]="d.stats.lessonsCompleted" />
-      <ck-stat-tile [icon]="icons.time" label="Learning time" [value]="learningTime()" tone="info" />
-      <ck-stat-tile
-        [icon]="icons.quiz"
-        label="Quiz success"
-        [value]="d.stats.quizSuccessRate + '%'"
-        [hint]="d.stats.quizzesPassed + ' quizzes passed'"
-        tone="success"
-      />
-      <ck-stat-tile [icon]="icons.level" label="Current level" [value]="'Level ' + d.student.level" tone="reward" />
-    </section>
-
-    <ck-weekly-activity [days]="d.weeklyActivity" />
+      <section class="stats" aria-label="Learning statistics">
+        <ck-stat-tile [icon]="icons.lessons" label="Lessons completed" [value]="d.stats.lessonsCompleted" />
+        <ck-stat-tile [icon]="icons.videos" label="Videos watched" [value]="d.stats.videosWatched" tone="info" />
+        <ck-stat-tile [icon]="icons.time" label="Watch time" [value]="watchTime()" tone="success" />
+        <ck-stat-tile
+          [icon]="icons.courses"
+          label="Courses started"
+          [value]="d.stats.coursesStarted"
+          [hint]="d.stats.coursesCompleted + ' completed'"
+          tone="reward"
+        />
+      </section>
+    } @else {
+      <p class="ck-muted" role="status">Loading your dashboard…</p>
+    }
   </div>
 
-  <aside class="side" aria-label="Missions and leaderboard">
-    <ck-daily-missions [missions]="d.missions" />
-    <ck-leaderboard-preview [top]="d.leaderboard.top" [currentStudent]="d.leaderboard.currentStudent" />
-  </aside>
-
-  <div class="bottom">
-    <ck-recent-achievements [items]="d.achievements" />
-    <ck-games-promo [games]="d.games" />
-  </div>
+  <section class="soon" aria-labelledby="soon-title">
+    <h3 id="soon-title">Coming soon</h3>
+    <ul role="list">
+      @for (s of comingSoon; track s.title) {
+        <li>
+          <span class="soon-icon" aria-hidden="true"><svg [lucideIcon]="s.icon" [size]="22" /></span>
+          <span>
+            <strong>{{ s.title }}</strong>
+            <span class="ck-muted">{{ s.text }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  </section>
 </div>

@@ -111,20 +111,25 @@ Global helpers (`_base.scss`): `.ck-icon-btn` (44px square icon button, needs `a
 ## Student layout
 
 `layout/student-layout` (shell, top bar, bottom tab bar) + `layout/student-sidebar`.
-- ≥1024px: sticky 256px sidebar with nav and level card.
+- ≥1024px: sticky 256px sidebar with nav and sign-out. Since 4.6 there is no level card,
+  XP line or notification bell (they showed sample data, P4-7); they return with their APIs.
 - <1024px: menu button opens the sidebar as a drawer (scrim click / Esc / navigation closes it);
   bottom tab bar with 5 items using short labels (full label as `aria-label`).
 - Skip-to-content link; active link has `aria-current="page"`; page title from route
   `data.title`.
 
-## Screen 1 — Student Dashboard (prototype)
+## Screen 1 — Student Dashboard (real API since task 4.6)
 
-`features/student-dashboard/`. Layout (≥1280px): full-width hero; main column (continue
-learning, stats row, weekly activity) + 320px+ side column (daily missions, leaderboard
-preview); bottom row (achievements 3fr, coding games 2fr). Below 1280px everything stacks.
-Section components live in `components/`; API codes (course, mission, achievement) map to icons
-in `dashboard-icons.ts` so the backend never sends presentation details. A "Prototype · sample
-data" note is shown while the page runs on `mock/dashboard.mock.ts`.
+`features/student-dashboard/` on `GET /me/dashboard`. Layout (≥1280px): full-width hero
+(greeting with the real first name + one line chosen from the data, mascot); main column
+(continue-learning card — "Start learning"/"Continue learning", lesson n · title, course
+progress, Start/Continue button to `/lessons/:id`; or an "All caught up!" / "No lessons yet"
+card; stats row: lessons completed, videos watched, watch time, courses started + completed)
++ side column "Coming soon" (dashed card: XP & levels, daily missions, leaderboard,
+achievements). Below 1280px everything stacks. Loading text and an error alert with retry.
+No sample data on the page (P4-7). The prototype widgets (weekly activity, daily missions,
+leaderboard preview, achievements, games promo) stay in `components/` with their tests, unused,
+until their APIs exist; mission/achievement codes map to icons in `dashboard-icons.ts`.
 
 Reward visuals: achievement medallions are CSS-gradient discs by tier (gold, silver, bronze,
 special = violet→cyan); podium ranks use gold/silver/bronze fills with navy text.

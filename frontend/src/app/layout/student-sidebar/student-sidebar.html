@@ -40,18 +40,6 @@
     </ul>
   </nav>
 
-  @let info = levelInfo();
-  <div class="level-card">
-    <div class="level-row">
-      <span class="level-label">Level {{ info.level }}</span>
-      <span class="level-xp ck-num">{{ info.xp }} / {{ info.xpForNextLevel }} XP</span>
-    </div>
-    <div class="level-track" aria-hidden="true">
-      <span class="level-fill" [style.width.%]="xpPercent()"></span>
-    </div>
-    <p class="level-hint">{{ info.xpForNextLevel - info.xp }} XP to level {{ info.level + 1 }}</p>
-  </div>
-
   <button type="button" class="nav-link sign-out" [disabled]="signingOut()" (click)="signOutRequested.emit()">
     <svg [lucideIcon]="icons.signOut" [size]="20" />
     <span>{{ signingOut() ? 'Signing out…' : 'Sign out' }}</span>

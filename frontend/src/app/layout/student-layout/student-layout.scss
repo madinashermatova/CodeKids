@@ -86,17 +86,6 @@
   gap: var(--ck-space-3);
 }
 
-.dot {
-  position: absolute;
-  top: 10px;
-  right: 11px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ck-color-danger);
-  box-shadow: 0 0 0 2px var(--ck-color-surface);
-}
-
 .user-chip {
   display: flex;
   align-items: center;
@@ -117,11 +106,6 @@
   font-family: var(--ck-font-display);
   font-weight: var(--ck-weight-bold);
   font-size: var(--ck-text-sm);
-}
-
-.user-level {
-  font-size: var(--ck-text-xs);
-  color: var(--ck-color-text-muted);
 }
 
 // ── Content ──────────────────────────────────────────────────────────────

@@ -1,16 +1,25 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { LucideBookOpen, LucideClock3, LucideTarget, LucideTrophy } from '@lucide/angular';
-import { StatTile } from '../../shared/ui';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import {
+  LucideBookOpen,
+  LucideCircleAlert,
+  LucideClock3,
+  LucideDynamicIcon,
+  LucideFlag,
+  LucideMedal,
+  LucidePlay,
+  LucideRefreshCw,
+  LucideTarget,
+  LucideTrophy,
+  LucideZap,
+} from '@lucide/angular';
+import { Subscription } from 'rxjs';
+import { ApiError } from '../../core/api/api-error';
+import { CurrentIdentity } from '../../core/auth';
+import { Button, Card, StatTile } from '../../shared/ui';
 import { ContinueLearning } from './components/continue-learning/continue-learning';
-import { DailyMissions } from './components/daily-missions/daily-missions';
 import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
-import { GamesPromo } from './components/games-promo/games-promo';
-import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard-preview';
-import { RecentAchievements } from './components/recent-achievements/recent-achievements';
-import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
-import { CurrentIdentity, StudentIdentity } from '../../core/auth';
-import { MOCK_DASHBOARD } from './mock/dashboard.mock';
-import { StudentDashboardData } from './models/dashboard.models';
+import { DashboardApi, DashboardView } from './dashboard-api';
 
 /** Formats minutes as "18h 50m" / "45m". */
 export function formatDuration(totalMinutes: number): string {
@@ -21,48 +30,62 @@ export function formatDuration(totalMinutes: number): string {
   return rest === 0 ? `${h}h` : `${h}h ${rest}m`;
 }
 
-function withIdentity(data: StudentDashboardData, you: StudentIdentity): StudentDashboardData {
-  const me = data.leaderboard.currentStudent;
-  return {
-    ...data,
-    student: { ...data.student, firstName: you.firstName, displayName: you.displayName, avatarTheme: you.avatarTheme },
-    leaderboard: {
-      ...data.leaderboard,
-      currentStudent: me ? { ...me, displayName: you.displayName, avatarTheme: you.avatarTheme } : null,
-    },
-  };
-}
-
-/** Screen 1 — Student Dashboard (Phase 1 prototype). */
+/**
+ * Screen 1 — Student Dashboard on GET /me/dashboard (task 4.6). Real data only (P4-7): XP,
+ * missions, the leaderboard and achievements are "coming soon" until their phases.
+ */
 @Component({
   selector: 'ck-student-dashboard',
-  imports: [
-    StatTile,
-    DashboardHero,
-    ContinueLearning,
-    WeeklyActivity,
-    DailyMissions,
-    LeaderboardPreview,
-    RecentAchievements,
-    GamesPromo,
-  ],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentDashboard {
-  // ⚠️ MOCK: Phase 1 prototype. Phase 4 replaces this with a DashboardService (GET /me/dashboard)
-  // and adds loading / error states.
-  // The signed-in student's name and avatar are real (CurrentIdentity); everything else is sample.
-  private readonly identity = inject(CurrentIdentity).identity;
-  protected readonly data = computed<StudentDashboardData>(() => withIdentity(MOCK_DASHBOARD, this.identity()));
+  private readonly api = inject(DashboardApi);
+  protected readonly identity = inject(CurrentIdentity).identity;
+
+  protected readonly data = signal<DashboardView | null>(null);
+  protected readonly error = signal<string | null>(null);
 
   protected readonly icons = {
     lessons: LucideBookOpen,
+    videos: LucidePlay,
     time: LucideClock3,
-    quiz: LucideTarget,
-    level: LucideTrophy,
+    courses: LucideFlag,
+    alert: LucideCircleAlert,
+    retry: LucideRefreshCw,
   };
 
-  protected readonly learningTime = computed(() => formatDuration(this.data().stats.learningMinutes));
+  protected readonly comingSoon = [
+    { icon: LucideZap, title: 'XP & levels', text: 'Earn XP for every lesson and quiz and level up.' },
+    { icon: LucideTarget, title: 'Daily missions', text: 'Small goals each day with bonus XP.' },
+    { icon: LucideTrophy, title: 'Leaderboard', text: 'See how you rank with other CodeKids.' },
+    { icon: LucideMedal, title: 'Achievements', text: 'Collect badges as you learn.' },
+  ] as const;
+
+  protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
+  protected readonly message = computed(() => {
+    const d = this.data();
+    if (!d) return 'Let’s see where you left off.';
+    if (!d.continueLearning) return d.stats.coursesCompleted > 0 ? 'You have finished every open lesson — amazing work!' : 'New courses are on their way.';
+    return d.continueLearning.courseStarted ? 'Ready for the next step? Your lesson is waiting.' : 'Your first lesson is ready — let’s start!';
+  });
+
+  private readonly subs = new Subscription();
+
+  constructor() {
+    this.load();
+    inject(DestroyRef).onDestroy(() => this.subs.unsubscribe());
+  }
+
+  protected load(): void {
+    this.error.set(null);
+    this.subs.add(
+      this.api.get().subscribe({
+        next: (d) => this.data.set(d),
+        error: (e: unknown) => this.error.set(e instanceof ApiError ? e.message : 'Could not load your dashboard.'),
+      }),
+    );
+  }
 }

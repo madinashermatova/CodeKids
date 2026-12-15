@@ -1,34 +1,7 @@
-@let s = student();
 <section class="hero" aria-labelledby="hero-title">
   <div class="copy">
-    <p class="eyebrow">
-      <span class="streak">
-        <svg [lucideIcon]="icons.flame" [size]="16" />
-        <span class="ck-num">{{ s.streakDays }}-day streak</span>
-      </span>
-    </p>
-    <h2 id="hero-title">{{ greeting() }}, {{ s.firstName }}! 👋</h2>
-    <p class="sub">You're {{ xpToNext() }} XP away from Level {{ s.level + 1 }}. One lesson today keeps your streak alive.</p>
-
-    <div class="level">
-      <div class="level-head">
-        <span class="level-badge ck-num">Lv {{ s.level }}</span>
-        <span class="level-xp ck-num">
-          <svg [lucideIcon]="icons.zap" [size]="14" />
-          {{ s.xp }} / {{ s.nextLevelXp }} XP
-        </span>
-      </div>
-      <div
-        class="track"
-        role="progressbar"
-        [attr.aria-label]="'Progress to level ' + (s.level + 1)"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        [attr.aria-valuenow]="levelPercent()"
-      >
-        <span class="fill" [style.width.%]="levelPercent()"></span>
-      </div>
-    </div>
+    <h2 id="hero-title">{{ greeting() }}, {{ firstName() }}! 👋</h2>
+    <p class="sub">{{ message() }}</p>
   </div>
 
   <div class="art">
