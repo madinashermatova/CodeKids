@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SkipThrottle, ThrottlerGuard } from '@nestjs/throttler';
 import type { CookieOptions, Response } from 'express';
@@ -6,8 +6,10 @@ import { AuthResult, AuthService, MeView, unauthenticated } from './auth.service
 import { AuthenticatedRequest, AuthUser, REFRESH_COOKIE, REFRESH_COOKIE_PATH } from './auth.types';
 import { assertTrustedOrigin, clientMeta } from './client-meta';
 import { CurrentUser } from './current-user.decorator';
+import { AvatarDto } from './dto/avatar.dto';
 import { LoginDto } from './dto/login.dto';
 import { Public } from './public.decorator';
+import { Roles } from './roles.decorator';
 import { LIMIT } from './rate-limit';
 import { looksLikeRefreshToken } from './refresh-token';
 import type { IssuedSession } from './session.service';
@@ -98,5 +100,12 @@ export class MeController {
   @Get()
   async me(@CurrentUser() user: AuthUser): Promise<{ data: MeView }> {
     return { data: await this.auth.me(user) };
+  }
+
+  /** P4-6: students choose only their avatar theme; names and password are changed by the admin. */
+  @Roles('STUDENT')
+  @Put('avatar')
+  async setAvatar(@CurrentUser() user: AuthUser, @Body() body: AvatarDto): Promise<{ data: MeView }> {
+    return { data: await this.auth.setAvatarTheme(user, body.theme) };
   }
 }

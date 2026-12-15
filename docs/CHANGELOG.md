@@ -301,3 +301,12 @@
   the notification bell with its sample count.
 - Tests: backend e2e 168/168 (2 new dashboard scenarios, 401/403 checks), unit 64/64;
   frontend 141/141.
+
+## 2026-12-15 — Phase 4 (task 4.7)
+- `PUT /me/avatar` (students): sets the avatar theme, the only profile field a student may
+  change (P4-6); unknown themes or extra fields are rejected.
+- My Profile page `/profile` (was "coming soon"): who card with "ask your teacher" note,
+  avatar picker saving at once with rollback on error, learning stats and started courses.
+- The avatar theme list moved to `shared/ui/avatar/avatar-themes.ts` (shared by the picker and
+  CurrentIdentity, keeps the initial bundle under its budget).
+- Tests: backend e2e 169/169 (1 new), unit 64/64; frontend 144/144 (3 new).

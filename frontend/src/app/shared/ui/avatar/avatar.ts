@@ -10,15 +10,8 @@ import {
   LucideIconInput,
 } from '@lucide/angular';
 
-/** Avatar themes from docs/PROJECT_SPEC.md §5. */
-export type CkAvatarTheme =
-  | 'robot'
-  | 'coder-boy'
-  | 'coder-girl'
-  | 'fox'
-  | 'cat'
-  | 'astronaut'
-  | 'dragon';
+export { CK_AVATAR_THEMES, type CkAvatarTheme } from './avatar-themes';
+import type { CkAvatarTheme } from './avatar-themes';
 
 export type CkAvatarSize = 'sm' | 'md' | 'lg' | 'xl';
 

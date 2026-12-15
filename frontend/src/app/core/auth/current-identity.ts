@@ -1,6 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { CkAvatarTheme } from '../../shared/ui';
+import { CK_AVATAR_THEMES, type CkAvatarTheme } from '../../shared/ui/avatar/avatar-themes';
 import { AuthApi } from './auth-api';
 import { Me } from './auth.models';
 import { AuthService } from './auth.service';
@@ -12,9 +12,7 @@ export interface StudentIdentity {
   readonly avatarTheme: CkAvatarTheme;
 }
 
-const AVATAR_THEMES: ReadonlySet<string> = new Set<CkAvatarTheme>([
-  'robot', 'coder-boy', 'coder-girl', 'fox', 'cat', 'astronaut', 'dragon',
-]);
+const AVATAR_THEMES: ReadonlySet<string> = new Set(CK_AVATAR_THEMES.map((t) => t.theme));
 
 const isAvatarTheme = (v: unknown): v is CkAvatarTheme => typeof v === 'string' && AVATAR_THEMES.has(v);
 

@@ -159,6 +159,22 @@ lesson info, quiz card, previous/next; side: module outline). Below `xl` everyth
 - Quiz panel design (attempt dots, question view, result, rewatch lock, answer reveal rule)
   stays in `features/quizzes` for Phase 5; it is not shown on the real lesson page.
 
+## Screen — My Profile (real API since task 4.7)
+
+`features/profile/profile-page`, route `/profile`. One column (max 960px):
+- **Who card** — xl avatar, public display name, full name, `@username`, and a soft info line
+  "Want to change your name or password? Ask your teacher." (P4-6: no editable name or
+  password fields).
+- **Avatar picker** — `role="radiogroup"` of 7 theme buttons (lg avatar + label, check mark on
+  the selected one, `aria-checked`). Choosing saves at once (`PUT /me/avatar`); the choice
+  shows immediately, rolls back with an alert if the server refuses; "Avatar saved!" in a
+  status line. The top-bar avatar updates too (CurrentIdentity).
+- **My learning** — four stat tiles (from `GET /me/dashboard`) and the started courses with
+  progress bars linking to the course page (from `GET /courses`); "Levels, badges and
+  certificates are coming soon."
+- The theme list lives in `shared/ui/avatar/avatar-themes.ts` (plain data, so `core/auth` can
+  use it without pulling UI components into the initial bundle).
+
 ## Screen 3 — Leaderboard (prototype)
 
 Route `/leaderboard` (`features/leaderboard/leaderboard-page`).

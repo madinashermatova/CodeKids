@@ -1,0 +1,74 @@
+@let you = identity();
+<div class="page">
+  <ck-card padding="lg" class="who">
+    <ck-avatar size="xl" [name]="you.displayName" [theme]="selected()" />
+    <div class="who-text">
+      <h2>{{ you.displayName }}</h2>
+      @if (fullName(); as name) { <p>{{ name }}</p> }
+      @if (me(); as m) { <p class="ck-muted">&#64;{{ m.username }}</p> }
+    </div>
+    <p class="hint">
+      <svg [lucideIcon]="icons.info" [size]="16" aria-hidden="true" />
+      Want to change your name or password? Ask your teacher.
+    </p>
+  </ck-card>
+
+  <ck-card padding="lg">
+    <h3 id="avatar-title">Choose your avatar</h3>
+    <div class="avatars" role="radiogroup" aria-labelledby="avatar-title">
+      @for (t of themes; track t.theme) {
+        <button
+          type="button"
+          role="radio"
+          class="avatar-btn"
+          [attr.aria-checked]="selected() === t.theme"
+          [disabled]="saving() !== null"
+          (click)="choose(t.theme)"
+        >
+          <ck-avatar size="lg" [name]="t.label" [theme]="t.theme" aria-hidden="true" />
+          <span>{{ t.label }}</span>
+          @if (selected() === t.theme) { <svg class="tick" [lucideIcon]="icons.check" [size]="16" aria-hidden="true" /> }
+        </button>
+      }
+    </div>
+    <p class="save-state" role="status">
+      @if (saving()) { Saving… } @else if (saved()) { Avatar saved! }
+    </p>
+    @if (saveError(); as err) {
+      <p class="ck-notice error" role="alert"><svg [lucideIcon]="icons.alert" [size]="18" /> {{ err }}</p>
+    }
+  </ck-card>
+
+  <section class="learning" aria-labelledby="learning-title">
+    <h3 id="learning-title">My learning</h3>
+    @if (loadError()) {
+      <p class="ck-notice error" role="alert">Could not load your learning progress. Refresh the page to try again.</p>
+    } @else if (stats(); as s) {
+      <div class="stats">
+        <ck-stat-tile [icon]="icons.lessons" label="Lessons completed" [value]="s.lessonsCompleted" />
+        <ck-stat-tile [icon]="icons.videos" label="Videos watched" [value]="s.videosWatched" tone="info" />
+        <ck-stat-tile [icon]="icons.time" label="Watch time" [value]="watchTime()" tone="success" />
+        <ck-stat-tile [icon]="icons.courses" label="Courses completed" [value]="s.coursesCompleted" tone="reward" />
+      </div>
+    } @else {
+      <p class="ck-muted" role="status">Loading…</p>
+    }
+
+    @if (courses()) {
+      @if (started().length) {
+        <ul class="courses" role="list">
+          @for (c of started(); track c.id) {
+            <li>
+              <a [routerLink]="['/courses', c.slug]">{{ c.title }}</a>
+              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="c.title + ' progress'" [tone]="c.completed ? 'success' : 'primary'" />
+              <span class="ck-muted ck-num">{{ c.completedLessons }} / {{ c.lessonCount }} lessons</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="ck-muted">You have not started a course yet. <a routerLink="/courses">Find one to start</a>.</p>
+      }
+    }
+    <p class="ck-muted soon">Levels, badges and certificates are coming soon.</p>
+  </section>
+</div>

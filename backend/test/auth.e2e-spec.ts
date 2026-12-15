@@ -137,6 +137,24 @@ describe('Auth (e2e, test database)', () => {
       expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|refreshTokenHash|argon2/);
     });
 
+    it('a student changes only their avatar theme (P4-6)', async () => {
+      const { accessToken } = (await login().expect(200)).body.data;
+      const put = (body: object, token = accessToken) => http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send(body);
+      const res = await put({ theme: 'dragon' }).expect(200);
+      expect(res.body.data.profile).toMatchObject({ firstName: 'Aziza', publicDisplayName: 'Aziza K.', avatarConfig: { theme: 'dragon' } });
+
+      // Unknown themes and any other field are rejected; nothing changes.
+      expect((await put({ theme: 'mickey' }).expect(400)).body.error.code).toBe('VALIDATION_ERROR');
+      await put({ theme: 'fox', firstName: 'Hacker' }).expect(400);
+      await put({ theme: 'fox', avatarConfig: { x: 1 } }).expect(400);
+      const me = (await http().get('/api/v1/me').set('Authorization', `Bearer ${accessToken}`).expect(200)).body.data;
+      expect(me.profile).toMatchObject({ firstName: 'Aziza', avatarConfig: { theme: 'dragon' } });
+
+      await http().put('/api/v1/me/avatar').send({ theme: 'fox' }).expect(401);
+      const admin = (await login(ADMIN).expect(200)).body.data.accessToken;
+      expect((await put({ theme: 'fox' }, admin).expect(403)).body.error.code).toBe('FORBIDDEN');
+    });
+
     it('rejects a token signed with another key or a forged role', async () => {
       const { accessToken } = (await login().expect(200)).body.data;
       const [h, p] = accessToken.split('.');

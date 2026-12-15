@@ -9,6 +9,7 @@ import type { Role } from '../generated/prisma/enums';
 import type { AccessTokenClaims, AuthUser } from './auth.types';
 import { LoginDto } from './dto/login.dto';
 import { PasswordHasher } from './password-hasher';
+import type { AvatarTheme } from './dto/avatar.dto';
 import { ClientMeta, IssuedSession, SessionService } from './session.service';
 
 export interface SessionUser {
@@ -137,6 +138,12 @@ export class AuthService {
         action: 'LOGOUT', entityType: 'User', entityId: ended.userId, actorId: ended.userId, ip: meta.ip,
       });
     }
+  }
+
+  /** Replaces avatarConfig with { theme } — other keys are not accepted from students. */
+  async setAvatarTheme(user: AuthUser, theme: AvatarTheme): Promise<MeView> {
+    await this.prisma.studentProfile.update({ where: { userId: user.id }, data: { avatarConfig: { theme } } });
+    return this.me(user);
   }
 
   async me(user: AuthUser): Promise<MeView> {

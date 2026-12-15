@@ -102,6 +102,12 @@ the cookie, `204`. Idempotent.
 ```
 `profile` is `null` for the admin. Never contains password or session data.
 
+### `PUT /api/v1/me/avatar` — `STUDENT` · since 4.7
+Body `{ "theme": "robot" | "coder-boy" | "coder-girl" | "fox" | "cat" | "astronaut" | "dragon" }`
+→ `{ data: Me }` (same shape as `GET /me`). Sets `avatarConfig` to `{ theme }`. The avatar theme
+is the only profile field a student may change (P4-6); any other body field → `400
+VALIDATION_ERROR`, nothing saved. Admin → `403 FORBIDDEN`.
+
 ### Admin — students · `SUPER_ADMIN` only · since 3.2
 
 Only accounts with role `STUDENT` are reachable; the admin's own id returns `404`. Responses

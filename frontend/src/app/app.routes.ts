@@ -55,7 +55,7 @@ export const routes: Routes = [
       { path: 'games', loadComponent: comingSoon, data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
       { path: 'leaderboard', loadComponent: () => import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage), data: { title: 'Leaderboard' }, title: 'Leaderboard · CodeKids Academy' },
       { path: 'rewards', loadComponent: comingSoon, data: { title: 'Rewards' }, title: 'Rewards · CodeKids Academy' },
-      { path: 'profile', loadComponent: comingSoon, data: { title: 'My Profile' }, title: 'My Profile · CodeKids Academy' },
+      { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage), data: { title: 'My Profile' }, title: 'My Profile · CodeKids Academy' },
     ],
   },
   { path: '**', redirectTo: 'dashboard' },
