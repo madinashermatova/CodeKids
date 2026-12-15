@@ -1,0 +1,88 @@
+@if (problem(); as p) {
+  @if (p.at === 'course') { <ck-problem-notice [problem]="p.problem" /> }
+}
+
+@if (course().modules.length === 0) {
+  <p class="ck-muted">No modules yet. A course is split into modules (e.g. "HTML", "CSS"), each holding lessons.</p>
+}
+
+<ol class="modules" [attr.aria-busy]="busy()">
+  @for (m of course().modules; track m.id; let i = $index, first = $first, last = $last) {
+    <li class="module">
+      <div class="module-head">
+        <span class="pos ck-num">{{ i + 1 }}</span>
+        @if (renaming() === m.id) {
+          <form class="rename" (submit)="rename($event, m, title.value)">
+            <label class="ck-visually-hidden" [for]="'rename-' + m.id">Module title</label>
+            <input #title class="ck-input" [id]="'rename-' + m.id" [value]="m.title" maxlength="120" />
+            <button ckButton size="sm" type="submit" [disabled]="busy()">Save</button>
+            <button ckButton size="sm" variant="ghost" type="button" (click)="renaming.set(null)">Cancel</button>
+          </form>
+        } @else {
+          <h3>{{ m.title }}</h3>
+          <button class="ck-icon-btn small" type="button" (click)="renaming.set(m.id)" [attr.aria-label]="'Rename ' + m.title">
+            <svg [lucideIcon]="icons.edit" [size]="16" />
+          </button>
+        }
+        <ck-content-status [status]="m.status" />
+        <div class="order">
+          <button class="ck-icon-btn small" type="button" [disabled]="first || busy()" (click)="moveModule(i, -1)" [attr.aria-label]="'Move ' + m.title + ' up'">
+            <svg [lucideIcon]="icons.up" [size]="16" />
+          </button>
+          <button class="ck-icon-btn small" type="button" [disabled]="last || busy()" (click)="moveModule(i, 1)" [attr.aria-label]="'Move ' + m.title + ' down'">
+            <svg [lucideIcon]="icons.down" [size]="16" />
+          </button>
+        </div>
+      </div>
+
+      <ck-status-actions kind="module" [status]="m.status" [busy]="busy()" (action)="moduleAction(m, $event)" />
+      @if (problem(); as p) {
+        @if (p.at === m.id) { <ck-problem-notice [problem]="p.problem" /> }
+      }
+
+      @if (m.lessons.length) {
+        <ol class="lessons">
+          @for (l of m.lessons; track l.id; let j = $index, lfirst = $first, llast = $last) {
+            <li class="lesson">
+              <a class="lesson-title" [routerLink]="['lessons', l.id]">{{ l.title }}</a>
+              <span class="checks ck-muted">
+                <span [class.ok]="l.hasVideo"><svg [lucideIcon]="l.hasVideo ? icons.yes : icons.no" [size]="14" /> Video</span>
+                <span [class.ok]="!!l.quizQuestionCount">
+                  <svg [lucideIcon]="l.quizQuestionCount ? icons.yes : icons.no" [size]="14" />
+                  Quiz{{ l.quizQuestionCount ? ' (' + l.quizQuestionCount + ')' : '' }}
+                </span>
+              </span>
+              <ck-content-status [status]="l.status" />
+              <div class="order">
+                <button class="ck-icon-btn small" type="button" [disabled]="lfirst || busy()" (click)="moveLesson(m, j, -1)" [attr.aria-label]="'Move ' + l.title + ' up'">
+                  <svg [lucideIcon]="icons.up" [size]="16" />
+                </button>
+                <button class="ck-icon-btn small" type="button" [disabled]="llast || busy()" (click)="moveLesson(m, j, 1)" [attr.aria-label]="'Move ' + l.title + ' down'">
+                  <svg [lucideIcon]="icons.down" [size]="16" />
+                </button>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+
+      <form class="add" (submit)="addLesson($event, m.id)">
+        <label class="ck-visually-hidden" [for]="'new-lesson-' + m.id">New lesson title in {{ m.title }}</label>
+        <input class="ck-input" [id]="'new-lesson-' + m.id" placeholder="New lesson title" maxlength="120"
+          [value]="lessonDraft(m.id)" (input)="setLessonDraft(m.id, $any($event.target).value)" />
+        <button ckButton size="sm" variant="secondary" type="submit" [disabled]="busy() || !lessonDraft(m.id).trim()">
+          <svg [lucideIcon]="icons.add" [size]="16" /> Add lesson
+        </button>
+      </form>
+    </li>
+  }
+</ol>
+
+<form class="add new-module" (submit)="addModule($event)">
+  <label class="ck-visually-hidden" for="new-module">New module title</label>
+  <input class="ck-input" id="new-module" placeholder="New module title" maxlength="120"
+    [value]="newModule()" (input)="newModule.set($any($event.target).value)" />
+  <button ckButton size="sm" type="submit" [disabled]="busy() || !newModule().trim()">
+    <svg [lucideIcon]="icons.add" [size]="16" /> Add module
+  </button>
+</form>

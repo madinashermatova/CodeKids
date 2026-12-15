@@ -1,0 +1,71 @@
+<a class="back" routerLink=".."><svg [lucideIcon]="back" [size]="16" /> All courses</a>
+
+@if (course(); as c) {
+  <header class="head">
+    <div class="title">
+      <h2>{{ c.title }}</h2>
+      <ck-content-status [status]="c.status" />
+    </div>
+    <ck-status-actions kind="course" [status]="c.status" [busy]="statusBusy()" (action)="statusAction($event)" />
+  </header>
+  @if (statusProblem(); as p) { <ck-problem-notice [problem]="p" /> }
+  @if (c.status === 'DRAFT') {
+    <p class="ck-muted hint">
+      To publish: publish at least one lesson (needs a video and a quiz), then its module, then the course.
+    </p>
+  }
+
+  <section aria-labelledby="structure-h">
+    <h3 id="structure-h">Modules and lessons</h3>
+    <ck-course-structure [course]="c" (changed)="reload()" />
+  </section>
+
+  <div class="columns">
+    <ck-card padding="lg">
+      <h3>Details</h3>
+      @if (saveMessage(); as m) {
+        <p class="ck-notice" [class.success]="m.kind === 'success'" [class.error]="m.kind === 'error'"
+          [attr.role]="m.kind === 'error' ? 'alert' : 'status'">{{ m.text }}</p>
+      }
+      <ck-course-form [initial]="c" [busy]="saving()" [serverErrors]="errors()" (submitted)="save($event)" />
+    </ck-card>
+
+    <ck-card padding="lg">
+      <h3>Prerequisites</h3>
+      <p class="ck-muted">Students must finish these courses first.</p>
+      @if (candidates().length === 0) {
+        <p class="ck-muted">There are no other courses yet.</p>
+      } @else {
+        <fieldset class="prereqs">
+          <legend class="ck-visually-hidden">Required courses</legend>
+          @for (o of candidates(); track o.id) {
+            <label class="choice">
+              <input type="checkbox" [checked]="prereqSelection().has(o.id)" (change)="togglePrereq(o.id, $any($event.target).checked)" />
+              <span>{{ o.title }}</span>
+              <ck-content-status [status]="o.status" />
+            </label>
+          }
+        </fieldset>
+        @if (prereqMessage(); as m) {
+          <div class="ck-notice" [class.success]="m.kind === 'success'" [class.error]="m.kind === 'error'"
+            [attr.role]="m.kind === 'error' ? 'alert' : 'status'">
+            <div>
+              <p>{{ m.text }}</p>
+              @if (m.items?.length) { <ul>@for (i of m.items; track $index) { <li>{{ i }}</li> }</ul> }
+            </div>
+          </div>
+        }
+        <button ckButton variant="secondary" type="button" [disabled]="!prereqDirty() || prereqBusy()" (click)="savePrereqs()">
+          Save prerequisites
+        </button>
+      }
+      @if (c.requiredBy.length) {
+        <p class="ck-muted required-by">Required by: {{ requiredBy(c) }}</p>
+      }
+    </ck-card>
+  </div>
+} @else if (loadError(); as err) {
+  <div class="ck-notice error" role="alert">{{ err }}</div>
+} @else {
+  <p class="ck-muted" role="status">Loading course…</p>
+}

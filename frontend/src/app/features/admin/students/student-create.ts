@@ -4,7 +4,7 @@ import { LucideCircleAlert, LucideDynamicIcon } from '@lucide/angular';
 import { firstValueFrom } from 'rxjs';
 import { Button, Card } from '../../../shared/ui';
 import { CredentialsCard } from './credentials-card';
-import { FieldErrors, formProblem } from './form-errors';
+import { FieldErrors, formProblem } from '../shared/form-errors';
 import { StudentForm, StudentFormValue } from './student-form';
 import { CreatedStudent, StudentsApi } from './students-api';
 

@@ -70,7 +70,7 @@ Auth on the client (`src/app/core/auth`, since 2.6):
   `guestGuard`; they await the start-up restore. `safeReturnUrl` accepts in-app paths only.
   `homeFor(role)`: student → `/dashboard`, admin → `/admin`.
 - Routes (2.7): `/login` (`guestGuard`), `/admin` (`authGuard` + `roleGuard('SUPER_ADMIN')`;
-  since 3.3 `AdminLayout` with dashboard, students (3.4: list, new, `:id`), courses, audit log), student shell `''` (`authGuard` + `roleGuard('STUDENT')`).
+  since 3.3 `AdminLayout` with dashboard, students (3.4: list, new, `:id`), courses (3.7: list, new, `:id`, `:courseId/lessons/:lessonId`), audit log), student shell `''` (`authGuard` + `roleGuard('STUDENT')`).
   Router uses `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 - `CurrentIdentity` loads `GET /me` once per signed-in user and exposes `{ displayName,
   firstName, avatarTheme }` (falls back to the login result). Layout, dashboard greeting and

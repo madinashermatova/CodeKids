@@ -1,0 +1,94 @@
+@if (message(); as m) {
+  <p class="ck-notice" [class.success]="m.kind === 'success'" [class.error]="m.kind === 'error'"
+    [attr.role]="m.kind === 'error' ? 'alert' : 'status'">{{ m.text }}</p>
+}
+
+@if (lesson().video; as v) {
+  @if (!editing()) {
+    <ck-video-preview [playback]="v.playback" />
+    <dl class="facts">
+      <dt>Source</dt><dd>{{ v.provider === 'YOUTUBE' ? 'YouTube' : 'MP4 link' }} · <span class="mono">{{ v.providerRef }}</span></dd>
+      <dt>Length</dt><dd>{{ format(v.durationSeconds) }}</dd>
+      <dt>Counts as watched</dt><dd>{{ v.requiredCoverage * 100 | number: '1.0-0' }}% of the video (checked every {{ v.segmentSeconds }} s)</dd>
+    </dl>
+    @if (locked()) {
+      <p class="ck-muted small">Students can see this lesson, so its video is locked. Archive the lesson to change it.</p>
+    } @else if (confirmRemove()) {
+      <div class="confirm" role="group" aria-label="Remove video">
+        <p>Remove this video from the lesson? The lesson cannot be published without one.</p>
+        <div class="row">
+          <button ckButton size="sm" type="button" [disabled]="busy()" (click)="remove()">Remove</button>
+          <button ckButton size="sm" variant="ghost" type="button" (click)="confirmRemove.set(false)">Cancel</button>
+        </div>
+      </div>
+    } @else {
+      <div class="row">
+        <button ckButton size="sm" variant="secondary" type="button" (click)="startEditing()">Change video</button>
+        <button ckButton size="sm" variant="ghost" type="button" (click)="confirmRemove.set(true)">Remove…</button>
+      </div>
+    }
+  }
+}
+
+@if (editing() && !locked()) {
+  <form class="form" (submit)="save($event)" novalidate>
+    <fieldset class="providers">
+      <legend class="ck-label">Where is the video?</legend>
+      <label class="choice">
+        <input type="radio" name="ve-provider" [checked]="provider() === 'YOUTUBE'" (change)="setProvider('YOUTUBE')" />
+        YouTube <span class="ck-muted">(upload as "Unlisted")</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="ve-provider" [checked]="provider() === 'MP4_URL'" (change)="setProvider('MP4_URL')" />
+        Link to an MP4 file <span class="ck-muted">(https)</span>
+      </label>
+    </fieldset>
+
+    <div class="ck-field">
+      <label class="ck-label" for="ve-url">{{ provider() === 'YOUTUBE' ? 'YouTube link' : 'MP4 address' }}</label>
+      <div class="url-row">
+        <input class="ck-input" id="ve-url" type="text" maxlength="1000" autocomplete="off" spellcheck="false"
+          [placeholder]="provider() === 'YOUTUBE' ? 'https://youtu.be/…' : 'https://…/lesson.mp4'"
+          [value]="url()" (input)="setUrl($any($event.target).value)" [attr.aria-invalid]="!!errors()['url']" />
+        <button ckButton size="sm" variant="secondary" type="button" [disabled]="busy()" (click)="check()">Check link</button>
+      </div>
+      @if (errors()['url']; as e) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+    </div>
+
+    @if (preview(); as p) {
+      <ck-video-preview [playback]="p" (duration)="onDuration($event)" />
+    }
+
+    <div class="grid">
+      <fieldset class="ck-field duration">
+        <legend class="ck-label">Length</legend>
+        <div class="row">
+          <label class="ck-visually-hidden" for="ve-min">Minutes</label>
+          <input class="ck-input" id="ve-min" inputmode="numeric" maxlength="3" [value]="minutes()" (input)="minutes.set($any($event.target).value)"
+            [attr.aria-invalid]="!!errors()['durationSeconds']" /> <span>min</span>
+          <label class="ck-visually-hidden" for="ve-sec">Seconds</label>
+          <input class="ck-input" id="ve-sec" inputmode="numeric" maxlength="2" [value]="seconds()" (input)="seconds.set($any($event.target).value)"
+            [attr.aria-invalid]="!!errors()['durationSeconds']" /> <span>s</span>
+        </div>
+        @if (errors()['durationSeconds']; as e) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+      </fieldset>
+      <div class="ck-field">
+        <label class="ck-label" for="ve-cov">Must watch (%)</label>
+        <input class="ck-input" id="ve-cov" type="number" min="50" max="100" step="1" [value]="coveragePercent()" (input)="coveragePercent.set($any($event.target).value)" />
+        @if (errors()['requiredCoverage']; as e) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+      </div>
+      <div class="ck-field">
+        <label class="ck-label" for="ve-seg">Check every (s)</label>
+        <input class="ck-input" id="ve-seg" type="number" min="5" max="60" step="1" [value]="segmentSeconds()" (input)="segmentSeconds.set($any($event.target).value)" />
+        @if (errors()['segmentSeconds']; as e) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+      </div>
+    </div>
+
+    <div class="row end">
+      @if (lesson().video) { <button ckButton variant="ghost" type="button" (click)="cancel()">Cancel</button> }
+      <button ckButton type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : 'Save video' }}</button>
+    </div>
+  </form>
+} @else if (!lesson().video && locked()) {
+  <p class="ck-muted">No video.</p>
+}

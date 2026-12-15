@@ -21,3 +21,9 @@ export function formProblem(err: unknown): FormProblem {
   }
   return { fields: {}, message: err.message };
 }
+
+/** Every problem of a failed request as readable sentences (e.g. publish requirements). */
+export function problemList(err: unknown): { readonly message: string; readonly items: readonly string[] } {
+  if (!(err instanceof ApiError)) return { message: 'Something went wrong. Please try again.', items: [] };
+  return { message: err.message, items: err.details.map((d) => capitalise(d.issue) + '.') };
+}

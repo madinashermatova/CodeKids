@@ -27,7 +27,15 @@ export const routes: Routes = [
           { path: ':id', loadComponent: () => import('./features/admin/students/student-detail').then((m) => m.StudentDetailPage), data: { title: 'Student' }, title: 'Student · Admin · CodeKids Academy' },
         ],
       },
-      { path: 'courses', loadComponent: comingSoon, data: { title: 'Courses' }, title: 'Courses · Admin · CodeKids Academy' },
+      {
+        path: 'courses',
+        children: [
+          { path: '', loadComponent: () => import('./features/admin/courses/courses-list').then((m) => m.CoursesListPage), data: { title: 'Courses' }, title: 'Courses · Admin · CodeKids Academy' },
+          { path: 'new', loadComponent: () => import('./features/admin/courses/course-create').then((m) => m.CourseCreatePage), data: { title: 'New course' }, title: 'New course · Admin · CodeKids Academy' },
+          { path: ':id', loadComponent: () => import('./features/admin/courses/course-detail').then((m) => m.CourseDetailPage), data: { title: 'Course' }, title: 'Course · Admin · CodeKids Academy' },
+          { path: ':courseId/lessons/:lessonId', loadComponent: () => import('./features/admin/courses/lesson-edit').then((m) => m.LessonEditPage), data: { title: 'Lesson' }, title: 'Lesson · Admin · CodeKids Academy' },
+        ],
+      },
       { path: 'audit', loadComponent: comingSoon, data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
       { path: '**', redirectTo: '' },
     ],

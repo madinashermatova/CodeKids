@@ -205,6 +205,21 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
 - Detail: Details form on the left, Account card on the right (≥1280px). Deactivate and reset
   password ask for confirmation inline (no modal) and say what happens to the student.
 
+## Admin courses screens (task 3.7)
+
+- List: numbered catalogue rows (title, URL name, level, module/lesson counts, status badge)
+  with ↑/↓ buttons for order (P3-4, no drag-and-drop library). Status badges: Draft neutral,
+  Published success, Archived reward.
+- Course: header with status actions (Publish / Archive… / Delete… — archive and delete
+  confirm inline; delete only for drafts). A failed publish lists what is missing.
+  Modules as cards with rename, ↑/↓, status actions; lessons inside show ✓ Video / ✓ Quiz
+  and link to the lesson page; inline "Add lesson" and "Add module" fields.
+  Below: Details form and Prerequisites checklist (two columns ≥1280px).
+- Lesson: breadcrumb to the course, publish checklist, Details form (objectives one per line)
+  and a Video card: YouTube or MP4 link, "Check link" shows the student's player
+  (iframes only for `https://www.youtube-nocookie.com/embed/`), length as min + s,
+  must-watch %, check interval. A published lesson's video is shown locked.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the

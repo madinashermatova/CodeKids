@@ -1,0 +1,49 @@
+<div class="toolbar">
+  <p class="ck-muted">Students see published courses in this order.</p>
+  <a ckButton routerLink="new"><svg [lucideIcon]="icons.add" [size]="18" /> New course</a>
+</div>
+
+@if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="load()">
+      <svg [lucideIcon]="icons.retry" [size]="16" /> Try again
+    </button>
+  </div>
+}
+
+@if (courses(); as list) {
+  @if (list.length === 0) {
+    <div class="empty">
+      <p>No courses yet. Start with the first one — for example "Web basics".</p>
+      <a ckButton routerLink="new"><svg [lucideIcon]="icons.add" [size]="18" /> New course</a>
+    </div>
+  } @else {
+    <ol class="list" [attr.aria-busy]="moving()">
+      @for (c of list; track c.id; let i = $index, first = $first, last = $last) {
+        <li class="row">
+          <span class="pos ck-num" aria-hidden="true">{{ i + 1 }}</span>
+          <div class="main">
+            <a class="title" [routerLink]="c.id">{{ c.title }}</a>
+            <span class="meta ck-muted">
+              <span class="mono">{{ c.slug }}</span> · {{ levels[c.level] }} · {{ c.moduleCount }}
+              {{ c.moduleCount === 1 ? 'module' : 'modules' }} · {{ c.lessonCount }} {{ c.lessonCount === 1 ? 'lesson' : 'lessons' }}
+            </span>
+          </div>
+          <ck-content-status [status]="c.status" />
+          <div class="order">
+            <button class="ck-icon-btn" type="button" [disabled]="first || moving()" (click)="move(i, -1)" [attr.aria-label]="'Move ' + c.title + ' up'">
+              <svg [lucideIcon]="icons.up" [size]="18" />
+            </button>
+            <button class="ck-icon-btn" type="button" [disabled]="last || moving()" (click)="move(i, 1)" [attr.aria-label]="'Move ' + c.title + ' down'">
+              <svg [lucideIcon]="icons.down" [size]="18" />
+            </button>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+} @else if (!error()) {
+  <p class="ck-muted" role="status">Loading courses…</p>
+}

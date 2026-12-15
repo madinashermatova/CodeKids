@@ -7,7 +7,7 @@ import { ApiError } from '../../../core/api/api-error';
 import { Badge, Button, Card } from '../../../shared/ui';
 import { timeAgo } from '../dashboard/admin-dashboard';
 import { CredentialsCard } from './credentials-card';
-import { FieldErrors, formProblem } from './form-errors';
+import { FieldErrors, formProblem } from '../shared/form-errors';
 import { StudentForm, StudentFormValue } from './student-form';
 import { StudentDetail, StudentsApi } from './students-api';
 

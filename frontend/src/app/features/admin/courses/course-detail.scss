@@ -1,0 +1,92 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-1);
+  justify-self: start;
+  min-height: 32px;
+  font-weight: var(--ck-weight-semibold);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-3);
+
+  h2 {
+    font-size: var(--ck-text-xl);
+  }
+}
+
+h3 {
+  margin-bottom: var(--ck-space-3);
+  font-size: var(--ck-text-lg);
+}
+
+.hint {
+  font-size: var(--ck-text-sm);
+}
+
+.columns {
+  display: grid;
+  gap: var(--ck-space-5);
+  align-items: start;
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+}
+
+ck-card {
+  display: grid;
+  gap: var(--ck-space-3);
+}
+
+.prereqs {
+  display: grid;
+  gap: var(--ck-space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  min-height: 36px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ck-color-primary);
+  }
+
+  span {
+    flex: 1;
+  }
+}
+
+.ck-notice ul {
+  margin: var(--ck-space-1) 0 0;
+  padding-left: var(--ck-space-5);
+}
+
+.required-by {
+  font-size: var(--ck-text-sm);
+}

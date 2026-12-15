@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, output, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Button } from '../../../shared/ui';
-import { FieldErrors } from './form-errors';
+import { FieldErrors } from '../shared/form-errors';
 import { CreateStudentInput, StudentDetail, StudentLocale } from './students-api';
 
 /** Same limits as the API (backend DTOs); the server re-checks everything. */

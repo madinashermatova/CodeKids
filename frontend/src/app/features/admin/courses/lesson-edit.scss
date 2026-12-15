@@ -1,0 +1,112 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-2);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ck-space-1);
+    min-height: 32px;
+    font-weight: var(--ck-weight-semibold);
+  }
+}
+
+.head,
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-3);
+}
+
+.head {
+  justify-content: space-between;
+}
+
+.title h2 {
+  font-size: var(--ck-text-xl);
+}
+
+.checklist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ck-color-text-muted);
+  font-size: var(--ck-text-sm);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ck-space-1);
+  }
+
+  .ok {
+    color: var(--ck-color-text);
+  }
+
+  .ok svg {
+    color: var(--ck-color-success);
+  }
+}
+
+.columns {
+  display: grid;
+  gap: var(--ck-space-5);
+  align-items: start;
+
+  @include bp.up(xl) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.side {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+h3 {
+  margin-bottom: var(--ck-space-4);
+  font-size: var(--ck-text-lg);
+}
+
+.form {
+  display: grid;
+  gap: var(--ck-space-4);
+}
+
+textarea.ck-input {
+  padding: var(--ck-space-3);
+  resize: vertical;
+}
+
+.pair {
+  display: grid;
+  gap: var(--ck-space-4);
+  grid-template-columns: 1fr 1fr;
+}
+
+.end {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.ck-notice {
+  margin-bottom: var(--ck-space-4);
+}
+
+.small {
+  margin-top: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+}

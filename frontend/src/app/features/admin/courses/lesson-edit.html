@@ -1,0 +1,83 @@
+@if (lesson(); as l) {
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <a [routerLink]="['/admin/courses', l.courseId]"><svg [lucideIcon]="icons.back" [size]="16" /> {{ l.courseTitle }}</a>
+    <span class="ck-muted">/ {{ l.moduleTitle }}</span>
+  </nav>
+
+  <header class="head">
+    <div class="title">
+      <h2>{{ l.title }}</h2>
+      <ck-content-status [status]="l.status" />
+    </div>
+    <ck-status-actions kind="lesson" [status]="l.status" [busy]="statusBusy()" (action)="statusAction($event)" />
+  </header>
+  @if (statusProblem(); as p) { <ck-problem-notice [problem]="p" /> }
+
+  <ul class="checklist" aria-label="Needed before publishing">
+    <li [class.ok]="!!l.video"><svg [lucideIcon]="l.video ? icons.yes : icons.no" [size]="16" /> Video</li>
+    <li [class.ok]="!!l.quiz?.questionCount">
+      <svg [lucideIcon]="l.quiz?.questionCount ? icons.yes : icons.no" [size]="16" /> Quiz with at least one question
+    </li>
+  </ul>
+
+  <div class="columns">
+    <ck-card padding="lg">
+      <h3>Details</h3>
+      @if (saveMessage(); as m) {
+        <p class="ck-notice" [class.success]="m.kind === 'success'" [class.error]="m.kind === 'error'"
+          [attr.role]="m.kind === 'error' ? 'alert' : 'status'">{{ m.text }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate class="form">
+        <div class="ck-field">
+          <label class="ck-label" for="le-title">Title</label>
+          <input class="ck-input" id="le-title" formControlName="title" maxlength="120" [attr.aria-invalid]="!!problem('title')" />
+          @if (problem('title'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+        </div>
+        <div class="ck-field">
+          <label class="ck-label" for="le-desc">Description <span class="ck-optional">(optional)</span></label>
+          <textarea class="ck-input" id="le-desc" formControlName="description" rows="3" maxlength="2000"></textarea>
+        </div>
+        <div class="ck-field">
+          <label class="ck-label" for="le-obj">Learning objectives <span class="ck-optional">(one per line, up to 10)</span></label>
+          <textarea class="ck-input" id="le-obj" formControlName="objectives" rows="4" [attr.aria-invalid]="!!problem('objectives')"></textarea>
+          @if (problem('objectives'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+        </div>
+        <div class="pair">
+          <div class="ck-field">
+            <label class="ck-label" for="le-min">Minutes</label>
+            <input class="ck-input" id="le-min" type="number" min="1" max="600" formControlName="estimatedMinutes" [attr.aria-invalid]="!!problem('estimatedMinutes')" />
+            @if (problem('estimatedMinutes'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+          </div>
+          <div class="ck-field">
+            <label class="ck-label" for="le-xp">XP for completing</label>
+            <input class="ck-input" id="le-xp" type="number" min="0" max="1000" formControlName="xpReward" [attr.aria-invalid]="!!problem('xpReward')" />
+            @if (problem('xpReward'); as p) { <p class="ck-field-error" role="alert">{{ p }}</p> }
+          </div>
+        </div>
+        <div class="end">
+          <button ckButton type="submit" [disabled]="saving()">{{ saving() ? 'Saving…' : 'Save changes' }}</button>
+        </div>
+      </form>
+    </ck-card>
+
+    <div class="side">
+      <ck-card padding="lg">
+        <h3>Video</h3>
+        <ck-video-editor [lesson]="l" (changed)="videoChanged($event)" />
+      </ck-card>
+      <ck-card padding="lg">
+        <h3>Quiz</h3>
+        @if (l.quiz; as q) {
+          <p>{{ q.questionCount }} {{ q.questionCount === 1 ? 'question' : 'questions' }} · pass at {{ q.passingScore }}% · {{ q.attemptsPerSet }} attempts before rewatching</p>
+        } @else {
+          <p class="ck-muted">No quiz yet.</p>
+        }
+        <p class="ck-muted small">The quiz editor arrives in the next admin update (task 3.9).</p>
+      </ck-card>
+    </div>
+  </div>
+} @else if (loadError(); as err) {
+  <div class="ck-notice error" role="alert">{{ err }}</div>
+} @else {
+  <p class="ck-muted" role="status">Loading lesson…</p>
+}

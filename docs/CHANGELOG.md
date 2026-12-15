@@ -206,3 +206,13 @@
 - `POST /admin/videos/preview`, `PUT|DELETE /admin/lessons/:id/video`; a published lesson's
   video is locked (`LESSON_PUBLISHED`). Audit `VIDEO_*`.
 - Tests: unit 21 (adapters), e2e 7 (lesson videos).
+
+## 2026-12-15 — Phase 3 (task 3.7)
+- Admin courses UI: catalogue list with ↑/↓ order, new course (URL name follows the title),
+  course page (status actions, modules and lessons tree with add/rename/reorder/publish/
+  archive/delete, details, prerequisites), lesson page (details, objectives, video
+  attach/replace/remove with live preview, quiz status).
+- `features/admin/shared/form-errors.ts` (moved from students) gains `problemList()` for
+  publish-requirement errors.
+- Tests: 18 new frontend specs (`courses.spec.ts`); 118/118. Browser check on the test
+  database with generated test accounts (1440px and 375px).
