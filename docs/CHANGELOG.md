@@ -192,3 +192,10 @@
 - Global form styles `src/styles/_forms.scss`.
 - Frontend tests: students (14). Verified in the browser against the `_test` database with
   generated test accounts (create, open, deactivate, filter; 1440px and 375px).
+
+## 2026-12-15 — Phase 3 (task 3.5)
+- Admin content API: courses (CRUD, catalogue order, prerequisites with cycle check), modules
+  and lessons (create, edit, reorder in one transaction), publish/archive with requirements,
+  delete only for never-published drafts (P3-2). Every change audited (`CONTENT_*`).
+- Shared admin helpers `admin-common.ts` (actor, UUID path pipe).
+- E2E tests: admin content (21). Security baseline covers the new routes (401 anonymously).

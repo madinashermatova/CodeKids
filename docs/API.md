@@ -148,6 +148,49 @@ Real counts only. `recentActivity`: last 8 of `LOGIN_SUCCEEDED` and `STUDENT_*` 
 entries; students are named by public display name only (`null` = the admin). Failed logins,
 IPs and metadata are not included. Learning, quiz and reward statistics arrive with Phases 4–6.
 
-Planned groups: `admin/courses`,
+### Admin — content (courses, modules, lessons) · `SUPER_ADMIN` · since 3.5
+
+**Lifecycle** (all three levels): `DRAFT → PUBLISHED → ARCHIVED → PUBLISHED` (restore). Content
+never returns to `DRAFT`, so `DRAFT` = never published; only `DRAFT` can be deleted (P3-2),
+everything else is archived. Students see a lesson only when the lesson, its module and its
+course are all `PUBLISHED` (Phase 4). `publish`/`archive` are idempotent.
+
+**Publish requirements** (`409 PUBLISH_REQUIREMENTS`, one detail per problem): lesson — a video
+and a quiz with ≥ 1 question; module — ≥ 1 published lesson; course — ≥ 1 published module with
+a published lesson, and every prerequisite published.
+
+| Method & path | Body | Result |
+|---|---|---|
+| `GET /admin/courses` | — | `{ data: CourseSummary[] }` in catalogue order (`moduleCount`, `lessonCount`) |
+| `POST /admin/courses` | `slug` (`a-z0-9` + single `-`, 2–60, unique case-insensitive), `title` (≤120), `description` (≤2000), `level` (`BEGINNER`\|`INTERMEDIATE`\|`ADVANCED`), `coverImageUrl` (https) | `201 { data: CourseDetail }` (DRAFT, last position) |
+| `PUT /admin/courses/order` | `ids`: every course exactly once | `{ data: CourseSummary[] }` |
+| `GET /admin/courses/:id` | — | `{ data: CourseDetail }`: fields + `prerequisites`, `requiredBy` (`{id, slug, title, status}`), `modules[]` with `lessons[]` outlines (`hasVideo`, `quizQuestionCount` or `null`) |
+| `PATCH /admin/courses/:id` | any of `slug`, `title`, `description`, `level`, `coverImageUrl` (`null` removes) | `{ data: CourseDetail }` |
+| `PUT /admin/courses/:id/prerequisites` | `prerequisiteIds` (≤20, unique) — replaces the list | `{ data: CourseDetail }` |
+| `POST /admin/courses/:id/publish` · `/archive` | — | `{ data: CourseDetail }` |
+| `DELETE /admin/courses/:id` | — | `204`; modules, lessons, video metadata and quizzes go with it |
+| `POST /admin/courses/:courseId/modules` | `title`, `description` | `201 { data: ModuleOutline }` (DRAFT, appended) |
+| `PUT /admin/courses/:courseId/modules/order` | `ids`: every module of the course once | `{ data: ModuleOutline[] }` |
+| `GET` · `PATCH /admin/modules/:id` | `title`, `description` | `{ data: ModuleOutline }` (`lessons[]` included) |
+| `POST /admin/modules/:id/publish` · `/archive` · `DELETE /admin/modules/:id` | — | as for courses |
+| `POST /admin/modules/:moduleId/lessons` | `title`, `description`, `objectives` (≤10, each 1–200), `estimatedMinutes` (1–600, default 10), `xpReward` (0–1000, default 50) | `201 { data: LessonDetail }` |
+| `PUT /admin/modules/:moduleId/lessons/order` | `ids`: every lesson of the module once | `{ data: LessonOutline[] }` |
+| `GET` · `PATCH /admin/lessons/:id` | lesson fields as above | `{ data: LessonDetail }`: + `courseId`, `courseTitle`, `moduleTitle`, `video` (`{provider, providerRef, durationSeconds}` or `null`), `quiz` (`{passingScore, attemptsPerSet, questionCount}` or `null`) |
+| `POST /admin/lessons/:id/publish` · `/archive` · `DELETE /admin/lessons/:id` | — | as for courses |
+
+`status`, `sortOrder` and parent ids are not accepted by `PATCH` (unknown fields → `400`).
+Moving a lesson to another module is not supported yet.
+
+Errors: `400 VALIDATION_ERROR` · `404 NOT_FOUND` · `409 SLUG_TAKEN` · `409 PUBLISH_REQUIREMENTS` ·
+`409 INVALID_STATUS` (archiving a draft) · `409 NOT_DRAFT` (deleting published/archived content) ·
+`409 REQUIRED_BY` (deleting a course others require) · `409 REQUIRED_BY_PUBLISHED` (archiving a
+course published courses require) · `409 PREREQUISITE_CYCLE` · `409 ORDER_MISMATCH` (stale or
+incomplete `ids`) · `409 CONFLICT` (concurrent change).
+
+Audit: `CONTENT_CREATED`, `CONTENT_UPDATED` (`metadata.fields`), `CONTENT_PUBLISHED`,
+`CONTENT_ARCHIVED`, `CONTENT_DELETED` (`metadata.title`), `CONTENT_REORDERED`,
+`COURSE_PREREQUISITES_CHANGED`; `entityType` = `Course` \| `Module` \| `Lesson`.
+
+Planned groups:
 `admin/quizzes`, `courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

@@ -1,5 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module';
+import { AdminContentController } from './content/admin-content.controller';
+import { AdminCoursesService } from './content/admin-courses.service';
+import { AdminLessonsService } from './content/admin-lessons.service';
+import { AdminModulesService } from './content/admin-modules.service';
 import { AdminDashboardController } from './dashboard/admin-dashboard.controller';
 import { AdminDashboardService } from './dashboard/admin-dashboard.service';
 import { AdminStudentsController } from './students/admin-students.controller';
@@ -8,7 +12,7 @@ import { AdminStudentsService } from './students/admin-students.service';
 /** SUPER_ADMIN APIs under /api/v1/admin. Every controller here must carry @Roles('SUPER_ADMIN'). */
 @Module({
   imports: [AuthModule],
-  controllers: [AdminDashboardController, AdminStudentsController],
-  providers: [AdminDashboardService, AdminStudentsService],
+  controllers: [AdminDashboardController, AdminStudentsController, AdminContentController],
+  providers: [AdminDashboardService, AdminStudentsService, AdminCoursesService, AdminModulesService, AdminLessonsService],
 })
 export class AdminModule {}

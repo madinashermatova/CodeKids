@@ -11,7 +11,15 @@ export type AuditAction =
   | 'STUDENT_UPDATED'
   | 'STUDENT_ACTIVATED'
   | 'STUDENT_DEACTIVATED'
-  | 'STUDENT_PASSWORD_RESET';
+  | 'STUDENT_PASSWORD_RESET'
+  // Content (entityType Course | Module | Lesson)
+  | 'CONTENT_CREATED'
+  | 'CONTENT_UPDATED'
+  | 'CONTENT_PUBLISHED'
+  | 'CONTENT_ARCHIVED'
+  | 'CONTENT_DELETED'
+  | 'CONTENT_REORDERED'
+  | 'COURSE_PREREQUISITES_CHANGED';
 
 export interface AuditEntry {
   readonly action: AuditAction;

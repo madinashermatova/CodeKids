@@ -93,6 +93,10 @@ Deletion: content rows cascade down the tree (Course → … → AnswerOption), 
 DRAFT can be removed in one statement. Learning-history tables (Phase 4–5) will reference
 lessons/quizzes with `ON DELETE RESTRICT`, so used content can only be archived (P3-2).
 
+Lifecycle (3.5): `DRAFT → PUBLISHED → ARCHIVED → PUBLISHED`; content never returns to DRAFT, so
+DRAFT means "never published" without an extra column. Prerequisite changes take a transaction
+advisory lock (no concurrent cycles); child appends/reorders lock the parent row (`FOR UPDATE`).
+
 Ordering: positions are plain unique indexes (declared in `schema.prisma`; Prisma would drop
 hand-written deferrable constraints in later migrations). A reorder runs in one transaction:
 move the parent's rows to `sortOrder + 1 000 000`, then write the final positions.
