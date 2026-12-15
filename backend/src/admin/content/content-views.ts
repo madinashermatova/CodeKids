@@ -1,4 +1,5 @@
 import type { ContentStatus, CourseLevel, VideoProvider } from '../../generated/prisma/enums';
+import type { Playback } from '../../video/video-providers';
 
 // Response shapes of the admin content API (docs/API.md "Admin — content").
 
@@ -63,6 +64,17 @@ export interface CourseDetail {
   readonly modules: ModuleOutline[];
 }
 
+export interface LessonVideo {
+  readonly provider: VideoProvider;
+  readonly providerRef: string;
+  readonly durationSeconds: number;
+  readonly segmentSeconds: number;
+  readonly requiredCoverage: number;
+  /** How the admin preview (and later the student player) loads it. */
+  readonly playback: Playback;
+  readonly updatedAt: string;
+}
+
 export interface LessonDetail {
   readonly id: string;
   readonly moduleId: string;
@@ -78,7 +90,7 @@ export interface LessonDetail {
   readonly sortOrder: number;
   readonly createdAt: string;
   readonly updatedAt: string;
-  readonly video: { readonly provider: VideoProvider; readonly providerRef: string; readonly durationSeconds: number } | null;
+  readonly video: LessonVideo | null;
   readonly quiz: { readonly passingScore: number; readonly attemptsPerSet: number; readonly questionCount: number } | null;
 }
 

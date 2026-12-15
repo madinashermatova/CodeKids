@@ -8,6 +8,7 @@ import { AdminCoursesService } from './admin-courses.service';
 import { AdminLessonsService } from './admin-lessons.service';
 import { AdminModulesService } from './admin-modules.service';
 import {
+  AttachVideoDto,
   CreateCourseDto,
   CreateLessonDto,
   CreateModuleDto,
@@ -16,6 +17,7 @@ import {
   UpdateCourseDto,
   UpdateLessonDto,
   UpdateModuleDto,
+  VideoPreviewDto,
 } from './dto/content.dto';
 
 const Id = uuidParam('id');
@@ -155,6 +157,24 @@ export class AdminContentController {
   @HttpCode(HttpStatus.OK)
   async archiveLesson(@Param('id', Id) id: string, @CurrentUser() u: AuthUser, @Req() r: Request) {
     return { data: await this.lessons.archive(id, actorOf(u, r)) };
+  }
+
+  @Put('lessons/:id/video')
+  async setVideo(@Param('id', Id) id: string, @Body() dto: AttachVideoDto, @CurrentUser() u: AuthUser, @Req() r: Request) {
+    return { data: await this.lessons.setVideo(id, dto, actorOf(u, r)) };
+  }
+
+  @Delete('lessons/:id/video')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  async removeVideo(@Param('id', Id) id: string, @CurrentUser() u: AuthUser, @Req() r: Request) {
+    await this.lessons.removeVideo(id, actorOf(u, r));
+  }
+
+  /** Validates a pasted video link and returns how it would play; saves nothing. */
+  @Post('videos/preview')
+  @HttpCode(HttpStatus.OK)
+  previewVideo(@Body() dto: VideoPreviewDto) {
+    return { data: this.lessons.previewVideo(dto) };
   }
 
   @Delete('lessons/:id')

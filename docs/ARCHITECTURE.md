@@ -171,7 +171,8 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
   `SEED_DEMO_STUDENT_CREATED`, and since 3.2 `STUDENT_CREATED`, `STUDENT_UPDATED`,
   `STUDENT_ACTIVATED`, `STUDENT_DEACTIVATED`, `STUDENT_PASSWORD_RESET`; content (3.5): `CONTENT_CREATED`,
   `CONTENT_UPDATED`, `CONTENT_PUBLISHED`, `CONTENT_ARCHIVED`, `CONTENT_DELETED`, `CONTENT_REORDERED`,
-  `COURSE_PREREQUISITES_CHANGED` (entityType Course/Module/Lesson). Never passwords, tokens or hashes. Rate-limited requests are not
+  `COURSE_PREREQUISITES_CHANGED` (entityType Course/Module/Lesson); video (3.6): `VIDEO_ATTACHED`,
+  `VIDEO_REPLACED`, `VIDEO_REMOVED` (entityType Lesson). Never passwords, tokens or hashes. Rate-limited requests are not
   audited (they would flood the table).
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).
@@ -215,9 +216,14 @@ request.
 
 ## 7. Video provider **[decision, Phase 3]**
 
-`VideoProvider` adapter interface (`getPlaybackUrl`, `getDuration`, …). Implementations:
-`external-url` (dev: MP4 file URL / unlisted YouTube) first; Cloudflare Stream, Bunny Stream,
-or S3-compatible storage later, only after approval. DB stores `provider` + `providerRef`.
+Decided P3-1, built in 3.6 (`backend/src/video/`). `VideoProviderAdapter` = `normalize(input)`
+(pasted link → canonical `providerRef`, or a field error) + `playback(ref)` (`{kind: 'file'|'embed',
+src}`). Implementations: `MP4_URL` (https `.mp4`, native `<video>`) and `YOUTUBE` (unlisted video,
+iframe via `youtube-nocookie.com`, `enablejsapi=1` for Phase 4 progress). Adapters never call
+the provider and store no files; the admin enters the duration. Adding Cloudflare Stream, Bunny
+Stream or S3 later = one new adapter + enum value, only after approval. DB stores `provider` +
+`providerRef`. Frontend CSP must allow `frame-src https://www.youtube-nocookie.com` and
+`media-src` for the MP4 hosts (Phase 4 player).
 
 ## 8. Quiz engine (summary)
 

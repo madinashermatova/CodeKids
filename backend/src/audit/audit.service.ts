@@ -19,7 +19,10 @@ export type AuditAction =
   | 'CONTENT_ARCHIVED'
   | 'CONTENT_DELETED'
   | 'CONTENT_REORDERED'
-  | 'COURSE_PREREQUISITES_CHANGED';
+  | 'COURSE_PREREQUISITES_CHANGED'
+  | 'VIDEO_ATTACHED'
+  | 'VIDEO_REPLACED'
+  | 'VIDEO_REMOVED';
 
 export interface AuditEntry {
   readonly action: AuditAction;

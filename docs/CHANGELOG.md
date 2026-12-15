@@ -199,3 +199,10 @@
   delete only for never-published drafts (P3-2). Every change audited (`CONTENT_*`).
 - Shared admin helpers `admin-common.ts` (actor, UUID path pipe).
 - E2E tests: admin content (21). Security baseline covers the new routes (401 anonymously).
+
+## 2026-12-15 — Phase 3 (task 3.6)
+- `VideoProviderAdapter` with `MP4_URL` and `YOUTUBE` (youtube-nocookie) adapters (P3-1);
+  link normalisation and playback descriptors, no calls to providers.
+- `POST /admin/videos/preview`, `PUT|DELETE /admin/lessons/:id/video`; a published lesson's
+  video is locked (`LESSON_PUBLISHED`). Audit `VIDEO_*`.
+- Tests: unit 21 (adapters), e2e 7 (lesson videos).

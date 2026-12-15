@@ -178,6 +178,23 @@ a published lesson, and every prerequisite published.
 | `GET` · `PATCH /admin/lessons/:id` | lesson fields as above | `{ data: LessonDetail }`: + `courseId`, `courseTitle`, `moduleTitle`, `video` (`{provider, providerRef, durationSeconds}` or `null`), `quiz` (`{passingScore, attemptsPerSet, questionCount}` or `null`) |
 | `POST /admin/lessons/:id/publish` · `/archive` · `DELETE /admin/lessons/:id` | — | as for courses |
 
+**Lesson video** (3.6, P3-1 — free providers only, duration entered by the admin, the server
+never calls the provider):
+
+| Method & path | Body | Result |
+|---|---|---|
+| `POST /admin/videos/preview` | `provider` (`MP4_URL`\|`YOUTUBE`), `url` | `{ data: { provider, providerRef, playback } }` — validates only, saves nothing |
+| `PUT /admin/lessons/:id/video` | `provider`, `url`, `durationSeconds` (1–21600), `segmentSeconds` (5–60, default 10), `requiredCoverage` (0.50–1.00, 2 decimals, default 0.90) | `{ data: LessonDetail }` — attaches or replaces (one video per lesson) |
+| `DELETE /admin/lessons/:id/video` | — | `204`; `404` when there is none |
+
+`url` accepted: YouTube — `watch?v=`, `youtu.be/`, `embed/`, `shorts/`, `live/` links or a bare
+11-character id (channels/playlists rejected); MP4 — `https://…/*.mp4` without credentials
+(fragment dropped). `LessonDetail.video` = `{ provider, providerRef, durationSeconds,
+segmentSeconds, requiredCoverage, playback: { kind: 'embed'|'file', src }, updatedAt }`; YouTube
+plays via `https://www.youtube-nocookie.com/embed/{id}?rel=0&enablejsapi=1`. A **published** lesson's
+video cannot be changed or removed (`409 LESSON_PUBLISHED`: archive, change, publish again).
+Audit: `VIDEO_ATTACHED` / `VIDEO_REPLACED` (`metadata.provider`), `VIDEO_REMOVED`.
+
 `status`, `sortOrder` and parent ids are not accepted by `PATCH` (unknown fields → `400`).
 Moving a lesson to another module is not supported yet.
 

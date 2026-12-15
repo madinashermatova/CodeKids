@@ -5,6 +5,7 @@ import {
   IsArray,
   IsIn,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
@@ -15,7 +16,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { CourseLevel } from '../../../generated/prisma/enums';
+import { CourseLevel, VideoProvider } from '../../../generated/prisma/enums';
 
 // Limits mirror the CHECK constraints of migration 20261214063000_content (docs/DATABASE.md).
 
@@ -190,4 +191,40 @@ export class UpdateLessonDto extends LessonFields {
   @IsString()
   @MaxLength(2000)
   description?: string;
+}
+
+// ── video (3.6) ───────────────────────────────────────────────────────────────────────
+
+const PROVIDERS = Object.values(VideoProvider);
+
+export class VideoPreviewDto {
+  @IsIn(PROVIDERS)
+  provider!: VideoProvider;
+
+  /** What the admin pasted: a YouTube link or id, or an https .mp4 address. */
+  @IsString()
+  @MinLength(1, { message: 'must not be empty' })
+  @MaxLength(1000)
+  url!: string;
+}
+
+export class AttachVideoDto extends VideoPreviewDto {
+  /** Entered by the admin (P3-1); the server never calls the provider. 1 s – 6 h. */
+  @IsInt()
+  @Min(1)
+  @Max(21600)
+  durationSeconds!: number;
+
+  @IsOptional()
+  @IsInt()
+  @Min(5)
+  @Max(60)
+  segmentSeconds?: number;
+
+  /** Share of segments a student must watch, 0.50–1.00. */
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.5)
+  @Max(1)
+  requiredCoverage?: number;
 }
