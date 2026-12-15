@@ -36,7 +36,7 @@ export const routes: Routes = [
           { path: ':courseId/lessons/:lessonId', loadComponent: () => import('./features/admin/courses/lesson-edit').then((m) => m.LessonEditPage), data: { title: 'Lesson' }, title: 'Lesson · Admin · CodeKids Academy' },
         ],
       },
-      { path: 'audit', loadComponent: comingSoon, data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
+      { path: 'audit', loadComponent: () => import('./features/admin/audit/audit-log').then((m) => m.AuditLogPage), data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
       { path: '**', redirectTo: '' },
     ],
   },

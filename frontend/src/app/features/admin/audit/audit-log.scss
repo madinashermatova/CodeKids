@@ -1,0 +1,151 @@
+:host {
+  display: grid;
+  gap: var(--ck-space-4);
+}
+
+.intro {
+  font-size: var(--ck-text-sm);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ck-space-3);
+
+  .ck-field {
+    width: 12rem;
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--ck-space-2);
+  padding: var(--ck-space-1) var(--ck-space-1) var(--ck-space-1) var(--ck-space-3);
+  border-radius: 999px;
+  background: var(--ck-color-primary-soft);
+  font-size: var(--ck-text-sm);
+}
+
+.chip-x {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: var(--ck-text-lg);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--ck-color-surface);
+  }
+}
+
+.grow {
+  flex: 1;
+}
+
+.ck-notice {
+  align-items: center;
+}
+
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--ck-space-3);
+  padding: var(--ck-space-8);
+  border: 1px dashed var(--ck-color-border-strong);
+  border-radius: var(--ck-radius-card);
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--ck-color-border);
+  border-radius: var(--ck-radius-card);
+  background: var(--ck-color-surface);
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ck-text-sm);
+}
+
+th,
+td {
+  padding: var(--ck-space-3) var(--ck-space-4);
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ck-color-border);
+}
+
+th {
+  font-weight: var(--ck-weight-semibold);
+  color: var(--ck-color-text-muted);
+  background: var(--ck-color-surface-muted);
+  white-space: nowrap;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.action {
+  font-weight: var(--ck-weight-semibold);
+  white-space: nowrap;
+}
+
+.sub {
+  display: block;
+  color: var(--ck-color-text-muted);
+  font-size: var(--ck-text-xs);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--ck-font-mono);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ck-color-primary);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+
+  &.small {
+    margin-left: var(--ck-space-2);
+    font-size: var(--ck-text-xs);
+  }
+}
+
+.details {
+  min-width: 14rem;
+  max-width: 28rem;
+
+  .line {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+}
+
+.pager-buttons {
+  display: flex;
+  gap: var(--ck-space-2);
+}

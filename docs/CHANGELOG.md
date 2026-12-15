@@ -231,3 +231,9 @@
 - `quiz-api.ts` (frontend), `fieldIssues()` in `admin/shared/form-errors.ts`.
 - Tests: 6 new frontend specs; 124/124. Browser check on the test database (create quiz,
   add an output-prediction question, publish → locked, archive → editable; 375px).
+
+## 2026-12-15 — Phase 3 (task 3.10)
+- `GET /admin/audit-logs` (filters: action, item type/id, actor, dates; paged, newest first,
+  readable item names) and `GET /admin/audit-logs/filters`. Read-only.
+- Admin audit log page replaces the "coming soon" placeholder.
+- Tests: e2e 7 (142/142 in total), frontend 7 (131/131). Browser check on the test database.

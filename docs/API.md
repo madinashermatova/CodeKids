@@ -245,6 +245,21 @@ so publishing cannot race a question being removed. Audit (`entityType` `Lesson`
 `QUIZ_CREATED`, `QUIZ_UPDATED` (`metadata.fields`), `QUIZ_DELETED`, `QUESTION_CREATED`,
 `QUESTION_UPDATED`, `QUESTION_DELETED` (`metadata.questionId`), `QUESTIONS_REORDERED`.
 
+### Admin — audit log · `SUPER_ADMIN` · since 3.10
+
+Read-only; nothing in the API edits or deletes audit entries.
+
+| Route | Query / body | Response |
+|---|---|---|
+| `GET /admin/audit-logs` | `page` (≥1), `pageSize` (1–100, default 50), `action` (e.g. `STUDENT_CREATED`), `entityType` (e.g. `Course`), `entityId`, `actorId` (UUID), `from`, `to` (`yyyy-mm-dd` or ISO time, UTC, inclusive; `to` as a date covers the whole day) | `{ data: AuditLogEntry[], meta: { page, pageSize, total } }`, newest first |
+| `GET /admin/audit-logs/filters` | — | `{ data: { actions: string[], entityTypes: string[] } }` — values that occur |
+
+`AuditLogEntry` = `{ id, action, entityType, entityId, entityLabel, actor: { id, username, role } | null,
+ip, metadata, createdAt }`. `entityLabel` is the username / course / module / lesson title when the
+item still exists, else `null`. Metadata never holds passwords, tokens or hashes (AuditService
+contract). Errors: `400 VALIDATION_ERROR` (unknown filter, bad UUID, impossible date such as
+`2026-02-31`, `to` before `from`).
+
 Planned groups:
 `courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

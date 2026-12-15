@@ -234,6 +234,17 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
   including the server's per-option messages.
 - When the lesson is published the card says the quiz is locked and shows it read-only.
 
+## Admin audit log (task 3.10)
+
+- One-line intro ("entries cannot be edited or deleted"), then filters: action, item type,
+  from / to dates; "Clear filters" appears only when something is filtered. Filters live in
+  the URL.
+- Table (scrolls inside its frame on phones): When (relative + exact time), Action (readable
+  label + code), Who (username button = only this person's entries; "No signed-in user" for
+  failed sign-ins), Item (type, name — course names link to the course — and "History"),
+  Details (metadata lines, IP). A removable chip says what a row click narrowed to.
+- Pager uses "Newer" / "Older".
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the

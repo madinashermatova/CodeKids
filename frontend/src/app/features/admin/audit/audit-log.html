@@ -1,0 +1,99 @@
+<p class="ck-muted intro">Every sign-in and every change made in the admin panel, newest first. Entries cannot be edited or deleted.</p>
+
+<div class="toolbar" role="group" aria-label="Filters">
+  <div class="ck-field">
+    <label class="ck-label" for="audit-action">Action</label>
+    <select id="audit-action" class="ck-input" (change)="set('action', $any($event.target).value)">
+      <option value="" [selected]="!q().action">All actions</option>
+      @for (a of filters().actions; track a) { <option [value]="a" [selected]="q().action === a">{{ label(a) }}</option> }
+    </select>
+  </div>
+  <div class="ck-field">
+    <label class="ck-label" for="audit-type">Item</label>
+    <select id="audit-type" class="ck-input" (change)="set('entityType', $any($event.target).value)">
+      <option value="" [selected]="!q().entityType">All items</option>
+      @for (t of filters().entityTypes; track t) { <option [value]="t" [selected]="q().entityType === t">{{ t }}</option> }
+    </select>
+  </div>
+  <div class="ck-field">
+    <label class="ck-label" for="audit-from">From</label>
+    <input id="audit-from" class="ck-input" type="date" [value]="q().from" [max]="q().to || null" (change)="set('from', $any($event.target).value)" />
+  </div>
+  <div class="ck-field">
+    <label class="ck-label" for="audit-to">To</label>
+    <input id="audit-to" class="ck-input" type="date" [value]="q().to" [min]="q().from || null" (change)="set('to', $any($event.target).value)" />
+  </div>
+  @if (filtered()) {
+    <button ckButton variant="ghost" size="sm" type="button" (click)="clearFilters()">Clear filters</button>
+  }
+</div>
+
+@if (focus(); as f) {
+  <p class="chip">
+    Showing only {{ f.text }}
+    <button type="button" class="chip-x" (click)="clearFocus()" aria-label="Show everything again">×</button>
+  </p>
+}
+
+@if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+  </div>
+} @else if (page(); as p) {
+  @if (p.data.length === 0) {
+    <div class="empty">
+      <p>{{ filtered() ? 'Nothing matches these filters.' : 'The audit log is empty.' }}</p>
+      @if (filtered()) { <button ckButton variant="secondary" type="button" (click)="clearFilters()">Clear filters</button> }
+    </div>
+  } @else {
+    <div class="table-wrap" [attr.aria-busy]="loading()">
+      <table>
+        <caption class="ck-visually-hidden">Audit log entries</caption>
+        <thead>
+          <tr><th scope="col">When</th><th scope="col">Action</th><th scope="col">Who</th><th scope="col">Item</th><th scope="col">Details</th></tr>
+        </thead>
+        <tbody>
+          @for (e of p.data; track e.id) {
+            <tr>
+              <td><time [attr.datetime]="e.createdAt" [title]="when(e.createdAt)">{{ ago(e.createdAt) }}</time><span class="sub">{{ when(e.createdAt) }}</span></td>
+              <td><span class="action">{{ label(e.action) }}</span><span class="sub mono">{{ e.action }}</span></td>
+              <td>
+                @if (e.actor; as a) {
+                  <button type="button" class="link" (click)="onlyActor(e)" [attr.aria-label]="'Only entries by ' + a.username">{{ a.username }}</button>
+                  <span class="sub">{{ a.role === 'SUPER_ADMIN' ? 'Admin' : 'Student' }}</span>
+                } @else {
+                  <span class="ck-muted">—</span><span class="sub">No signed-in user</span>
+                }
+              </td>
+              <td>
+                <span class="sub">{{ e.entityType }}</span>
+                @if (e.entityId) {
+                  @if (linkFor(e); as link) { <a [routerLink]="link">{{ e.entityLabel }}</a> }
+                  @else if (e.entityLabel) { <span>{{ e.entityLabel }}</span> }
+                  @else { <span class="mono ck-muted" title="Deleted or not named">{{ e.entityId.slice(0, 8) }}…</span> }
+                  <button type="button" class="link small" (click)="onlyEntity(e)" [attr.aria-label]="'History of this ' + e.entityType">History</button>
+                }
+              </td>
+              <td class="details">
+                @for (line of lines(e.metadata); track $index) { <span class="line">{{ line }}</span> }
+                @if (e.ip) { <span class="sub mono">IP {{ e.ip }}</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <nav class="pager" aria-label="Pages">
+      @if (range(); as r) { <p class="ck-muted" aria-live="polite">Showing {{ r.from }}–{{ r.to }} of {{ r.total }}</p> }
+      <div class="pager-buttons">
+        <button ckButton variant="secondary" size="sm" type="button" [disabled]="p.meta.page <= 1" (click)="goToPage(p.meta.page - 1)"><svg [lucideIcon]="icons.prev" [size]="16" /> Newer</button>
+        <button ckButton variant="secondary" size="sm" type="button" [disabled]="!hasNext()" (click)="goToPage(p.meta.page + 1)">Older <svg [lucideIcon]="icons.next" [size]="16" /></button>
+      </div>
+    </nav>
+  }
+} @else {
+  <p class="ck-muted" role="status">Loading audit log…</p>
+}
