@@ -1,6 +1,5 @@
 import {
   LucideBookOpen,
-  LucideCirclePlay,
   LucideGamepad2,
   LucideIconInput,
   LucideLayoutDashboard,
@@ -23,7 +22,6 @@ export interface StudentNavItem {
 export const STUDENT_NAV: readonly StudentNavItem[] = [
   { label: 'Dashboard', shortLabel: 'Home', path: '/dashboard', icon: LucideLayoutDashboard, inTabBar: true },
   { label: 'My Courses', shortLabel: 'Courses', path: '/courses', icon: LucideBookOpen, inTabBar: true },
-  { label: 'Video Lessons', shortLabel: 'Lessons', path: '/lessons', icon: LucideCirclePlay, inTabBar: false },
   { label: 'Coding Games', shortLabel: 'Games', path: '/games', icon: LucideGamepad2, inTabBar: true },
   { label: 'Leaderboard', shortLabel: 'Ranks', path: '/leaderboard', icon: LucideTrophy, inTabBar: true },
   { label: 'Rewards', shortLabel: 'Rewards', path: '/rewards', icon: LucideMedal, inTabBar: false },

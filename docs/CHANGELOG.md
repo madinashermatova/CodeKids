@@ -276,3 +276,16 @@
   "coming soon" placeholder.
 - Tests: frontend 138/138 (7 new). Browser check on the test database with a generated test
   student, 1440 px and 375 px.
+
+## 2026-12-15 — Phase 4 (task 4.5)
+- Lesson page `/lessons/:id` on the real API: MP4 (native player) and YouTube (IFrame API via
+  youtube-nocookie, loaded only on YouTube lessons) with heartbeats, resume position, server
+  coverage, quiz rules card, previous/next, module outline, locked / not-found states.
+- Course page: open lessons are links; "Start course" / "Continue" button.
+- Removed the Phase 1 simulated lesson prototype (mock lesson, simulated player, watch
+  tracker, its spec) and the "Video Lessons" nav item; `/lessons` redirects to `/courses`.
+  The quiz prototype components stay in `features/quizzes` for Phase 5.
+- Tests: frontend 139/139 — 7 new; the 6 tests of the removed prototype (simulated watch
+  tracker, prototype page) went with it; the 6 quiz-prototype tests moved to
+  `features/quizzes/quiz-prototype.spec.ts`. Browser check on the test database: real YouTube playback sent heartbeats and
+  the server credited the watched segment.

@@ -70,7 +70,7 @@ Auth on the client (`src/app/core/auth`, since 2.6):
   `guestGuard`; they await the start-up restore. `safeReturnUrl` accepts in-app paths only.
   `homeFor(role)`: student → `/dashboard`, admin → `/admin`.
 - Routes (2.7): `/login` (`guestGuard`), `/admin` (`authGuard` + `roleGuard('SUPER_ADMIN')`;
-  since 3.3 `AdminLayout` with dashboard, students (3.4: list, new, `:id`), courses (3.7: list, new, `:id`, `:courseId/lessons/:lessonId`), audit log (3.10, read-only, filters in the URL)), student shell `''` (`authGuard` + `roleGuard('STUDENT')`; since 4.4 `courses` and `courses/:slug` on the real API).
+  since 3.3 `AdminLayout` with dashboard, students (3.4: list, new, `:id`), courses (3.7: list, new, `:id`, `:courseId/lessons/:lessonId`), audit log (3.10, read-only, filters in the URL)), student shell `''` (`authGuard` + `roleGuard('STUDENT')`; since 4.4 `courses` and `courses/:slug`, since 4.5 `lessons/:id` on the real API; `lessons` redirects to `courses`).
   Router uses `withInMemoryScrolling({ scrollPositionRestoration: 'enabled' })`.
 - `CurrentIdentity` loads `GET /me` once per signed-in user and exposes `{ displayName,
   firstName, avatarTheme }` (falls back to the login result). Layout, dashboard greeting and
@@ -227,6 +227,10 @@ request.
   > 40 s credit nothing, a heartbeat credits the segments its interval touches. Heartbeats of
   one student and lesson are serialised by a row lock on `LessonProgress`. Time comes from an
   injectable `Clock` (fixed clock in e2e tests).
+- Frontend (4.5, `features/lessons/player/`): both players emit play / pause / seeked / ended;
+  `HeartbeatReporter` sends a heartbeat at once on each event and every 10 s while playing.
+  The YouTube player polls the position every second to notice seeks (its API has no seek
+  event). Coverage, "watched" and the lesson state shown are always the server's answer.
 - This is deterrence, not DRM: a determined user could script heartbeats in real time, but they
   would still have to spend the full real duration.
 

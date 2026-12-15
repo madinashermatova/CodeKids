@@ -129,24 +129,30 @@ data" note is shown while the page runs on `mock/dashboard.mock.ts`.
 Reward visuals: achievement medallions are CSS-gradient discs by tier (gold, silver, bronze,
 special = violet→cyan); podium ranks use gold/silver/bronze fills with navy text.
 
-## Screen 2 — Video Lesson + Quiz (prototype)
+## Screen 2 — Video Lesson (real API since task 4.5)
 
-Route `/lessons` (`features/lessons/lesson-page`). Breadcrumbs → two columns from `xl`
-(main: video player, lesson info, quiz panel; side: module outline + dashed "Prototype controls").
-Below `xl` everything stacks.
+Route `/lessons/:id` (`features/lessons/lesson-page`); `/lessons` redirects to `/courses`, and
+the separate "Video Lessons" nav item was removed (lessons are reached through courses).
+Breadcrumbs (My Courses › course › module › Lesson n) → two columns from `xl` (main: player,
+lesson info, quiz card, previous/next; side: module outline). Below `xl` everything stacks.
 
-- **Video player** — dark surface, big play/replay button, segment strip (one cell per 10 s
-  segment; filled = credited), seek slider, clock. Space / `k` toggles playback. Playback is
-  *simulated* in Phase 1 (no provider chosen yet); seeking never credits segments.
-- **Lesson info** — badge, duration/XP chips, description, watch-requirement box
-  ("Watch 90% of the video to unlock the quiz", "Skipping ahead doesn't count"), objectives.
-- **Module outline** — completed / current / locked icons, `aria-current="step"` on the current lesson.
-- **Quiz panel** states: waiting for video → ready (attempt dots, "Start attempt N of 3") →
-  question view (type label, code block, A–D option cards, jump dots, Back/Next/Submit) →
-  result (score ring, pass/fail message, per-question review) → locked (rewatch required).
-- **Answer reveal rule**: correct options and full explanations are shown only after the student
-  passes; failed attempts show which questions were wrong plus an answer-free hint, so answers
-  cannot be memorised between attempts.
+- **Player** — `ck-file-player` (native `<video controls>`, MP4) or `ck-youtube-player`
+  (official IFrame player on youtube-nocookie.com, P4-5). 16:9, navy surface, card radius.
+  Created only after the resume point is known; a friendly alert explains when YouTube is
+  blocked (e.g. by an extension). The Phase 1 simulated player and segment strip are gone.
+- **Lesson info** — lesson number, minutes, state badge (text), description, watch box
+  ("Watch 90% of the video to unlock the quiz" / "Video watched", server coverage %, "Skipping
+  ahead doesn't count"), objectives.
+- **Quiz card** — questions · pass score · tries; text by state: watch first / "The quiz is
+  coming in the next CodeKids update" (until Phase 5) / passed.
+- **Pager** — previous lesson button; next lesson button, or "Next: … (finish this lesson
+  first)" with a lock icon when it is locked.
+- **Outline** — module lessons with state icons; open lessons are links, locked ones are not;
+  `aria-current="page"` on the current lesson; state text for screen readers.
+- After two failed heartbeats in a row: alert "Your watching progress is not being saved right
+  now…" (clears on the next success).
+- Quiz panel design (attempt dots, question view, result, rewatch lock, answer reveal rule)
+  stays in `features/quizzes` for Phase 5; it is not shown on the real lesson page.
 
 ## Screen 3 — Leaderboard (prototype)
 
@@ -258,7 +264,8 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
   has a primary outline. States always carry text (Locked, Ready to start, Watching, Quiz next,
   Rewatch needed, Completed); coloured icons sit next to that text.
 - Loading, error-with-retry, empty and not-found states on both pages.
-- Lesson rows become links to the lesson page in task 4.5.
+- Open lesson rows link to `/lessons/:id` (4.5); the hero has a "Start course" / "Continue"
+  button to the next lesson.
 
 ## Illustrations
 

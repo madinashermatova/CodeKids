@@ -32,6 +32,7 @@
       }
       @if (next(); as n) {
         <p class="next">{{ c.started ? 'Up next' : 'Start with' }}: <strong>{{ n.title }}</strong></p>
+        <a ckButton class="go" [routerLink]="['/lessons', n.id]">{{ c.started ? 'Continue' : 'Start course' }}</a>
       }
     </div>
   </header>
@@ -60,7 +61,11 @@
           @for (l of m.lessons; track l.id) {
             <li [class]="'state-' + l.state.toLowerCase()" [class.next]="l.id === c.nextLessonId">
               <span class="icon tone-{{ stateOf[l.state].tone }}"><svg [lucideIcon]="stateOf[l.state].icon" [size]="20" aria-hidden="true" /></span>
-              <span class="title">{{ l.title }}</span>
+              @if (l.state === 'LOCKED') {
+                <span class="title">{{ l.title }}</span>
+              } @else {
+                <a class="title" [routerLink]="['/lessons', l.id]">{{ l.title }}</a>
+              }
               <span class="ck-muted ck-num small">{{ duration(l.estimatedMinutes) }}</span>
               <ck-badge [tone]="stateOf[l.state].tone">{{ stateOf[l.state].label }}</ck-badge>
             </li>

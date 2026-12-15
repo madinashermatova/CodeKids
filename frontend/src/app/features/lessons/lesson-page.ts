@@ -1,65 +1,168 @@
-import { ChangeDetectionStrategy, Component, ElementRef, effect, inject, viewChild } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { LucideChevronRight, LucideDynamicIcon, LucideFlaskConical } from '@lucide/angular';
-import { Button } from '../../shared/ui';
-import { QuizPanel } from '../quizzes/components/quiz-panel/quiz-panel';
-import { MockQuizServer } from '../quizzes/mock/mock-quiz-server';
-import { QuizSession } from '../quizzes/quiz-session';
-import { LessonInfo } from './components/lesson-info/lesson-info';
-import { ModuleNav } from './components/module-nav/module-nav';
-import { VideoPlayer } from './components/video-player/video-player';
-import { MOCK_LESSON, MOCK_MODULE_OUTLINE } from './mock/lesson.mock';
-import { WatchTracker } from './watch-tracker';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import {
+  LucideArrowLeft,
+  LucideArrowRight,
+  LucideChevronRight,
+  LucideCircleAlert,
+  LucideCircleCheckBig,
+  LucideClipboardCheck,
+  LucideClock3,
+  LucideDynamicIcon,
+  LucideEye,
+  LucideLock,
+  LucideRefreshCw,
+} from '@lucide/angular';
+import { Subscription, map } from 'rxjs';
+import { ApiError, ApiErrorDetail } from '../../core/api/api-error';
+import { Badge, Button, Card, ProgressBar } from '../../shared/ui';
+import { CourseView, LESSON_STATE, LearningApi } from '../courses/learning-api';
+import { LessonApi, LessonView, VideoProgress } from './lesson-api';
+import { FilePlayer } from './player/file-player';
+import { HeartbeatReporter } from './player/heartbeat-reporter';
+import { PlayerEvent } from './player/player-events';
+import { YoutubePlayer } from './player/youtube-player';
 
-/** Screen 2 — Video Lesson + Quiz (Phase 1 prototype). */
+/** Failed heartbeats in a row before the student is told progress is not being saved. */
+const FAILS_BEFORE_NOTICE = 2;
+
+/**
+ * Student → one lesson (GET /lessons/:id). The player reports to the server through
+ * heartbeats; coverage, "watched" and the lesson state always come from the server's answer.
+ */
 @Component({
   selector: 'ck-lesson-page',
-  imports: [RouterLink, LucideDynamicIcon, Button, VideoPlayer, LessonInfo, ModuleNav, QuizPanel],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, Card, ProgressBar, FilePlayer, YoutubePlayer],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LessonPage {
-  private readonly router = inject(Router);
-  private readonly playerEl = viewChild.required<ElementRef<HTMLElement>>('player');
+  private readonly api = inject(LessonApi);
+  private readonly learning = inject(LearningApi);
 
-  // ⚠️ MOCK: Phase 1 prototype. Phase 4/5 load the lesson from the API and use an HTTP
-  // QuizGateway; the server, not this page, decides when the video counts as watched.
-  protected readonly lesson = MOCK_LESSON;
-  protected readonly outline = MOCK_MODULE_OUTLINE;
-  protected readonly tracker = new WatchTracker(MOCK_LESSON.video);
-  private readonly server = new MockQuizServer();
-  protected readonly quiz = new QuizSession(this.server);
+  protected readonly icons = {
+    crumb: LucideChevronRight,
+    prev: LucideArrowLeft,
+    next: LucideArrowRight,
+    clock: LucideClock3,
+    eye: LucideEye,
+    check: LucideCircleCheckBig,
+    quiz: LucideClipboardCheck,
+    lock: LucideLock,
+    alert: LucideCircleAlert,
+    retry: LucideRefreshCw,
+  };
+  protected readonly stateOf = LESSON_STATE;
 
-  protected readonly icons = { crumb: LucideChevronRight, demo: LucideFlaskConical };
+  private readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('id') ?? '')), { requireSync: true });
+  protected readonly lesson = signal<LessonView | null>(null);
+  protected readonly progress = signal<VideoProgress | null>(null);
+  protected readonly course = signal<CourseView | null>(null);
+  protected readonly locked = signal<readonly ApiErrorDetail[] | null>(null);
+  protected readonly notFound = signal(false);
+  protected readonly error = signal<string | null>(null);
+  protected readonly saveTrouble = signal(false);
+  /** The player is created once the resume point is known (or could not be read). */
+  protected readonly ready = signal(false);
+
+  /** The lesson state as the server last reported it (heartbeats can move it forward). */
+  protected readonly state = computed(() => this.progress()?.lessonState ?? this.lesson()?.state ?? 'AVAILABLE');
+  protected readonly requiredPercent = computed(() => Math.round((this.lesson()?.video?.requiredCoverage ?? 0) * 100));
+  protected readonly watchedPercent = computed(() => Math.round((this.progress()?.coverage ?? 0) * 100));
+  protected readonly lessonNumber = computed(() => {
+    const flat = this.course()?.modules.flatMap((m) => m.lessons) ?? [];
+    const i = flat.findIndex((l) => l.id === this.lesson()?.id);
+    return i >= 0 ? i + 1 : null;
+  });
+  protected readonly courseLessons = computed(() => this.course()?.modules.find((m) => m.id === this.lesson()?.module.id)?.lessons ?? []);
+
+  private readonly player = viewChild<FilePlayer | YoutubePlayer>('player');
+  private readonly reporter = new HeartbeatReporter(
+    () => this.player()?.currentTime() ?? 0,
+    (position) => this.sendHeartbeat(position),
+  );
+  private readonly subs = new Subscription();
+  private fails = 0;
 
   constructor() {
     effect(() => {
-      const status = this.quiz.status();
-      // Attempts used up → a fresh watch cycle is required (old coverage does not count).
-      if (status.lockedForRewatch && this.tracker.cycle() <= status.attemptSet) {
-        this.tracker.startNewCycle();
-        return;
-      }
-      // Watch requirement reached → (mock) server confirms this cycle → quiz unlocks.
-      if (status.videoRequired && this.tracker.requirementMet()) {
-        this.server.confirmVideoWatched(this.tracker.cycle());
-        this.quiz.refreshStatus();
-      }
+      const id = this.id();
+      untracked(() => this.load(id));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.reporter.stop();
+      this.subs.unsubscribe();
     });
   }
 
-  /** Locked after 3 failed attempts: bring the player (already on a fresh cycle) into view. */
-  protected startRewatch(): void {
-    this.quiz.backToOverview();
-    const el = this.playerEl().nativeElement;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
-    el.querySelector<HTMLElement>('.surface')?.focus({ preventScroll: true });
+  protected reload(): void {
+    this.load(this.id());
   }
 
-  protected goToNextLesson(): void {
-    // Prototype: the next lesson screen does not exist yet.
-    void this.router.navigateByUrl('/dashboard');
+  protected onPlayer(e: PlayerEvent): void {
+    this.reporter.handle(e);
+  }
+
+  private load(id: string): void {
+    this.reporter.stop();
+    this.lesson.set(null);
+    this.progress.set(null);
+    this.locked.set(null);
+    this.notFound.set(false);
+    this.error.set(null);
+    this.saveTrouble.set(false);
+    this.ready.set(false);
+    this.fails = 0;
+    this.subs.add(
+      this.api.lesson(id).subscribe({
+        next: (l) => {
+          if (l.video) {
+            this.subs.add(
+              this.api.progress(id).subscribe({
+                next: (p) => {
+                  this.progress.set(p);
+                  this.ready.set(true);
+                },
+                error: () => this.ready.set(true),
+              }),
+            );
+          }
+          if (this.course()?.slug !== l.course.slug) this.loadCourse(l.course.slug);
+          this.lesson.set(l);
+        },
+        error: (e: unknown) => {
+          if (e instanceof ApiError && e.code === 'LESSON_LOCKED') this.locked.set(e.details);
+          else if (e instanceof ApiError && e.status === 404) this.notFound.set(true);
+          else this.error.set(e instanceof ApiError ? e.message : 'Could not load the lesson.');
+        },
+      }),
+    );
+  }
+
+  private loadCourse(slug: string): void {
+    this.subs.add(this.learning.course(slug).subscribe({ next: (c) => this.course.set(c), error: () => this.course.set(null) }));
+  }
+
+  private sendHeartbeat(position: number): void {
+    const lesson = this.lesson();
+    if (!lesson) return;
+    this.subs.add(
+      this.api.heartbeat(lesson.id, position).subscribe({
+        next: (p) => {
+          const wasWatched = this.progress()?.watched;
+          this.progress.set(p);
+          this.fails = 0;
+          this.saveTrouble.set(false);
+          // The outline shows "Quiz next" once the server says the video counts.
+          if (p.watched && !wasWatched) this.loadCourse(lesson.course.slug);
+        },
+        error: () => {
+          this.fails++;
+          if (this.fails >= FAILS_BEFORE_NOTICE) this.saveTrouble.set(true);
+        },
+      }),
+    );
   }
 }

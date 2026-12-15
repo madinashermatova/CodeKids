@@ -1,168 +1,178 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { MockQuizServer } from '../quizzes/mock/mock-quiz-server';
-import { QuizAnswers } from '../quizzes/models/quiz.models';
-import { QuizSession } from '../quizzes/quiz-session';
-import { LessonPage } from './lesson-page';
-import { LessonVideo } from './models/lesson.models';
-import { WatchTracker, formatClock } from './watch-tracker';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { vi } from 'vitest';
+import { routes } from '../../app.routes';
+import { apiErrorInterceptor } from '../../core/api/api-error.interceptor';
+import { AuthService, SessionUser, authInterceptor } from '../../core/auth';
+import '../../layout/student-layout/student-layout';
+import './lesson-page';
+import { COURSES_URL, CourseView } from '../courses/learning-api';
+import { LESSON_URLS, LessonView, VideoProgress } from './lesson-api';
+import { HEARTBEAT_MS, HeartbeatReporter } from './player/heartbeat-reporter';
+import { youtubeIdFrom } from './player/youtube-api';
 
-const VIDEO: LessonVideo = {
-  provider: 'external-url',
-  providerRef: 'test',
-  durationSeconds: 100,
-  segmentSeconds: 10,
-  requiredCoverage: 0.9,
+// Backend response shapes (docs/API.md "Student — learning" / "video progress"), served by
+// HttpTestingController — not UI sample data.
+const STUDENT: SessionUser = { id: 's-1', username: 'aziza.k', role: 'STUDENT', displayName: 'Aziza K.' };
+const LESSON: LessonView = {
+  id: 'l-2',
+  title: 'Links',
+  description: 'Connect pages.',
+  objectives: ['Write an <a> tag'],
+  estimatedMinutes: 12,
+  state: 'VIDEO_IN_PROGRESS',
+  course: { id: 'c-1', slug: 'html-basics', title: 'HTML Basics' },
+  module: { id: 'm-1', title: 'Tags' },
+  video: { provider: 'MP4_URL', playback: { kind: 'file', src: 'https://cdn.example.org/links.mp4' }, durationSeconds: 95, segmentSeconds: 10, requiredCoverage: 0.9 },
+  quiz: { questionCount: 5, passingScore: 80, attemptsPerSet: 3 },
+  previous: { id: 'l-1', title: 'Paragraphs', state: 'COMPLETED' },
+  next: { id: 'l-3', title: 'Images', state: 'LOCKED' },
+};
+const PROGRESS: VideoProgress = { cycle: 1, segmentCount: 10, coveredSegments: 3, requiredSegments: 9, coverage: 0.3, watched: false, resumeAt: 31, lessonState: 'VIDEO_IN_PROGRESS' };
+const COURSE: CourseView = {
+  id: 'c-1',
+  slug: 'html-basics',
+  title: 'HTML Basics',
+  description: '',
+  level: 'BEGINNER',
+  coverImageUrl: null,
+  moduleCount: 1,
+  lessonCount: 3,
+  estimatedMinutes: 36,
+  completedLessons: 1,
+  started: true,
+  completed: false,
+  locked: false,
+  prerequisites: [],
+  modules: [
+    {
+      id: 'm-1',
+      title: 'Tags',
+      description: '',
+      lessons: [
+        { id: 'l-1', title: 'Paragraphs', estimatedMinutes: 12, state: 'COMPLETED' },
+        { id: 'l-2', title: 'Links', estimatedMinutes: 12, state: 'VIDEO_IN_PROGRESS' },
+        { id: 'l-3', title: 'Images', estimatedMinutes: 12, state: 'LOCKED' },
+      ],
+    },
+  ],
+  nextLessonId: 'l-2',
 };
 
-const WRONG: QuizAnswers = { q1: ['b'], q2: ['false'], q3: ['a'], q4: ['a'], q5: ['a'], q6: ['a'] };
-const RIGHT: QuizAnswers = { q1: ['a'], q2: ['true'], q3: ['c'], q4: ['c', 'a', 'b'], q5: ['c'], q6: ['b'] };
+describe('Student lesson page', () => {
+  async function open(url: string) {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const login = TestBed.inject(AuthService).login({ username: STUDENT.username, password: 'pw' });
+    http.expectOne('/api/v1/auth/login').flush({ data: { accessToken: 't-1', expiresIn: 900, user: STUDENT } });
+    await login;
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(url);
+    const settle = async () => {
+      await new Promise((r) => setTimeout(r));
+      await harness.fixture.whenStable();
+    };
+    const el = () => harness.fixture.nativeElement as HTMLElement;
+    return { http, settle, el };
+  }
 
-function playFor(t: WatchTracker, seconds: number): void {
-  t.play();
-  for (let i = 0; i < seconds; i++) t.tick(1);
-}
+  async function openLesson() {
+    const t = await open('/lessons/l-2');
+    t.http.expectOne(LESSON_URLS.lesson('l-2')).flush({ data: LESSON });
+    await t.settle();
+    t.http.expectOne(LESSON_URLS.progress('l-2')).flush({ data: PROGRESS });
+    t.http.expectOne(`${COURSES_URL}/html-basics`).flush({ data: COURSE });
+    await t.settle();
+    return t;
+  }
 
-describe('WatchTracker', () => {
-  it('credits only segments that were actually played', () => {
-    const t = new WatchTracker(VIDEO);
-    playFor(t, 25);
-    expect(t.segments().filter(Boolean).length).toBe(3);
-    expect(t.coveragePercent()).toBe(30);
+  it('shows the lesson, the server coverage, the quiz rules and the outline', async () => {
+    const { el } = await openLesson();
+    expect(el().querySelector('h2')?.textContent).toBe('Links');
+    expect(el().querySelector('video')?.getAttribute('src')).toBe('https://cdn.example.org/links.mp4');
+    expect(el().querySelector('.watch')?.textContent).toContain('Watch 90% of the video to unlock the quiz');
+    expect(el().querySelector('.watch .pct')?.textContent).toBe('30%');
+    expect(el().querySelector('.quiz')?.textContent).toContain('5 questions · pass with 80% · 3 tries');
+    expect(el().querySelector('.crumbs')?.textContent).toContain('Lesson 2');
+    expect(el().querySelector('.next-locked')?.textContent).toContain('Next: Images (finish this lesson first)');
+    const outline = [...el().querySelectorAll('.outline li')];
+    expect(outline[0].querySelector('a')?.getAttribute('href')).toBe('/lessons/l-1');
+    expect(outline[2].querySelector('a')).toBeNull(); // locked lessons are not links
   });
 
-  it('never credits seeking ahead', () => {
-    const t = new WatchTracker(VIDEO);
-    t.seek(95);
-    expect(t.coverage()).toBe(0);
-    t.pause();
-    t.tick(5);
-    expect(t.coverage()).toBe(0);
+  it('reports playback to the server and shows what the server answers', async () => {
+    const { http, settle, el } = await openLesson();
+    const video = el().querySelector('video')!;
+    Object.defineProperty(video, 'currentTime', { value: 40, configurable: true });
+    video.dispatchEvent(new Event('pause'));
+    const req = http.expectOne(LESSON_URLS.heartbeat('l-2'));
+    expect(req.request.body).toEqual({ position: 40 });
+    req.flush({ data: { ...PROGRESS, coveredSegments: 9, coverage: 0.9, watched: true, lessonState: 'VIDEO_WATCHED' } });
+    http.expectOne(`${COURSES_URL}/html-basics`).flush({ data: COURSE });
+    await settle();
+    expect(el().querySelector('.watch')?.textContent).toContain('Video watched');
+    expect(el().querySelector('.quiz')?.textContent).toContain('The quiz is coming in the next CodeKids update.');
   });
 
-  it('meets the 90% requirement only after enough playback, and stops at the end', () => {
-    const t = new WatchTracker(VIDEO);
-    playFor(t, 80);
-    expect(t.requirementMet()).toBe(false);
-    playFor(t, 30);
-    expect(t.requirementMet()).toBe(true);
-    expect(t.playing()).toBe(false);
-    expect(t.ended()).toBe(true);
-  });
-
-  it('starts a new cycle with no coverage', () => {
-    const t = new WatchTracker(VIDEO);
-    t.demoMarkAllWatched();
-    t.startNewCycle();
-    expect(t.cycle()).toBe(2);
-    expect(t.coverage()).toBe(0);
-    expect(t.position()).toBe(0);
-  });
-
-  it('formats clock time', () => {
-    expect(formatClock(0)).toBe('0:00');
-    expect(formatClock(725)).toBe('12:05');
-  });
-});
-
-describe('MockQuizServer (mirrors backend rules)', () => {
-  it('refuses attempts until the video is watched', () => {
-    const s = new MockQuizServer();
-    expect(() => s.submit(RIGHT)).toThrowError('VIDEO_NOT_WATCHED');
-  });
-
-  it('passes at 80% and awards XP only once', () => {
-    const s = new MockQuizServer();
-    s.confirmVideoWatched(1);
-    const r = s.submit(RIGHT);
-    expect(r.passed).toBe(true);
-    expect(r.scorePercent).toBe(100);
-    expect(r.xpAwarded).toBe(50);
-    expect(r.feedback.every((f) => f.correctOptionIds !== null)).toBe(true);
-    expect(() => s.submit(RIGHT)).toThrowError('ALREADY_PASSED');
-  });
-
-  it('hides answers and explanations on a failed attempt but gives hints', () => {
-    const s = new MockQuizServer();
-    s.confirmVideoWatched(1);
-    const r = s.submit(WRONG);
-    expect(r.passed).toBe(false);
-    expect(r.feedback.every((f) => f.correctOptionIds === null && f.explanation === null)).toBe(true);
-    expect(r.feedback.filter((f) => !f.correct).every((f) => !!f.hint)).toBe(true);
-  });
-
-  it('locks after 3 failed attempts and only a NEW watch cycle unlocks a new set', () => {
-    const s = new MockQuizServer();
-    s.confirmVideoWatched(1);
-    s.submit(WRONG);
-    s.submit(WRONG);
-    const third = s.submit(WRONG);
-    expect(third.status.lockedForRewatch).toBe(true);
-    expect(() => s.submit(RIGHT)).toThrowError('VIDEO_NOT_WATCHED');
-
-    // Coverage from the first watch does not count again.
-    expect(s.confirmVideoWatched(1).lockedForRewatch).toBe(true);
-
-    const unlocked = s.confirmVideoWatched(2);
-    expect(unlocked.lockedForRewatch).toBe(false);
-    expect(unlocked.attemptSet).toBe(2);
-    expect(unlocked.attemptsUsedInSet).toBe(0);
-    expect(s.submit(RIGHT).passed).toBe(true);
-  });
-});
-
-describe('QuizSession', () => {
-  it('cannot start before the video is watched, and submits only when all answered', () => {
-    const server = new MockQuizServer();
-    const q = new QuizSession(server);
-    q.start();
-    expect(q.view()).toBe('overview');
-
-    server.confirmVideoWatched(1);
-    q.refreshStatus();
-    q.start();
-    expect(q.view()).toBe('taking');
-
-    const first = q.questions()[0];
-    q.select(first, 'a');
-    q.submit();
-    expect(q.view()).toBe('taking');
-
-    for (const question of q.questions()) {
-      for (const id of RIGHT[question.id]) q.select(question, id);
+  it('tells the student when progress is not being saved', async () => {
+    const { http, settle, el } = await openLesson();
+    const video = el().querySelector('video')!;
+    for (let i = 0; i < 2; i++) {
+      video.dispatchEvent(new Event('seeked'));
+      http.expectOne(LESSON_URLS.heartbeat('l-2')).error(new ProgressEvent('error'));
     }
-    q.select(first, 'a'); // single-choice: re-selecting keeps one answer
-    q.submit();
-    expect(q.view()).toBe('result');
-    expect(q.result()?.passed).toBe(true);
+    await settle();
+    expect(el().textContent).toContain('Your watching progress is not being saved right now.');
   });
 
-  it('toggles options on multi-select questions', () => {
-    const server = new MockQuizServer();
-    server.confirmVideoWatched(1);
-    const q = new QuizSession(server);
-    q.start();
-    const multi = q.questions().find((x) => x.multiSelect)!;
-    q.select(multi, 'a');
-    q.select(multi, 'b');
-    q.select(multi, 'a');
-    expect(q.answers()[multi.id]).toEqual(['b']);
+  it('explains a locked lesson', async () => {
+    const { http, settle, el } = await open('/lessons/l-3');
+    http
+      .expectOne(LESSON_URLS.lesson('l-3'))
+      .flush({ error: { code: 'LESSON_LOCKED', message: 'This lesson is locked.', details: [{ field: 'lesson', issue: 'complete "Links" first' }], requestId: 'r' } }, { status: 403, statusText: 'Forbidden' });
+    await settle();
+    expect(el().textContent).toContain('This lesson is still locked.');
+    expect(el().textContent).toContain('Complete "Links" first.');
+  });
+
+  it('says when a lesson does not exist', async () => {
+    const { http, settle, el } = await open('/lessons/nope');
+    http.expectOne(LESSON_URLS.lesson('nope')).flush({ error: { code: 'NOT_FOUND', message: 'Lesson not found.', details: [], requestId: 'r' } }, { status: 404, statusText: 'Not Found' });
+    await settle();
+    expect(el().textContent).toContain('This lesson does not exist or is not available yet.');
   });
 });
 
-describe('LessonPage', () => {
-  it('renders the lesson with the quiz locked until the video is watched', async () => {
-    TestBed.configureTestingModule({ imports: [LessonPage], providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(LessonPage);
-    await fixture.whenStable();
-    const el = fixture.nativeElement as HTMLElement;
+describe('HeartbeatReporter', () => {
+  it('beats on events and every 10 s while playing, and stops on pause', () => {
+    vi.useFakeTimers();
+    try {
+      let pos = 0;
+      const sent: number[] = [];
+      const r = new HeartbeatReporter(() => pos, (p) => sent.push(p));
+      r.handle({ type: 'play', position: 0 });
+      pos = 10;
+      vi.advanceTimersByTime(HEARTBEAT_MS);
+      pos = 20;
+      vi.advanceTimersByTime(HEARTBEAT_MS);
+      r.handle({ type: 'pause', position: 21 });
+      vi.advanceTimersByTime(HEARTBEAT_MS * 3);
+      expect(sent).toEqual([0, 10, 20, 21]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
 
-    expect(el.querySelector('h1, h2')?.textContent).toContain('Repeat with for loops');
-    expect(el.textContent).toContain('Finish the video to unlock the quiz');
-
-    const skip = [...el.querySelectorAll('button')].find((b) => b.textContent?.includes('Skip video'))!;
-    skip.click();
-    await fixture.whenStable();
-    expect(el.textContent).toContain('Start attempt 1 of 3');
+describe('youtubeIdFrom', () => {
+  it('reads the id only from the server-built embed URL', () => {
+    expect(youtubeIdFrom('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&enablejsapi=1')).toBe('dQw4w9WgXcQ');
+    expect(youtubeIdFrom('https://example.org/watch?v=dQw4w9WgXcQ')).toBeNull();
   });
 });

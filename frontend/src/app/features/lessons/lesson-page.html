@@ -1,42 +1,134 @@
-<nav class="crumbs" aria-label="Breadcrumb">
-  <ol>
-    <li><a routerLink="/courses">My Courses</a></li>
-    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
-    <li><a routerLink="/courses">{{ lesson.courseTitle }}</a></li>
-    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
-    <li>{{ lesson.moduleTitle }}</li>
-    <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
-    <li aria-current="page">Lesson {{ lesson.number }}</li>
-  </ol>
-</nav>
-
-<div class="layout">
-  <div class="main">
-    <div #player class="player-anchor">
-      <ck-video-player [tracker]="tracker" [title]="lesson.title" [durationSeconds]="lesson.video.durationSeconds" />
-    </div>
-    <ck-lesson-info
-      [lesson]="lesson"
-      [watchedPercent]="tracker.coveragePercent()"
-      [watchMet]="tracker.requirementMet()"
-    />
-    <ck-quiz-panel [session]="quiz" (rewatch)="startRewatch()" (nextLesson)="goToNextLesson()" />
+@if (notFound()) {
+  <div class="empty">
+    <p>This lesson does not exist or is not available yet.</p>
+    <a ckButton routerLink="/courses">Go to my courses</a>
   </div>
+} @else if (locked(); as reasons) {
+  <div class="empty locked">
+    <svg [lucideIcon]="icons.lock" [size]="32" aria-hidden="true" />
+    <p><strong>This lesson is still locked.</strong></p>
+    @for (r of reasons; track $index) { <p class="ck-muted">{{ r.issue.charAt(0).toUpperCase() + r.issue.slice(1) }}.</p> }
+    <a ckButton routerLink="/courses">Go to my courses</a>
+  </div>
+} @else if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+  </div>
+} @else if (lesson(); as l) {
+  <nav class="crumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a routerLink="/courses">My Courses</a></li>
+      <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+      <li><a [routerLink]="['/courses', l.course.slug]">{{ l.course.title }}</a></li>
+      <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+      <li>{{ l.module.title }}</li>
+      @if (lessonNumber(); as n) {
+        <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
+        <li aria-current="page">Lesson {{ n }}</li>
+      }
+    </ol>
+  </nav>
 
-  <aside class="side">
-    <ck-module-nav [module]="outline" [courseTitle]="lesson.courseTitle" />
+  <div class="layout">
+    <div class="main">
+      @if (l.video; as v) {
+        @if (!ready()) {
+          <div class="player-wait" role="status">Loading video…</div>
+        } @else if (v.playback.kind === 'embed') {
+          <ck-youtube-player #player [src]="v.playback.src" [title]="l.title" [startAt]="progress()?.resumeAt ?? 0" (playerEvent)="onPlayer($event)" />
+        } @else {
+          <ck-file-player #player [src]="v.playback.src" [title]="l.title" [startAt]="progress()?.resumeAt ?? 0" (playerEvent)="onPlayer($event)" />
+        }
+        @if (saveTrouble()) {
+          <p class="ck-notice error" role="alert">Your watching progress is not being saved right now. Check your internet connection — it will catch up by itself.</p>
+        }
+      } @else {
+        <p class="ck-notice">This lesson has no video yet.</p>
+      }
 
-    <section class="demo" aria-labelledby="demo-title">
-      <p id="demo-title" class="demo-title">
-        <svg [lucideIcon]="icons.demo" [size]="16" /> Prototype controls
-      </p>
-      <p class="demo-text">
-        For design review only. Playback is simulated in real time (12 min). Grading and attempt
-        rules run in a mock server that mirrors the Phase 5 backend rules.
-      </p>
-      <button ckButton variant="secondary" size="sm" type="button" (click)="tracker.demoMarkAllWatched()">
-        Skip video (demo)
-      </button>
-    </section>
-  </aside>
-</div>
+      <ck-card padding="lg" class="info">
+        <div class="meta">
+          @if (lessonNumber(); as n) { <ck-badge tone="primary">Lesson {{ n }}</ck-badge> }
+          <span class="chip"><svg [lucideIcon]="icons.clock" [size]="14" aria-hidden="true" /> {{ l.estimatedMinutes }} min</span>
+          <ck-badge [tone]="stateOf[state()].tone">{{ stateOf[state()].label }}</ck-badge>
+        </div>
+        <h2>{{ l.title }}</h2>
+        @if (l.description) { <p class="desc">{{ l.description }}</p> }
+
+        @if (l.video) {
+          <div class="watch" [class.met]="progress()?.watched">
+            <div class="watch-head">
+              <span class="watch-label">
+                <svg [lucideIcon]="progress()?.watched ? icons.check : icons.eye" [size]="16" aria-hidden="true" />
+                @if (progress()?.watched) { Video watched } @else { Watch {{ requiredPercent() }}% of the video to unlock the quiz }
+              </span>
+              <span class="ck-num pct">{{ watchedPercent() }}%</span>
+            </div>
+            <ck-progress-bar [value]="watchedPercent()" [tone]="progress()?.watched ? 'success' : 'primary'" label="Video watched" />
+            <p class="hint">Skipping ahead doesn't count — only the parts you actually watch.</p>
+          </div>
+        }
+
+        @if (l.objectives.length) {
+          <h3 class="obj-title">In this lesson you will</h3>
+          <ul class="objectives">
+            @for (o of l.objectives; track $index) { <li><svg [lucideIcon]="icons.check" [size]="18" aria-hidden="true" /> {{ o }}</li> }
+          </ul>
+        }
+      </ck-card>
+
+      @if (l.quiz; as q) {
+        <ck-card padding="lg" class="quiz">
+          <h3><svg [lucideIcon]="icons.quiz" [size]="20" aria-hidden="true" /> Lesson quiz</h3>
+          <p class="ck-muted">{{ q.questionCount }} {{ q.questionCount === 1 ? 'question' : 'questions' }} · pass with {{ q.passingScore }}% · {{ q.attemptsPerSet }} tries</p>
+          @switch (state()) {
+            @case ('COMPLETED') { <p>You passed this quiz — lesson completed!</p> }
+            @case ('VIDEO_WATCHED') { <p>Great watching! The quiz is coming in the next CodeKids update.</p> }
+            @default { <p>Watch the video first — the quiz unlocks when you have seen {{ requiredPercent() }}% of it.</p> }
+          }
+        </ck-card>
+      }
+
+      <nav class="pager" aria-label="Lessons">
+        @if (l.previous; as p) {
+          <a ckButton variant="secondary" [routerLink]="['/lessons', p.id]"><svg [lucideIcon]="icons.prev" [size]="16" aria-hidden="true" /> {{ p.title }}</a>
+        } @else { <span></span> }
+        @if (l.next; as n) {
+          @if (n.state === 'LOCKED') {
+            <span class="next-locked ck-muted"><svg [lucideIcon]="icons.lock" [size]="16" aria-hidden="true" /> Next: {{ n.title }} (finish this lesson first)</span>
+          } @else {
+            <a ckButton [routerLink]="['/lessons', n.id]">{{ n.title }} <svg [lucideIcon]="icons.next" [size]="16" aria-hidden="true" /></a>
+          }
+        }
+      </nav>
+    </div>
+
+    @if (courseLessons().length) {
+      <aside class="side">
+        <ck-card padding="none">
+          <nav class="outline" [attr.aria-label]="l.module.title + ' lessons'">
+            <p class="ck-muted small">{{ l.course.title }}</p>
+            <h3>{{ l.module.title }}</h3>
+            <ol role="list">
+              @for (x of courseLessons(); track x.id) {
+                <li [class.current]="x.id === l.id">
+                  <svg [lucideIcon]="stateOf[x.state].icon" [size]="18" aria-hidden="true" [class]="'tone-' + stateOf[x.state].tone" />
+                  @if (x.state === 'LOCKED' || x.id === l.id) {
+                    <span [attr.aria-current]="x.id === l.id ? 'page' : null">{{ x.title }}</span>
+                  } @else {
+                    <a [routerLink]="['/lessons', x.id]">{{ x.title }}</a>
+                  }
+                  <span class="ck-visually-hidden">, {{ stateOf[x.state].label }}</span>
+                </li>
+              }
+            </ol>
+          </nav>
+        </ck-card>
+      </aside>
+    }
+  </div>
+} @else {
+  <p class="ck-muted" role="status">Loading lesson…</p>
+}
