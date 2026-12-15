@@ -1,0 +1,238 @@
+import { HttpStatus, Injectable } from '@nestjs/common';
+import { AppException, ErrorDetail } from '../common/app-exception';
+import { PrismaService } from '../database/prisma.service';
+import type { CourseLevel, LessonProgressStatus } from '../generated/prisma/enums';
+import type { Playback } from '../video/video-providers';
+import { VideoProviders } from '../video/video-providers';
+import { LessonState, courseCompleted, lessonStates } from './lock-rules';
+
+// Students see only PUBLISHED content, at every level (course, module, lesson). Correct
+// answers and quiz questions are never part of these responses (quiz delivery is Phase 5).
+
+export interface PrerequisiteView {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly completed: boolean;
+}
+
+export interface CourseCard {
+  readonly id: string;
+  readonly slug: string;
+  readonly title: string;
+  readonly description: string;
+  readonly level: CourseLevel;
+  readonly coverImageUrl: string | null;
+  readonly moduleCount: number;
+  readonly lessonCount: number;
+  readonly estimatedMinutes: number;
+  readonly completedLessons: number;
+  readonly started: boolean;
+  readonly completed: boolean;
+  readonly locked: boolean;
+  readonly prerequisites: PrerequisiteView[];
+}
+
+export interface LessonRef {
+  readonly id: string;
+  readonly title: string;
+  readonly state: LessonState;
+}
+
+export interface CourseView extends CourseCard {
+  readonly modules: {
+    readonly id: string;
+    readonly title: string;
+    readonly description: string;
+    readonly lessons: (LessonRef & { readonly estimatedMinutes: number })[];
+  }[];
+  /** The lesson to continue with; null when everything open is completed (or the course is locked). */
+  readonly nextLessonId: string | null;
+}
+
+export interface LessonView {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly objectives: string[];
+  readonly estimatedMinutes: number;
+  readonly state: LessonState;
+  readonly course: { readonly id: string; readonly slug: string; readonly title: string };
+  readonly module: { readonly id: string; readonly title: string };
+  readonly video: {
+    readonly provider: string;
+    readonly playback: Playback;
+    readonly durationSeconds: number;
+    readonly segmentSeconds: number;
+    readonly requiredCoverage: number;
+  } | null;
+  readonly quiz: { readonly questionCount: number; readonly passingScore: number; readonly attemptsPerSet: number } | null;
+  readonly previous: LessonRef | null;
+  readonly next: LessonRef | null;
+}
+
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
+const PUBLISHED = 'PUBLISHED' as const;
+
+const COURSE_SELECT = {
+  id: true,
+  slug: true,
+  title: true,
+  description: true,
+  level: true,
+  coverImageUrl: true,
+  prerequisites: { select: { prerequisite: { select: { id: true, slug: true, title: true, status: true } } } },
+  modules: {
+    where: { status: PUBLISHED },
+    orderBy: { sortOrder: 'asc' },
+    select: {
+      id: true,
+      title: true,
+      description: true,
+      lessons: { where: { status: PUBLISHED }, orderBy: { sortOrder: 'asc' }, select: { id: true, title: true, estimatedMinutes: true } },
+    },
+  },
+} as const;
+
+type CourseRow = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  level: CourseLevel;
+  coverImageUrl: string | null;
+  prerequisites: { prerequisite: { id: string; slug: string; title: string; status: string } }[];
+  modules: { id: string; title: string; description: string; lessons: { id: string; title: string; estimatedMinutes: number }[] }[];
+};
+
+const notFound = (kind: string) => new AppException('NOT_FOUND', `${kind} not found.`, HttpStatus.NOT_FOUND);
+
+@Injectable()
+export class LearningService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly videos: VideoProviders,
+  ) {}
+
+  async catalog(studentId: string): Promise<CourseCard[]> {
+    const { rows, progress, done } = await this.load(studentId);
+    return rows.map((c) => this.card(c, progress, done));
+  }
+
+  async course(studentId: string, slug: string): Promise<CourseView> {
+    if (!SLUG.test(slug) || slug.length > 60) throw notFound('Course');
+    const { rows, progress, done } = await this.load(studentId);
+    const c = rows.find((r) => r.slug.toLowerCase() === slug.toLowerCase());
+    if (!c) throw notFound('Course');
+    const card = this.card(c, progress, done);
+    const flat = c.modules.flatMap((m) => m.lessons);
+    const states = lessonStates(card.locked, flat.map((l) => progress.get(l.id) ?? null));
+    const stateOf = new Map(flat.map((l, i) => [l.id, states[i]]));
+    const next = flat.find((_, i) => states[i] !== 'COMPLETED' && states[i] !== 'LOCKED');
+    return {
+      ...card,
+      modules: c.modules
+        .filter((m) => m.lessons.length > 0)
+        .map((m) => ({
+          id: m.id,
+          title: m.title,
+          description: m.description,
+          lessons: m.lessons.map((l) => ({ id: l.id, title: l.title, estimatedMinutes: l.estimatedMinutes, state: stateOf.get(l.id)! })),
+        })),
+      nextLessonId: next?.id ?? null,
+    };
+  }
+
+  /** 404 unless the whole chain is published; 403 LESSON_LOCKED while the lesson is locked. */
+  async lesson(studentId: string, id: string): Promise<LessonView> {
+    const l = await this.prisma.lesson.findFirst({
+      where: { id, status: PUBLISHED, module: { status: PUBLISHED, course: { status: PUBLISHED } } },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        objectives: true,
+        estimatedMinutes: true,
+        module: { select: { id: true, title: true, course: { select: { slug: true } } } },
+        video: { select: { provider: true, providerRef: true, durationSeconds: true, segmentSeconds: true, requiredCoverage: true } },
+        quiz: { select: { passingScore: true, attemptsPerSet: true, _count: { select: { questions: true } } } },
+      },
+    });
+    if (!l) throw notFound('Lesson');
+    const course = await this.course(studentId, l.module.course.slug);
+    const flat = course.modules.flatMap((m) => m.lessons);
+    const index = flat.findIndex((x) => x.id === l.id);
+    const me = flat[index];
+    if (me.state === 'LOCKED') throw lessonLocked(course, flat.slice(0, index));
+    const ref = (x: LessonRef | undefined): LessonRef | null => (x ? { id: x.id, title: x.title, state: x.state } : null);
+    return {
+      id: l.id,
+      title: l.title,
+      description: l.description,
+      objectives: l.objectives,
+      estimatedMinutes: l.estimatedMinutes,
+      state: me.state,
+      course: { id: course.id, slug: course.slug, title: course.title },
+      module: { id: l.module.id, title: l.module.title },
+      video: l.video
+        ? {
+            provider: l.video.provider,
+            playback: this.videos.get(l.video.provider).playback(l.video.providerRef),
+            durationSeconds: l.video.durationSeconds,
+            segmentSeconds: l.video.segmentSeconds,
+            requiredCoverage: l.video.requiredCoverage.toNumber(),
+          }
+        : null,
+      quiz: l.quiz ? { questionCount: l.quiz._count.questions, passingScore: l.quiz.passingScore, attemptsPerSet: l.quiz.attemptsPerSet } : null,
+      previous: ref(flat[index - 1]),
+      next: ref(flat[index + 1]),
+    };
+  }
+
+  /** All published courses, the student's lesson statuses and which courses they completed. */
+  private async load(studentId: string) {
+    const [rows, progressRows] = await Promise.all([
+      this.prisma.course.findMany({ where: { status: PUBLISHED }, orderBy: [{ sortOrder: 'asc' }, { title: 'asc' }], select: COURSE_SELECT }),
+      this.prisma.lessonProgress.findMany({ where: { studentId }, select: { lessonId: true, status: true } }),
+    ]);
+    const progress = new Map<string, LessonProgressStatus>(progressRows.map((p) => [p.lessonId, p.status]));
+    const done = new Set(
+      (rows as CourseRow[])
+        .filter((c) => courseCompleted(c.modules.flatMap((m) => m.lessons).map((l) => progress.get(l.id) ?? null)))
+        .map((c) => c.id),
+    );
+    return { rows: rows as CourseRow[], progress, done };
+  }
+
+  private card(c: CourseRow, progress: Map<string, LessonProgressStatus>, done: Set<string>): CourseCard {
+    const lessons = c.modules.flatMap((m) => m.lessons);
+    // Only published prerequisites count (P4-4); an archived one cannot be taken any more.
+    const prerequisites = c.prerequisites
+      .map((p) => p.prerequisite)
+      .filter((p) => p.status === PUBLISHED)
+      .map((p) => ({ id: p.id, slug: p.slug, title: p.title, completed: done.has(p.id) }));
+    return {
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      description: c.description,
+      level: c.level,
+      coverImageUrl: c.coverImageUrl,
+      moduleCount: c.modules.filter((m) => m.lessons.length > 0).length,
+      lessonCount: lessons.length,
+      estimatedMinutes: lessons.reduce((sum, l) => sum + l.estimatedMinutes, 0),
+      completedLessons: lessons.filter((l) => progress.get(l.id) === 'COMPLETED').length,
+      started: lessons.some((l) => progress.has(l.id)),
+      completed: done.has(c.id),
+      locked: prerequisites.some((p) => !p.completed),
+      prerequisites,
+    };
+  }
+}
+
+function lessonLocked(course: CourseView, earlier: readonly LessonRef[]): AppException {
+  const details: ErrorDetail[] = course.locked
+    ? course.prerequisites.filter((p) => !p.completed).map((p) => ({ field: 'course', issue: `complete "${p.title}" first` }))
+    : [{ field: 'lesson', issue: `complete "${earlier.find((x) => x.state !== 'COMPLETED')?.title ?? 'the previous lesson'}" first` }];
+  return new AppException('LESSON_LOCKED', 'This lesson is locked.', HttpStatus.FORBIDDEN, details);
+}

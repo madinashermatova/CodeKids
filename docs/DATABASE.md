@@ -108,8 +108,8 @@ keyed by locale.
 
 **LessonProgress** — PK `(studentId, lessonId)`; `status` (`VIDEO_IN_PROGRESS | VIDEO_WATCHED |
 QUIZ_LOCKED | COMPLETED`), `currentAttemptSet` (≥1), `timeSpentSeconds` (server-credited video
-seconds, ≥0), `startedAt`, `videoWatchedAt?`, `completedAt?`, `updatedAt`. Row created when
-the student first opens the lesson (no NOT_STARTED rows). Checks: COMPLETED ⇔ `completedAt`;
+seconds, ≥0), `startedAt`, `videoWatchedAt?`, `completedAt?`, `updatedAt`. Row created by the
+first video heartbeat (4.3) — GET requests never write (no NOT_STARTED rows). Checks: COMPLETED ⇔ `completedAt`;
 any status after VIDEO_IN_PROGRESS needs `videoWatchedAt`. Only services write COMPLETED, and
 only after a passing attempt (Phase 5). Indexes: `lessonId`, `(studentId, updatedAt)`.
 

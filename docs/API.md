@@ -260,6 +260,36 @@ item still exists, else `null`. Metadata never holds passwords, tokens or hashes
 contract). Errors: `400 VALIDATION_ERROR` (unknown filter, bad UUID, impossible date such as
 `2026-02-31`, `to` before `from`).
 
+### Student — learning · `STUDENT` · since 4.2
+
+Only PUBLISHED content at every level (course, module, lesson). Responses never contain quiz
+questions, correct answers or video `providerRef` (only the playback URL). GET requests never
+write progress.
+
+| Route | Response |
+|---|---|
+| `GET /courses` | `{ data: CourseCard[] }` — catalogue order |
+| `GET /courses/:slug` | `{ data: CourseView }` — slug case-insensitive; 404 if unknown or not published |
+| `GET /lessons/:id` | `{ data: LessonView }` — 404 if it or its module/course is not published; `403 LESSON_LOCKED` while locked |
+
+`CourseCard` = `{ id, slug, title, description, level, coverImageUrl, moduleCount, lessonCount,
+estimatedMinutes, completedLessons, started, completed, locked, prerequisites: [{ id, slug, title,
+completed }] }` (only published prerequisites count, P4-4). `CourseView` = card + `modules: [{ id,
+title, description, lessons: [{ id, title, estimatedMinutes, state }] }]` (modules without
+published lessons are left out) + `nextLessonId`. `LessonView` = `{ id, title, description,
+objectives, estimatedMinutes, state, course: { id, slug, title }, module: { id, title }, video:
+{ provider, playback: { kind: 'file'|'embed', src }, durationSeconds, segmentSeconds,
+requiredCoverage } | null, quiz: { questionCount, passingScore, attemptsPerSet } | null, previous,
+next }` (neighbours: `{ id, title, state }`).
+
+Lesson `state`: `LOCKED | AVAILABLE | VIDEO_IN_PROGRESS | VIDEO_WATCHED | QUIZ_LOCKED | COMPLETED`.
+Rules (P4-3/P4-4): a lesson opens only when every earlier lesson of the course (module order,
+then lesson order) is COMPLETED; nothing opens while a published prerequisite course is not
+completed; completed lessons stay COMPLETED. A course is completed when all its published
+lessons are. `LESSON_LOCKED` details name what to complete first, e.g.
+`{ field: 'lesson', issue: 'complete "Loops" first' }` or `{ field: 'course', issue: 'complete
+"HTML Basics" first' }`.
+
 Planned groups:
-`courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
+`me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

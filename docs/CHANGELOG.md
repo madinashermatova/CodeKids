@@ -254,3 +254,10 @@
   enum `LessonProgressStatus`, CHECK constraints, RESTRICT foreign keys. SQL approved by the
   Product Owner, applied to the dev database.
 - Tests: `progress-constraints` e2e (5); e2e 151/151.
+
+## 2026-12-15 — Phase 4 (task 4.2)
+- `backend/src/learning/`: `GET /courses`, `GET /courses/:slug`, `GET /lessons/:id` for
+  students — published content only, lesson order lock (P4-3), prerequisite course lock (P4-4),
+  `403 LESSON_LOCKED` with what to complete first; no answers, questions or provider refs.
+- `lock-rules.ts` (pure, unit-tested).
+- Tests: unit 55/55 (5 new), e2e 157/157 (6 new in `learning`).

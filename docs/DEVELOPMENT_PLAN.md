@@ -12,7 +12,7 @@ P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 **Phase 3 — Admin panel: ✅ done** (approved 2026-12-14 with decisions P3-1…P3-7; accepted by
 the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 **Phase 4 — Student platform: 🔄 in progress** (approved 2026-12-15 with decisions P4-1…P4-7).
-Last completed task: 4.1 Progress tables migration. Current task: 4.2 Student content API.
+Last completed task: 4.2 Student content API. Next task: 4.3 Video progress API.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -87,7 +87,7 @@ profile: student chooses only the avatar theme; names, display name and password
 by the admin · P4-7 dashboard shows real data only; XP, missions, leaderboard preview and
 achievements become "coming soon" cards (no mock data).
 - ✅ 4.1 Progress tables migration (LessonProgress, VideoWatchCycle); SQL approved by the PO, applied to dev
-- ⬜ 4.2 Student content API (published only, lock rules, never `isCorrect`)
+- ✅ 4.2 Student content API (published only, lock rules, never `isCorrect`)
 - ⬜ 4.3 Video progress API (heartbeats, segment credit, watched state, resume) + cheating tests
 - ⬜ 4.4 Catalog and course page UI
 - ⬜ 4.5 Lesson page on the API: MP4 and YouTube players, heartbeats

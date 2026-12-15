@@ -97,6 +97,10 @@ Module per domain: `auth, users, students, courses, modules, lessons, videos, qu
 attempts, progress, gamification, rewards, leaderboard, coding-games, analytics, audit`, plus
 `common` (filters, interceptors, decorators, pipes), `config` (validated env), `database`
 (Prisma service).
+Built so far: `auth`, `audit`, `admin` (students, content, quizzes, dashboard, audit log —
+every controller `@Roles('SUPER_ADMIN')`), `video` (provider adapters), `learning` (since 4.2:
+student catalogue, course outline, lesson; every controller `@Roles('STUDENT')`; lock rules in
+`learning/lock-rules.ts`).
 
 - Controllers: routing, DTO validation, auth decorators only.
 - Services: all business rules; transactions via `prisma.$transaction`.
