@@ -1,0 +1,74 @@
+<a class="back" routerLink="/courses"><svg [lucideIcon]="icons.back" [size]="18" aria-hidden="true" /> All courses</a>
+
+@if (notFound()) {
+  <div class="empty">
+    <p>This course does not exist or is not available yet.</p>
+    <a ckButton routerLink="/courses">See all courses</a>
+  </div>
+} @else if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+  </div>
+} @else if (course(); as c) {
+  <header class="hero">
+    <ck-course-cover class="cover" [url]="c.coverImageUrl" />
+    <div class="intro">
+      <div class="badges">
+        <ck-badge tone="info">{{ level[c.level] }}</ck-badge>
+        @if (c.completed) { <ck-badge tone="success"><svg [lucideIcon]="icons.done" [size]="14" aria-hidden="true" /> Completed</ck-badge> }
+        @else if (c.locked) { <ck-badge tone="neutral"><svg [lucideIcon]="icons.lock" [size]="14" aria-hidden="true" /> Locked</ck-badge> }
+      </div>
+      <h2>{{ c.title }}</h2>
+      @if (c.description) { <p class="desc">{{ c.description }}</p> }
+      <p class="meta ck-muted">
+        <span><svg [lucideIcon]="icons.lessons" [size]="16" aria-hidden="true" /> {{ c.lessonCount }} {{ c.lessonCount === 1 ? 'lesson' : 'lessons' }} in {{ c.moduleCount }} {{ c.moduleCount === 1 ? 'module' : 'modules' }}</span>
+        <span><svg [lucideIcon]="icons.time" [size]="16" aria-hidden="true" /> {{ duration(c.estimatedMinutes) }}</span>
+      </p>
+      @if (c.lessonCount) {
+        <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" label="Course progress" tone="success" />
+        <p class="ck-muted ck-num small">{{ c.completedLessons }} of {{ c.lessonCount }} lessons completed</p>
+      }
+      @if (next(); as n) {
+        <p class="next">{{ c.started ? 'Up next' : 'Start with' }}: <strong>{{ n.title }}</strong></p>
+      }
+    </div>
+  </header>
+
+  @if (c.prerequisites.length) {
+    <section class="prereq" [class.blocked]="c.locked" aria-labelledby="prereq-title">
+      <h3 id="prereq-title">{{ c.locked ? 'Finish these courses first' : 'Courses before this one' }}</h3>
+      <ul role="list">
+        @for (p of c.prerequisites; track p.id) {
+          <li>
+            <svg [lucideIcon]="p.completed ? icons.done : icons.lock" [size]="18" aria-hidden="true" [class.ok]="p.completed" />
+            <a [routerLink]="['/courses', p.slug]">{{ p.title }}</a>
+            <span class="ck-muted">{{ p.completed ? 'Completed' : 'Not finished yet' }}</span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="modules" aria-label="Course content">
+    @for (m of c.modules; track m.id; let i = $index) {
+      <article class="module">
+        <h3><span class="ck-muted">Module {{ i + 1 }}</span> {{ m.title }}</h3>
+        @if (m.description) { <p class="ck-muted">{{ m.description }}</p> }
+        <ol class="lessons" role="list">
+          @for (l of m.lessons; track l.id) {
+            <li [class]="'state-' + l.state.toLowerCase()" [class.next]="l.id === c.nextLessonId">
+              <span class="icon tone-{{ stateOf[l.state].tone }}"><svg [lucideIcon]="stateOf[l.state].icon" [size]="20" aria-hidden="true" /></span>
+              <span class="title">{{ l.title }}</span>
+              <span class="ck-muted ck-num small">{{ duration(l.estimatedMinutes) }}</span>
+              <ck-badge [tone]="stateOf[l.state].tone">{{ stateOf[l.state].label }}</ck-badge>
+            </li>
+          }
+        </ol>
+      </article>
+    }
+  </section>
+} @else {
+  <p class="ck-muted" role="status">Loading course…</p>
+}

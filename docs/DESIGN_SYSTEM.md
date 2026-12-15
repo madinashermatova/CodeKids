@@ -245,6 +245,21 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
   Details (metadata lines, IP). A removable chip says what a row click narrowed to.
 - Pager uses "Newer" / "Older".
 
+## Student courses screens (task 4.4)
+
+- **My Courses** (`/courses`): pill filter "All courses" / "Started" (`?show=started`, P4-1);
+  responsive card grid (min 18rem). Card = cover (admin image or primary→accent gradient
+  with a book icon, decorative), level badge, Completed / Locked badge (icon + text), title,
+  3-line description, lessons + duration, progress bar with "x of y lessons completed", or
+  "Finish … first" when locked. Locked cards grey the cover only; text keeps full contrast.
+- **Course page** (`/courses/:slug`): back link, hero (cover + intro, progress, "Start with /
+  Up next"), prerequisites panel (danger tint when it blocks), modules as cards with numbered
+  lesson rows: state icon in a round well + title + minutes + state badge. The next lesson row
+  has a primary outline. States always carry text (Locked, Ready to start, Watching, Quiz next,
+  Rewatch needed, Completed); coloured icons sit next to that text.
+- Loading, error-with-retry, empty and not-found states on both pages.
+- Lesson rows become links to the lesson page in task 4.5.
+
 ## Illustrations
 
 Original only. Phase 1 uses original SVG/CSS avatars and reward shapes as placeholders; the

@@ -48,7 +48,8 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: 'dashboard', loadComponent: () => import('./features/student-dashboard/student-dashboard').then((m) => m.StudentDashboard), data: { title: 'Dashboard' }, title: 'Dashboard · CodeKids Academy' },
-      { path: 'courses', loadComponent: comingSoon, data: { title: 'My Courses' }, title: 'My Courses · CodeKids Academy' },
+      { path: 'courses', loadComponent: () => import('./features/courses/course-catalog').then((m) => m.CourseCatalog), data: { title: 'My Courses' }, title: 'My Courses · CodeKids Academy' },
+      { path: 'courses/:slug', loadComponent: () => import('./features/courses/course-page').then((m) => m.CoursePage), data: { title: 'Course' }, title: 'Course · CodeKids Academy' },
       { path: 'lessons', loadComponent: () => import('./features/lessons/lesson-page').then((m) => m.LessonPage), data: { title: 'Video Lessons' }, title: 'Video Lessons · CodeKids Academy' },
       { path: 'games', loadComponent: comingSoon, data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
       { path: 'leaderboard', loadComponent: () => import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage), data: { title: 'Leaderboard' }, title: 'Leaderboard · CodeKids Academy' },

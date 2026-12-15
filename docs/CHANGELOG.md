@@ -269,3 +269,10 @@
 - Admin: removing a video students have watched → `409 VIDEO_IN_USE`.
 - Tests: unit 64/64 (9 new), e2e 166/166 (9 new in `video-progress`: seek to end, heartbeat
   burst, >2× speed, double counting, pauses, per-student, validation, admin 409).
+
+## 2026-12-15 — Phase 4 (task 4.4)
+- Student "My Courses" catalogue (all / started) and course page on `GET /courses` and
+  `GET /courses/:slug`: progress, prerequisites, lock states, next lesson. Replaces the
+  "coming soon" placeholder.
+- Tests: frontend 138/138 (7 new). Browser check on the test database with a generated test
+  student, 1440 px and 375 px.

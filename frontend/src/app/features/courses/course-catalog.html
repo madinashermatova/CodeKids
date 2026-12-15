@@ -1,0 +1,55 @@
+<nav class="filter" aria-label="Which courses">
+  <a routerLink="." [queryParams]="{}" [class.active]="!mine()" [attr.aria-current]="!mine() ? 'page' : null">All courses</a>
+  <a routerLink="." [queryParams]="{ show: 'started' }" [class.active]="mine()" [attr.aria-current]="mine() ? 'page' : null">Started</a>
+</nav>
+
+@if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+  </div>
+} @else if (courses() === null) {
+  <p class="ck-muted" role="status">Loading courses…</p>
+} @else if (shown().length === 0) {
+  <div class="empty">
+    @if (mine()) {
+      <p>You have not started a course yet.</p>
+      <a ckButton routerLink="." [queryParams]="{}">See all courses</a>
+    } @else {
+      <p>No courses are available yet. Check back soon!</p>
+    }
+  </div>
+} @else {
+  <ul class="grid" role="list">
+    @for (c of shown(); track c.id) {
+      <li>
+        <a class="course" [routerLink]="['/courses', c.slug]" [class.locked]="c.locked">
+          <ck-course-cover [url]="c.coverImageUrl" />
+          <div class="body">
+            <div class="badges">
+              <ck-badge tone="info">{{ level[c.level] }}</ck-badge>
+              @if (c.completed) {
+                <ck-badge tone="success"><svg [lucideIcon]="icons.done" [size]="14" aria-hidden="true" /> Completed</ck-badge>
+              } @else if (c.locked) {
+                <ck-badge tone="neutral"><svg [lucideIcon]="icons.lock" [size]="14" aria-hidden="true" /> Locked</ck-badge>
+              }
+            </div>
+            <h2>{{ c.title }}</h2>
+            @if (c.description) { <p class="desc">{{ c.description }}</p> }
+            <p class="meta ck-muted">
+              <span><svg [lucideIcon]="icons.lessons" [size]="16" aria-hidden="true" /> {{ c.lessonCount }} {{ c.lessonCount === 1 ? 'lesson' : 'lessons' }}</span>
+              <span><svg [lucideIcon]="icons.time" [size]="16" aria-hidden="true" /> {{ duration(c.estimatedMinutes) }}</span>
+            </p>
+            @if (c.locked) {
+              <p class="hint">Finish {{ missing(c) }} first</p>
+            } @else if (c.started && c.lessonCount) {
+              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="c.title + ' progress'" tone="success" size="sm" />
+              <p class="hint ck-num">{{ c.completedLessons }} of {{ c.lessonCount }} lessons completed</p>
+            }
+          </div>
+        </a>
+      </li>
+    }
+  </ul>
+}
