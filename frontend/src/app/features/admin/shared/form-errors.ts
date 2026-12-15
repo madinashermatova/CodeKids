@@ -27,3 +27,11 @@ export function problemList(err: unknown): { readonly message: string; readonly 
   if (!(err instanceof ApiError)) return { message: 'Something went wrong. Please try again.', items: [] };
   return { message: err.message, items: err.details.map((d) => capitalise(d.issue) + '.') };
 }
+
+/** Every message per field (a field can have several, e.g. a question's options). */
+export function fieldIssues(err: unknown): { readonly fields: Readonly<Record<string, readonly string[]>>; readonly message: string | null } {
+  if (!(err instanceof ApiError)) return { fields: {}, message: 'Something went wrong. Please try again.' };
+  const fields: Record<string, string[]> = {};
+  for (const d of err.details) (fields[d.field] ??= []).push(capitalise(d.issue) + '.');
+  return { fields, message: err.code === 'VALIDATION_ERROR' && err.details.length ? null : err.message };
+}

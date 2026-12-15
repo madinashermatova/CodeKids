@@ -1,0 +1,122 @@
+@if (problem(); as p) { <ck-problem-notice [problem]="p" /> }
+@if (saved(); as s) { <p class="ck-notice success" role="status">{{ s }}</p> }
+
+@if (loading()) {
+  <p class="ck-muted" role="status">Loading quiz…</p>
+} @else if (loadError(); as err) {
+  <div class="ck-notice error" role="alert">
+    <div>
+      <p>{{ err }}</p>
+      <button ckButton size="sm" variant="secondary" type="button" (click)="load()">Try again</button>
+    </div>
+  </div>
+} @else if (quiz(); as q) {
+  @if (locked()) {
+    <p class="ck-notice">Students can see this lesson, so its quiz is locked. Archive the lesson to change it.</p>
+  }
+
+  <section class="rules" aria-labelledby="quiz-rules-h">
+    <h4 id="quiz-rules-h">Rules</h4>
+    <div class="rules-row">
+      <div class="ck-field">
+        <label class="ck-label" for="qz-pass">Pass at (%)</label>
+        <input class="ck-input" id="qz-pass" type="number" min="1" max="100" [disabled]="locked()" [value]="passingScore()" (input)="passingScore.set($any($event.target).value)" />
+      </div>
+      <div class="ck-field">
+        <label class="ck-label" for="qz-att">Attempts before rewatching</label>
+        <input class="ck-input" id="qz-att" type="number" min="1" max="10" [disabled]="locked()" [value]="attemptsPerSet()" (input)="attemptsPerSet.set($any($event.target).value)" />
+      </div>
+      <label class="choice">
+        <input type="checkbox" [disabled]="locked()" [checked]="shuffle()" (change)="shuffle.set($any($event.target).checked)" />
+        Shuffle questions
+      </label>
+      @if (!locked()) {
+        <button ckButton size="sm" variant="secondary" type="button" [disabled]="!settingsDirty() || !!settingsError() || busy()" (click)="saveSettings()">Save rules</button>
+      }
+    </div>
+    @if (settingsError(); as e) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+    <p class="ck-muted small">Spec default: pass at 80 %, 3 attempts, then the student rewatches the video.</p>
+  </section>
+
+  <section aria-labelledby="quiz-q-h">
+    <h4 id="quiz-q-h">Questions <span class="ck-muted">· {{ q.questions.length }} · {{ q.totalPoints }} {{ q.totalPoints === 1 ? 'point' : 'points' }}</span></h4>
+    @if (q.questions.length === 0) {
+      <p class="ck-muted">No questions yet. The lesson can be published once the quiz has at least one.</p>
+    }
+    <ol class="questions" [attr.aria-busy]="busy()">
+      @for (item of q.questions; track item.id; let i = $index, first = $first, last = $last) {
+        <li class="question">
+          @if (editing() === item.id) {
+            <ck-question-form [initial]="item" [busy]="busy()" [serverErrors]="formErrors()" (submitted)="saveQuestion($event)" (cancelled)="editing.set(null)" />
+          } @else {
+            <div class="q-head">
+              <span class="num ck-num">{{ i + 1 }}</span>
+              <span class="type">{{ typeLabel[item.type] }}</span>
+              <span class="ck-muted small">{{ item.points }} {{ item.points === 1 ? 'pt' : 'pts' }}</span>
+              @if (!locked()) {
+                <div class="tools">
+                  <button class="ck-icon-btn" type="button" [disabled]="first || busy()" (click)="move(i, -1)" [attr.aria-label]="'Move question ' + (i + 1) + ' up'"><svg [lucideIcon]="icons.up" [size]="16" /></button>
+                  <button class="ck-icon-btn" type="button" [disabled]="last || busy()" (click)="move(i, 1)" [attr.aria-label]="'Move question ' + (i + 1) + ' down'"><svg [lucideIcon]="icons.down" [size]="16" /></button>
+                  <button class="ck-icon-btn" type="button" [disabled]="busy() || editing() !== null" (click)="startEdit(item.id)" [attr.aria-label]="'Edit question ' + (i + 1)"><svg [lucideIcon]="icons.edit" [size]="16" /></button>
+                </div>
+              }
+            </div>
+            <p class="prompt">{{ item.prompt }}</p>
+            @if (item.codeSnippet) { <pre class="code"><code>{{ item.codeSnippet }}</code></pre> }
+            @if (item.imageUrl) { <p class="ck-muted small">Image: {{ item.imageAlt }}</p> }
+            <ul class="opts">
+              @for (o of item.options; track o.id) {
+                <li [class.right]="o.isCorrect">
+                  @if (o.isCorrect) { <svg [lucideIcon]="icons.right" [size]="14" /><span class="ck-visually-hidden">Correct: </span> }
+                  {{ o.text }}
+                </li>
+              }
+            </ul>
+            @if (!locked()) {
+              @if (confirmDelete() === item.id) {
+                <div class="confirm" role="group" [attr.aria-label]="'Delete question ' + (i + 1)">
+                  <span>Delete this question?</span>
+                  <button ckButton size="sm" type="button" [disabled]="busy()" (click)="removeQuestion(item)">Delete</button>
+                  <button ckButton size="sm" variant="ghost" type="button" (click)="confirmDelete.set(null)">Cancel</button>
+                </div>
+              } @else {
+                <button class="link-btn" type="button" (click)="confirmDelete.set(item.id)">Delete…</button>
+              }
+            }
+          }
+        </li>
+      }
+    </ol>
+
+    @if (!locked()) {
+      @if (editing() === 'new') {
+        <ck-question-form [busy]="busy()" [serverErrors]="formErrors()" (submitted)="saveQuestion($event)" (cancelled)="editing.set(null)" />
+      } @else if (q.questions.length < maxQuestions) {
+        <button ckButton variant="secondary" type="button" [disabled]="editing() !== null" (click)="startEdit('new')">
+          <svg [lucideIcon]="icons.add" [size]="16" /> Add question
+        </button>
+      } @else {
+        <p class="ck-muted">A quiz can have at most {{ maxQuestions }} questions.</p>
+      }
+    }
+  </section>
+
+  @if (!locked()) {
+    <div class="danger">
+      @if (confirmDelete() === 'quiz') {
+        <div class="confirm" role="group" aria-label="Delete quiz">
+          <span>Delete the quiz and all {{ q.questions.length }} questions? This cannot be undone.</span>
+          <button ckButton size="sm" type="button" [disabled]="busy()" (click)="removeQuiz()">Delete quiz</button>
+          <button ckButton size="sm" variant="ghost" type="button" (click)="confirmDelete.set(null)">Cancel</button>
+        </div>
+      } @else {
+        <button class="link-btn" type="button" (click)="confirmDelete.set('quiz')">Delete quiz…</button>
+      }
+    </div>
+  }
+} @else if (locked()) {
+  <p class="ck-muted">No quiz.</p>
+} @else {
+  <p class="ck-muted">Every video lesson ends with a quiz. Start with the default rules (pass at 80 %, 3 attempts); you can change them.</p>
+  <button ckButton type="button" [disabled]="busy()" (click)="create()"><svg [lucideIcon]="icons.add" [size]="16" /> Create quiz</button>
+}

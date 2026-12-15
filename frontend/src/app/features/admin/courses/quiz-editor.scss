@@ -1,0 +1,149 @@
+:host {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+h4 {
+  margin-bottom: var(--ck-space-3);
+  font-size: var(--ck-text-md);
+}
+
+.rules-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--ck-space-3) var(--ck-space-4);
+
+  .ck-field {
+    width: 11rem;
+  }
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  min-height: 44px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--ck-color-primary);
+  }
+}
+
+.small {
+  margin-top: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+}
+
+.questions {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0 0 var(--ck-space-4);
+  padding: 0;
+  list-style: none;
+
+  &[aria-busy='true'] {
+    opacity: 0.6;
+  }
+}
+
+.question {
+  display: grid;
+  gap: var(--ck-space-2);
+  padding: var(--ck-space-3) var(--ck-space-4);
+  border: 1px solid var(--ck-color-border);
+  border-radius: var(--ck-radius-card);
+}
+
+.q-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-2) var(--ck-space-3);
+}
+
+.num {
+  color: var(--ck-color-text-muted);
+  font-weight: var(--ck-weight-semibold);
+}
+
+.type {
+  font-weight: var(--ck-weight-semibold);
+}
+
+.tools {
+  display: flex;
+  gap: var(--ck-space-1);
+  margin-left: auto;
+
+  .ck-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.prompt {
+  white-space: pre-line;
+}
+
+.code {
+  overflow-x: auto;
+  margin: 0;
+  padding: var(--ck-space-3);
+  border-radius: var(--ck-radius-control);
+  background: var(--ck-color-surface-muted);
+  font-family: var(--ck-font-mono);
+  font-size: var(--ck-text-sm);
+}
+
+.opts {
+  display: grid;
+  gap: var(--ck-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--ck-text-sm);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--ck-space-1);
+    padding-left: 18px;
+  }
+
+  .right {
+    padding-left: 0;
+    font-weight: var(--ck-weight-semibold);
+
+    svg {
+      color: var(--ck-color-success);
+    }
+  }
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-2);
+  font-size: var(--ck-text-sm);
+}
+
+.link-btn {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ck-color-text-muted);
+  font-size: var(--ck-text-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.danger {
+  padding-top: var(--ck-space-3);
+  border-top: 1px solid var(--ck-color-border);
+}

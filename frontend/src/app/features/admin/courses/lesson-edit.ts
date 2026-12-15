@@ -9,12 +9,13 @@ import { ContentApi, LessonDetail } from './content-api';
 import { ContentStatusBadge } from './content-status';
 import { Problem, ProblemNotice } from './problem-notice';
 import { StatusAction, StatusActions } from './status-actions';
+import { QuizEditor, QuizSummary } from './quiz-editor';
 import { VideoEditor } from './video-editor';
 
 /** Admin → Courses → course → lesson: details, video, quiz status and publishing. */
 @Component({
   selector: 'ck-lesson-edit',
-  imports: [ReactiveFormsModule, RouterLink, Card, Button, ContentStatusBadge, StatusActions, ProblemNotice, VideoEditor, LucideDynamicIcon],
+  imports: [ReactiveFormsModule, RouterLink, Card, Button, ContentStatusBadge, StatusActions, ProblemNotice, VideoEditor, QuizEditor, LucideDynamicIcon],
   templateUrl: './lesson-edit.html',
   styleUrl: './lesson-edit.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -137,6 +138,11 @@ export class LessonEditPage {
   protected videoChanged(updated: LessonDetail | null): void {
     if (updated) this.lesson.set(updated);
     else void this.load();
+  }
+
+  /** Keeps the publish checklist current without reloading (and resetting) the details form. */
+  protected quizChanged(quiz: QuizSummary): void {
+    this.lesson.update((l) => (l ? { ...l, quiz } : l));
   }
 
   private setLesson(l: LessonDetail): void {

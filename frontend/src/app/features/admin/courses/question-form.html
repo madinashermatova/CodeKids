@@ -1,0 +1,100 @@
+<form class="qf" (submit)="submit($event)" novalidate>
+  <div class="row two">
+    <div class="ck-field">
+      <label class="ck-label" [for]="uid + '-type'">Question type</label>
+      <select class="ck-input" [id]="uid + '-type'" (change)="setType($any($event.target).value)">
+        @for (t of types; track t.value) {
+          <option [value]="t.value" [selected]="t.value === type()">{{ t.label }}</option>
+        }
+      </select>
+      <p class="ck-hint">{{ hint() }}</p>
+    </div>
+    <div class="ck-field points">
+      <label class="ck-label" [for]="uid + '-points'">Points</label>
+      <input class="ck-input" [id]="uid + '-points'" type="number" min="1" max="10" [value]="points()" (input)="points.set($any($event.target).value)"
+        [attr.aria-invalid]="errors('points').length > 0" />
+      @for (e of errors('points'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+    </div>
+  </div>
+
+  <div class="ck-field">
+    <label class="ck-label" [for]="uid + '-prompt'">Question</label>
+    <textarea class="ck-input" [id]="uid + '-prompt'" rows="2" maxlength="2000" [value]="prompt()" (input)="prompt.set($any($event.target).value)"
+      [attr.aria-invalid]="errors('prompt').length > 0"></textarea>
+    @for (e of errors('prompt'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+  </div>
+
+  <div class="row two code">
+    <div class="ck-field">
+      <label class="ck-label" [for]="uid + '-code'">
+        Code @if (!needsCode()) { <span class="ck-optional">(optional)</span> }
+      </label>
+      <textarea class="ck-input mono" [id]="uid + '-code'" rows="5" maxlength="4000" spellcheck="false" autocapitalize="off"
+        [value]="code()" (input)="code.set($any($event.target).value)" [attr.aria-invalid]="errors('codeSnippet').length > 0"></textarea>
+      @for (e of errors('codeSnippet'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+    </div>
+    <div class="ck-field">
+      <label class="ck-label" [for]="uid + '-lang'">Language</label>
+      <select class="ck-input" [id]="uid + '-lang'" (change)="language.set($any($event.target).value)" [disabled]="!code().trim()">
+        <option value="" [selected]="language() === ''">Plain text</option>
+        @for (l of languages; track l) { <option [value]="l" [selected]="l === language()">{{ l }}</option> }
+      </select>
+      @for (e of errors('codeLanguage'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+    </div>
+  </div>
+
+  <fieldset class="options">
+    <legend class="ck-label">Answers <span class="ck-optional">— {{ single() ? 'choose the one right answer' : 'tick every right answer' }}</span></legend>
+    @for (o of options(); track o.key; let i = $index) {
+      <div class="option" [class.correct]="o.isCorrect">
+        <label class="mark">
+          <input [type]="single() ? 'radio' : 'checkbox'" [name]="uid + '-correct'" [checked]="o.isCorrect"
+            (change)="toggleCorrect(o.key, $any($event.target).checked)" />
+          <span class="ck-visually-hidden">Option {{ i + 1 }} is correct</span>
+        </label>
+        <div class="ck-field grow">
+          <label class="ck-visually-hidden" [for]="uid + '-o' + o.key">Option {{ i + 1 }}</label>
+          <input class="ck-input" [id]="uid + '-o' + o.key" maxlength="500" [value]="o.text" [readonly]="fixedOptions()"
+            (input)="setOptionText(o.key, $any($event.target).value)" [attr.aria-invalid]="errors('options.' + i + '.text').length > 0" />
+          @for (e of errors('options.' + i + '.text'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+        </div>
+        @if (!fixedOptions()) {
+          <button class="ck-icon-btn" type="button" [disabled]="options().length <= 2" (click)="removeOption(o.key)" [attr.aria-label]="'Remove option ' + (i + 1)">
+            <svg [lucideIcon]="icons.remove" [size]="16" />
+          </button>
+        }
+      </div>
+    }
+    @for (e of errors('options'); track $index) { <p class="ck-field-error" role="alert">{{ e }}</p> }
+    @if (!fixedOptions() && options().length < maxOptions) {
+      <button ckButton size="sm" variant="ghost" type="button" (click)="addOption()"><svg [lucideIcon]="icons.add" [size]="16" /> Add option</button>
+    }
+  </fieldset>
+
+  <details class="more" [open]="!!imageUrl() || !!explanation()">
+    <summary>Image and explanation</summary>
+    <div class="row two">
+      <div class="ck-field">
+        <label class="ck-label" [for]="uid + '-img'">Image address <span class="ck-optional">(https)</span></label>
+        <input class="ck-input" [id]="uid + '-img'" type="url" maxlength="500" [value]="imageUrl()" (input)="imageUrl.set($any($event.target).value)"
+          [attr.aria-invalid]="errors('imageUrl').length > 0" />
+        @for (e of errors('imageUrl'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+      </div>
+      <div class="ck-field">
+        <label class="ck-label" [for]="uid + '-alt'">Image description</label>
+        <input class="ck-input" [id]="uid + '-alt'" maxlength="200" [value]="imageAlt()" (input)="imageAlt.set($any($event.target).value)"
+          [attr.aria-invalid]="errors('imageAlt').length > 0" />
+        @for (e of errors('imageAlt'); track $index) { <p class="ck-field-error">{{ e }}</p> }
+      </div>
+    </div>
+    <div class="ck-field">
+      <label class="ck-label" [for]="uid + '-exp'">Explanation <span class="ck-optional">(shown after the student answers)</span></label>
+      <textarea class="ck-input" [id]="uid + '-exp'" rows="2" maxlength="2000" [value]="explanation()" (input)="explanation.set($any($event.target).value)"></textarea>
+    </div>
+  </details>
+
+  <div class="actions">
+    <button ckButton variant="ghost" type="button" (click)="cancelled.emit()">Cancel</button>
+    <button ckButton type="submit" [disabled]="busy()">{{ busy() ? 'Saving…' : initial() ? 'Save question' : 'Add question' }}</button>
+  </div>
+</form>

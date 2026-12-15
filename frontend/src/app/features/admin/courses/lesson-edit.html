@@ -65,17 +65,13 @@
         <h3>Video</h3>
         <ck-video-editor [lesson]="l" (changed)="videoChanged($event)" />
       </ck-card>
-      <ck-card padding="lg">
-        <h3>Quiz</h3>
-        @if (l.quiz; as q) {
-          <p>{{ q.questionCount }} {{ q.questionCount === 1 ? 'question' : 'questions' }} · pass at {{ q.passingScore }}% · {{ q.attemptsPerSet }} attempts before rewatching</p>
-        } @else {
-          <p class="ck-muted">No quiz yet.</p>
-        }
-        <p class="ck-muted small">The quiz editor arrives in the next admin update (task 3.9).</p>
-      </ck-card>
     </div>
   </div>
+
+  <ck-card padding="lg">
+    <h3>Quiz</h3>
+    <ck-quiz-editor [lessonId]="l.id" [lessonStatus]="l.status" [hasQuiz]="!!l.quiz" (changed)="quizChanged($event)" />
+  </ck-card>
 } @else if (loadError(); as err) {
   <div class="ck-notice error" role="alert">{{ err }}</div>
 } @else {

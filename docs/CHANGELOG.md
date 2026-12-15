@@ -223,3 +223,11 @@
   Locked while the lesson is published (`LESSON_PUBLISHED`). Audit `QUIZ_*`, `QUESTION_*`.
 - Lesson publish, video and quiz writes now lock the lesson row (no publish/edit race).
 - Tests: unit 8 (question rules), e2e 11 (quizzes); unit 50/50, e2e 135/135.
+
+## 2026-12-15 — Phase 3 (task 3.9)
+- Admin quiz editor on the lesson page: create quiz, rules, add / edit / reorder / delete
+  questions for all six types, read-only when the lesson is published. The publish
+  checklist updates without reloading the page.
+- `quiz-api.ts` (frontend), `fieldIssues()` in `admin/shared/form-errors.ts`.
+- Tests: 6 new frontend specs; 124/124. Browser check on the test database (create quiz,
+  add an output-prediction question, publish → locked, archive → editable; 375px).
