@@ -261,6 +261,14 @@ with the production web server in the deployment phase, with these hosts allowed
   lesson completion and award XP atomically.
 - Uniqueness: `(studentId, quizId, attemptSet, attemptNumber)`.
 - Rules (pass %, attempts per set, rewatch coverage) stored per quiz with global defaults.
+- (5.2) The rules are pure functions in `backend/src/learning/quiz-engine.ts`:
+  `gradeAttempt` (all-or-nothing per question, weighted by `points`; refuses missing answers,
+  unknown questions, options of another question and several options on a single-answer
+  question), `isPassing` (`earned × 100 ≥ passingScore × total`, no rounding — same formula
+  as the DB check), `attemptGate` (RESUME an open attempt / START n / LOCK_NOW / BLOCKED:
+  VIDEO_NOT_WATCHED, QUIZ_LOCKED, QUIZ_PASSED, QUIZ_EMPTY), `submitEffect` (COMPLETE_LESSON /
+  LOCK_QUIZ / NONE) and `attemptOrder` (shuffle with an injectable random source; true/false
+  options keep their order).
 
 ## 9. Gamification (summary)
 

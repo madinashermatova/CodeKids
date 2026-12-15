@@ -336,3 +336,9 @@
   set size and that `passed` always matches the score. Applied to the dev DB with PO approval.
 - `test/quiz-constraints.e2e-spec.ts` (5 tests); test DB reset includes the new tables.
 - Tests: backend e2e 183/183 (19 suites), unit 64/64.
+
+## 2026-12-15 — Phase 5 (task 5.2)
+- `src/learning/quiz-engine.ts`: grading (all-or-nothing, weighted points, exact pass
+  formula), submission validation, attempt gate, submit effect, attempt order/shuffle — pure
+  functions, no DB.
+- `quiz-engine.spec.ts` (16 tests). Unit 80/80.
