@@ -54,7 +54,7 @@ export async function resetTestDatabase(prisma: PrismaClient): Promise<void> {
   const [{ db }] = await prisma.$queryRaw<{ db: string }[]>`SELECT current_database() AS db`;
   if (!db.endsWith('_test')) throw new Error('resetTestDatabase refused: not a _test database');
   await prisma.$executeRawUnsafe(
-    'TRUNCATE "AuditLog", "Session", "StudentProfile", "User", ' +
+    'TRUNCATE "VideoWatchCycle", "LessonProgress", "AuditLog", "Session", "StudentProfile", "User", ' +
       '"AnswerOption", "Question", "Quiz", "Video", "Lesson", "Module", "CoursePrerequisite", "Course"',
   );
 }

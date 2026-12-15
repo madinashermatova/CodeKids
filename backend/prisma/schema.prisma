@@ -1,5 +1,6 @@
 // CodeKids Academy — database schema. See docs/DATABASE.md.
 // Tables are added in the phase that needs them. Phase 2: identity. Phase 3: content.
+// Phase 4: learning progress.
 // Constraints Prisma cannot express (citext extension, single SUPER_ADMIN partial index,
 // append-only audit log, CHECKs) are added by hand in the migration SQL.
 
@@ -39,6 +40,8 @@ model User {
   studentProfile StudentProfile?
   sessions       Session[]
   auditLogs      AuditLog[]
+  lessonProgress LessonProgress[]
+  videoWatches   VideoWatchCycle[]
 
   @@index([role])
 }
@@ -204,9 +207,10 @@ model Lesson {
   createdAt        DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
 
-  module Module @relation(fields: [moduleId], references: [id], onDelete: Cascade)
-  video  Video?
-  quiz   Quiz?
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  video    Video?
+  quiz     Quiz?
+  progress LessonProgress[]
 
   @@unique([moduleId, sortOrder])
   @@index([moduleId])
@@ -226,7 +230,8 @@ model Video {
   createdAt        DateTime      @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime      @updatedAt @db.Timestamptz(3)
 
-  lesson Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson  Lesson            @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  watches VideoWatchCycle[]
 }
 
 /// The mandatory test after a lesson video. Rules are enforced by the server (Phase 5).
@@ -287,4 +292,66 @@ model AnswerOption {
 
   @@unique([questionId, sortOrder])
   @@index([questionId])
+}
+
+// ── Phase 4 — learning progress ─────────────────────────────────────────────────────────
+// Learning history references content with ON DELETE RESTRICT: content a student has used can
+// only be archived. Rows are written only by services; the frontend never sets them.
+
+enum LessonProgressStatus {
+  VIDEO_IN_PROGRESS
+  VIDEO_WATCHED
+  /// All attempts of the current set failed; the next set opens after a rewatch (Phase 5).
+  QUIZ_LOCKED
+  COMPLETED
+}
+
+/// One row per student and lesson, created when the student first opens the lesson.
+/// Opening a lesson never completes it; COMPLETED is written only after a passing quiz attempt.
+model LessonProgress {
+  studentId         String               @db.Uuid
+  lessonId          String               @db.Uuid
+  status            LessonProgressStatus @default(VIDEO_IN_PROGRESS)
+  /// Quiz attempt set in use (Phase 5); also the video watch cycle that must be completed.
+  currentAttemptSet Int                  @default(1) @db.SmallInt
+  /// Seconds of video credited by the server across all cycles (not wall-clock time).
+  timeSpentSeconds  Int                  @default(0)
+  startedAt         DateTime             @default(now()) @db.Timestamptz(3)
+  videoWatchedAt    DateTime?            @db.Timestamptz(3)
+  completedAt       DateTime?            @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @db.Timestamptz(3)
+
+  student User   @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  lesson  Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, lessonId])
+  @@index([lessonId])
+  @@index([studentId, updatedAt])
+}
+
+/// Server-validated viewing of one video (docs/ARCHITECTURE.md §6). Cycle 1 is the first
+/// watch; each required rewatch opens the next cycle with an empty bitmap.
+model VideoWatchCycle {
+  id                    String    @id @default(uuid(7)) @db.Uuid
+  studentId             String    @db.Uuid
+  videoId               String    @db.Uuid
+  cycle                 Int       @db.SmallInt
+  /// Number of segments when the cycle started; if the video is replaced the cycle restarts.
+  segmentCount          Int       @db.SmallInt
+  /// One bit per segment, segment 0 = most significant bit of byte 0.
+  segmentsBitmap        Bytes
+  coveredSegments       Int       @default(0) @db.SmallInt
+  /// Resume position.
+  lastPositionSeconds   Int       @default(0)
+  /// Position and time of the previous heartbeat; credit needs a plausible distance between them.
+  lastHeartbeatPosition Int?
+  lastHeartbeatAt       DateTime? @db.Timestamptz(3)
+  completedAt           DateTime? @db.Timestamptz(3)
+  createdAt             DateTime  @default(now()) @db.Timestamptz(3)
+
+  student User  @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  video   Video @relation(fields: [videoId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, videoId, cycle])
+  @@index([videoId])
 }

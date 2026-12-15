@@ -104,15 +104,28 @@ move the parent's rows to `sortOrder + 1 000 000`, then write the final position
 Content translations (uz/ru) **[decision, later]** (P3-6): recommendation is translation tables
 keyed by locale.
 
-## Phase 4–5 — progress & assessment
+## Phase 4 — learning progress (migration `20261215100000_progress`, task 4.1)
 
-**VideoWatchCycle** — `id, studentId, videoId, cycle (int), segmentsBitmap (bytea),
-coveredSegments, lastPositionSeconds, completedAt?, lastHeartbeatAt`. Unique
-`(studentId, videoId, cycle)`. Cycle 1 = first watch; each rewatch requirement opens the next.
+**LessonProgress** — PK `(studentId, lessonId)`; `status` (`VIDEO_IN_PROGRESS | VIDEO_WATCHED |
+QUIZ_LOCKED | COMPLETED`), `currentAttemptSet` (≥1), `timeSpentSeconds` (server-credited video
+seconds, ≥0), `startedAt`, `videoWatchedAt?`, `completedAt?`, `updatedAt`. Row created when
+the student first opens the lesson (no NOT_STARTED rows). Checks: COMPLETED ⇔ `completedAt`;
+any status after VIDEO_IN_PROGRESS needs `videoWatchedAt`. Only services write COMPLETED, and
+only after a passing attempt (Phase 5). Indexes: `lessonId`, `(studentId, updatedAt)`.
 
-**LessonProgress** — `studentId, lessonId (PK), status (NOT_STARTED|VIDEO_IN_PROGRESS|
-VIDEO_WATCHED|QUIZ_LOCKED|COMPLETED), currentAttemptSet, completedAt?, timeSpentSeconds`.
-Only services may write `COMPLETED`, and only after a passing attempt exists.
+**VideoWatchCycle** — `id, studentId, videoId, cycle (≥1), segmentCount (1–4320),
+segmentsBitmap (bytea, ⌈segmentCount/8⌉ bytes, segment 0 = MSB of byte 0), coveredSegments
+(0…segmentCount), lastPositionSeconds, lastHeartbeatPosition? + lastHeartbeatAt? (both or
+neither), completedAt?, createdAt`. Unique `(studentId, videoId, cycle)`. Cycle 1 = first watch;
+each rewatch requirement opens the next. If the admin replaces the video (only possible while
+the lesson is not published) and the segment count differs, the service restarts the cycle.
+Heartbeat state lives on the cycle (no separate view-session table): heartbeats from two tabs
+at different positions simply earn no credit.
+
+Both tables reference `User`, `Lesson` and `Video` with `ON DELETE RESTRICT`: content with
+learning history can only be archived (admin delete of such content returns an error).
+
+## Phase 5 — assessment
 
 **QuizAttempt** — `id, studentId, quizId, attemptSet, attemptNumber, startedAt, submittedAt?,
 scorePercent?, passed?`. Unique `(studentId, quizId, attemptSet, attemptNumber)`; check

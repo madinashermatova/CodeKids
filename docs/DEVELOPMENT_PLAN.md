@@ -11,7 +11,8 @@ screens accepted by the Product Owner 2026-12-14).
 P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 **Phase 3 — Admin panel: ✅ done** (approved 2026-12-14 with decisions P3-1…P3-7; accepted by
 the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
-**Phase 4 — Student platform: ⏳ plan awaiting approval.**
+**Phase 4 — Student platform: 🔄 in progress** (approved 2026-12-15 with decisions P4-1…P4-7).
+Last completed task: 4.1 Progress tables migration. Current task: 4.2 Student content API.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -73,9 +74,27 @@ to the dev database.
 - ✅ 3.10 Audit log viewer
 - ✅ 3.11 Admin access tests (every /admin route swept), docs, Phase 3 report
 
-## Phase 4 — Student platform ⬜
-Dashboard on real data, course catalog, course details with prerequisites, lesson navigation,
-video player with server-validated progress, profile.
+## Phase 4 — Student platform 🔄
+Decisions (approved 2026-12-15):
+P4-1 no enrolment table: every student sees all PUBLISHED courses; "My courses" = courses the
+student has started · P4-2 video check: heartbeat every 10 s, max rate 2×, 3 s tolerance,
+seeking credits nothing, "watched" = the video's `requiredCoverage` (default 90%) · P4-3
+lessons open in order: the next lesson opens when the previous one is **completed** (quiz
+passed, Phase 5) — no temporary "video watched" shortcut · P4-4 a course is locked until its
+prerequisite courses are completed; its description stays visible · P4-5 YouTube IFrame API
+script loaded only on lesson pages with a YouTube video; CSP allows the YouTube hosts · P4-6
+profile: student chooses only the avatar theme; names, display name and password are changed
+by the admin · P4-7 dashboard shows real data only; XP, missions, leaderboard preview and
+achievements become "coming soon" cards (no mock data).
+- ✅ 4.1 Progress tables migration (LessonProgress, VideoWatchCycle); SQL approved by the PO, applied to dev
+- ⬜ 4.2 Student content API (published only, lock rules, never `isCorrect`)
+- ⬜ 4.3 Video progress API (heartbeats, segment credit, watched state, resume) + cheating tests
+- ⬜ 4.4 Catalog and course page UI
+- ⬜ 4.5 Lesson page on the API: MP4 and YouTube players, heartbeats
+- ⬜ 4.6 Dashboard on real data
+- ⬜ 4.7 Profile page
+- ⬜ 4.8 Admin: student progress on the student page
+- ⬜ 4.9 Student access tests, docs, Phase 4 report
 
 ## Phase 5 — Quiz engine ⬜
 Quiz delivery, server grading, 3-attempt sets, 80% pass, rewatch unlock, results and

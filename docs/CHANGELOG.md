@@ -247,3 +247,10 @@
 - Docs: security test matrix extended for Phase 3, README and plan status.
 - Results: backend unit 50/50, e2e 146/146 (14 suites); frontend 131/131; both builds pass.
 - Phase 3 accepted by the Product Owner.
+
+## 2026-12-15 — Phase 4 (task 4.1)
+- Phase 4 plan approved with decisions P4-1…P4-7 (`DEVELOPMENT_PLAN.md`).
+- Migration `20261215100000_progress` (additive): `LessonProgress`, `VideoWatchCycle`,
+  enum `LessonProgressStatus`, CHECK constraints, RESTRICT foreign keys. SQL approved by the
+  Product Owner, applied to the dev database.
+- Tests: `progress-constraints` e2e (5); e2e 151/151.
