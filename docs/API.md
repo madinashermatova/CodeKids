@@ -208,6 +208,43 @@ Audit: `CONTENT_CREATED`, `CONTENT_UPDATED` (`metadata.fields`), `CONTENT_PUBLIS
 `CONTENT_ARCHIVED`, `CONTENT_DELETED` (`metadata.title`), `CONTENT_REORDERED`,
 `COURSE_PREREQUISITES_CHANGED`; `entityType` = `Course` \| `Module` \| `Lesson`.
 
+### Admin — quizzes · `SUPER_ADMIN` · since 3.8
+
+Authoring only: grading, attempts and the rewatch rule are the quiz engine (Phase 5). Admin
+responses include `isCorrect`; the student API must never send it before submission.
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /admin/lessons/:lessonId/quiz` | — | `{ data: AdminQuiz }`; `404` "This lesson has no quiz yet." / "Lesson not found." |
+| `PUT /admin/lessons/:lessonId/quiz` | `passingScore` (1–100), `attemptsPerSet` (1–10), `shuffleQuestions` — all optional | `{ data: AdminQuiz }` — creates with defaults 80 % / 3 attempts, or changes settings |
+| `DELETE /admin/lessons/:lessonId/quiz` | — | `204` — quiz and all its questions |
+| `POST /admin/lessons/:lessonId/quiz/questions` | `QuestionInput` | `201 { data: AdminQuiz }` — appended; creates the quiz if missing |
+| `PUT /admin/lessons/:lessonId/quiz/questions/order` | `ids` (every question once) | `{ data: AdminQuiz }` |
+| `PUT /admin/questions/:id` | `QuestionInput` | `{ data: AdminQuiz }` — replaces the question and all its options |
+| `DELETE /admin/questions/:id` | — | `{ data: AdminQuiz }` |
+
+`AdminQuiz` = `{ lessonId, lessonStatus, passingScore, attemptsPerSet, shuffleQuestions,
+totalPoints, updatedAt, questions: [{ id, type, prompt, codeSnippet, codeLanguage, imageUrl,
+imageAlt, explanation, points, sortOrder, options: [{ id, text, isCorrect }] }] }`.
+
+`QuestionInput` = `type` (`SINGLE_CHOICE` \| `MULTIPLE_CHOICE` \| `TRUE_FALSE` \| `CODE_READING` \|
+`OUTPUT_PREDICTION` \| `LOGIC`), `prompt` (1–2000), `codeSnippet` (≤4000, indentation kept),
+`codeLanguage` (`html` \| `css` \| `javascript` \| `typescript`), `imageUrl` (https, ≤500, P3-5),
+`imageAlt` (≤200), `explanation` (≤2000, shown after submission), `points` (1–10, default 1),
+`options` (2–6 × `{ text (1–500), isCorrect }`). Empty optional text = none.
+
+Per-type rules (`400 VALIDATION_ERROR`, all problems at once): one correct option for every
+type except `MULTIPLE_CHOICE` (at least one) · `TRUE_FALSE` has exactly two options ·
+`CODE_READING` / `OUTPUT_PREDICTION` need `codeSnippet` · `codeLanguage` only with code ·
+an image needs `imageAlt` (and alt text needs an image) · option texts must differ (case
+ignored). "Image-supported" is any type with an image. At most 50 questions (`409 QUIZ_FULL`).
+
+While the lesson is **published** every change is refused (`409 LESSON_PUBLISHED`; a settings
+call that changes nothing still answers `200`). Quiz, video and publish lock the lesson row,
+so publishing cannot race a question being removed. Audit (`entityType` `Lesson`):
+`QUIZ_CREATED`, `QUIZ_UPDATED` (`metadata.fields`), `QUIZ_DELETED`, `QUESTION_CREATED`,
+`QUESTION_UPDATED`, `QUESTION_DELETED` (`metadata.questionId`), `QUESTIONS_REORDERED`.
+
 Planned groups:
-`admin/quizzes`, `courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
+`courses`, `lessons`, `me/progress`, `video-progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

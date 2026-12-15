@@ -5,6 +5,8 @@ import { AdminContentController } from './content/admin-content.controller';
 import { AdminCoursesService } from './content/admin-courses.service';
 import { AdminLessonsService } from './content/admin-lessons.service';
 import { AdminModulesService } from './content/admin-modules.service';
+import { AdminQuizzesController } from './content/admin-quizzes.controller';
+import { AdminQuizzesService } from './content/admin-quizzes.service';
 import { AdminDashboardController } from './dashboard/admin-dashboard.controller';
 import { AdminDashboardService } from './dashboard/admin-dashboard.service';
 import { AdminStudentsController } from './students/admin-students.controller';
@@ -13,7 +15,7 @@ import { AdminStudentsService } from './students/admin-students.service';
 /** SUPER_ADMIN APIs under /api/v1/admin. Every controller here must carry @Roles('SUPER_ADMIN'). */
 @Module({
   imports: [AuthModule, VideoModule],
-  controllers: [AdminDashboardController, AdminStudentsController, AdminContentController],
-  providers: [AdminDashboardService, AdminStudentsService, AdminCoursesService, AdminModulesService, AdminLessonsService],
+  controllers: [AdminDashboardController, AdminStudentsController, AdminContentController, AdminQuizzesController],
+  providers: [AdminDashboardService, AdminStudentsService, AdminCoursesService, AdminModulesService, AdminLessonsService, AdminQuizzesService],
 })
 export class AdminModule {}

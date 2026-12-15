@@ -172,7 +172,8 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
   `STUDENT_ACTIVATED`, `STUDENT_DEACTIVATED`, `STUDENT_PASSWORD_RESET`; content (3.5): `CONTENT_CREATED`,
   `CONTENT_UPDATED`, `CONTENT_PUBLISHED`, `CONTENT_ARCHIVED`, `CONTENT_DELETED`, `CONTENT_REORDERED`,
   `COURSE_PREREQUISITES_CHANGED` (entityType Course/Module/Lesson); video (3.6): `VIDEO_ATTACHED`,
-  `VIDEO_REPLACED`, `VIDEO_REMOVED` (entityType Lesson). Never passwords, tokens or hashes. Rate-limited requests are not
+  `VIDEO_REPLACED`, `VIDEO_REMOVED` (entityType Lesson); quizzes (3.8): `QUIZ_CREATED`, `QUIZ_UPDATED`,
+  `QUIZ_DELETED`, `QUESTION_CREATED`, `QUESTION_UPDATED`, `QUESTION_DELETED`, `QUESTIONS_REORDERED` (entityType Lesson). Never passwords, tokens or hashes. Rate-limited requests are not
   audited (they would flood the table).
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).

@@ -216,3 +216,10 @@
   publish-requirement errors.
 - Tests: 18 new frontend specs (`courses.spec.ts`); 118/118. Browser check on the test
   database with generated test accounts (1440px and 375px).
+
+## 2026-12-15 — Phase 3 (task 3.8)
+- Admin quiz API: quiz settings (defaults 80 % / 3 attempts), add / replace / delete /
+  reorder questions with their options, per-type rules (`quiz-rules.ts`), 50-question cap.
+  Locked while the lesson is published (`LESSON_PUBLISHED`). Audit `QUIZ_*`, `QUESTION_*`.
+- Lesson publish, video and quiz writes now lock the lesson row (no publish/edit race).
+- Tests: unit 8 (question rules), e2e 11 (quizzes); unit 50/50, e2e 135/135.

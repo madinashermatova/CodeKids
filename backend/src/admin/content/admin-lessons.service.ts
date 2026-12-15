@@ -5,7 +5,7 @@ import { PrismaService } from '../../database/prisma.service';
 import { Prisma } from '../../generated/prisma/client';
 import type { Actor } from '../admin-common';
 import { lockParent } from './admin-modules.service';
-import { PARK_OFFSET, assertCanArchive, assertCanDelete, assertCanPublish, assertSameSet, notFound, write } from './content-rules';
+import { PARK_OFFSET, assertCanArchive, assertNotPublished, assertCanDelete, assertCanPublish, assertSameSet, notFound, write } from './content-rules';
 import { LESSON_OUTLINE_SELECT, LessonDetail, LessonOutline, toLessonOutline } from './content-views';
 import { AttachVideoDto, CreateLessonDto, ReorderDto, UpdateLessonDto, VideoPreviewDto } from './dto/content.dto';
 import { Playback, VideoProviders } from '../../video/video-providers';
@@ -127,6 +127,8 @@ export class AdminLessonsService {
   /** A published lesson needs its video and a quiz with at least one question (spec: every video lesson ends with a test). */
   async publish(id: string, actor: Actor): Promise<LessonDetail> {
     const row = await write(this.prisma, async (tx) => {
+      // Quiz and video changes lock the lesson row too, so the checks below cannot go stale.
+      await lockParent(tx, 'Lesson', id);
       const l = await tx.lesson.findUnique({ where: { id }, select: DETAIL_SELECT });
       if (!l) throw notFound('Lesson');
       const problems: ErrorDetail[] = [];
@@ -196,9 +198,10 @@ export class AdminLessonsService {
   async setVideo(id: string, dto: AttachVideoDto, actor: Actor): Promise<LessonDetail> {
     const providerRef = this.providers.get(dto.provider).normalize(dto.url);
     const row = await write(this.prisma, async (tx) => {
+      await lockParent(tx, 'Lesson', id);
       const l = await tx.lesson.findUnique({ where: { id }, select: { status: true, video: { select: { id: true } } } });
       if (!l) throw notFound('Lesson');
-      assertNotPublished(l.status);
+      assertNotPublished(l.status, 'its video');
       const fields = {
         provider: dto.provider,
         providerRef,
@@ -215,10 +218,11 @@ export class AdminLessonsService {
 
   async removeVideo(id: string, actor: Actor): Promise<void> {
     await write(this.prisma, async (tx) => {
+      await lockParent(tx, 'Lesson', id);
       const l = await tx.lesson.findUnique({ where: { id }, select: { status: true, video: { select: { id: true } } } });
       if (!l) throw notFound('Lesson');
       if (!l.video) throw new AppException('NOT_FOUND', 'This lesson has no video.', HttpStatus.NOT_FOUND);
-      assertNotPublished(l.status);
+      assertNotPublished(l.status, 'its video');
       await tx.video.delete({ where: { lessonId: id } });
       await this.record(tx, 'VIDEO_REMOVED', id, actor);
     });
@@ -241,15 +245,5 @@ export class AdminLessonsService {
     metadata?: Prisma.InputJsonObject,
   ): Promise<void> {
     return this.audit.record({ action, entityType: 'Lesson', entityId: id, actorId: actor.id, ip: actor.ip, metadata }, tx);
-  }
-}
-
-function assertNotPublished(status: string): void {
-  if (status === 'PUBLISHED') {
-    throw new AppException(
-      'LESSON_PUBLISHED',
-      'Students can see this lesson. Archive it before changing its video, then publish it again.',
-      HttpStatus.CONFLICT,
-    );
   }
 }

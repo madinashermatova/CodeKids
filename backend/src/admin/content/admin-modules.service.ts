@@ -125,10 +125,12 @@ export class AdminModulesService {
  * Row-locks the parent (FOR UPDATE) so appends and reorders of its children run one at a
  * time; 404 when it does not exist.
  */
-export async function lockParent(tx: Prisma.TransactionClient, kind: 'Course' | 'Module', id: string): Promise<void> {
+export async function lockParent(tx: Prisma.TransactionClient, kind: 'Course' | 'Module' | 'Lesson', id: string): Promise<void> {
   const rows =
     kind === 'Course'
       ? await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Course" WHERE "id" = ${id}::uuid FOR UPDATE`
-      : await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Module" WHERE "id" = ${id}::uuid FOR UPDATE`;
+      : kind === 'Module'
+        ? await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Module" WHERE "id" = ${id}::uuid FOR UPDATE`
+        : await tx.$queryRaw<{ id: string }[]>`SELECT "id" FROM "Lesson" WHERE "id" = ${id}::uuid FOR UPDATE`;
   if (rows.length === 0) throw notFound(kind);
 }

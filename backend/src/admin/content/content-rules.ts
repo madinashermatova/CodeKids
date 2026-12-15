@@ -77,3 +77,17 @@ export async function write<T>(
 
 /** Positions are unique per parent: park them out of range, then write the final ones. */
 export const PARK_OFFSET = 1_000_000;
+
+/**
+ * A published lesson's video and quiz are locked: students may be watching or answering.
+ * Archive the lesson, change it, publish it again.
+ */
+export function assertNotPublished(status: ContentStatus, what: string): void {
+  if (status === 'PUBLISHED') {
+    throw new AppException(
+      'LESSON_PUBLISHED',
+      `Students can see this lesson. Archive it before changing ${what}, then publish it again.`,
+      HttpStatus.CONFLICT,
+    );
+  }
+}

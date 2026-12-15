@@ -22,7 +22,15 @@ export type AuditAction =
   | 'COURSE_PREREQUISITES_CHANGED'
   | 'VIDEO_ATTACHED'
   | 'VIDEO_REPLACED'
-  | 'VIDEO_REMOVED';
+  | 'VIDEO_REMOVED'
+  // Quizzes (entityType Lesson, entityId = lesson id)
+  | 'QUIZ_CREATED'
+  | 'QUIZ_UPDATED'
+  | 'QUIZ_DELETED'
+  | 'QUESTION_CREATED'
+  | 'QUESTION_UPDATED'
+  | 'QUESTION_DELETED'
+  | 'QUESTIONS_REORDERED';
 
 export interface AuditEntry {
   readonly action: AuditAction;
