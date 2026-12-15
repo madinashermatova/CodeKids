@@ -93,7 +93,8 @@ export class VideoProgressService {
           completedAt: watchedNow ? now : completedAt,
         },
       });
-      const promote = watchedNow && progress.status === 'VIDEO_IN_PROGRESS';
+      // First watch (cycle 1) opens the quiz; a completed rewatch cycle after QUIZ_LOCKED opens the next attempt set (P5-5).
+      const promote = watchedNow && (progress.status === 'VIDEO_IN_PROGRESS' || progress.status === 'QUIZ_LOCKED');
       if (creditedSeconds > 0 || promote) {
         await tx.lessonProgress.update({
           where: { studentId_lessonId: { studentId, lessonId } },

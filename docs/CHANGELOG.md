@@ -352,3 +352,11 @@
   double submit → graded once, forged/incomplete answers refused, other students → 404,
   settings fixed at start, shuffled order kept, admin → 403.
 - Tests: backend e2e 196/196 (20 suites), unit 80/80.
+
+## 2026-12-15 — Phase 5 (task 5.4)
+- Rewatch unlock: a completed watch cycle after `QUIZ_LOCKED` sets `VIDEO_WATCHED`, opening
+  the next attempt set (`video-progress.service.ts`, one condition).
+- `test/quiz-rewatch.e2e-spec.ts` (3 tests, real heartbeats with a test clock): watch → 3
+  failures → lock → seeking does not unlock → rewatch → new set from attempt 1 → pass → next
+  lesson; set 3 needs cycle 3; dashboard counts the lesson only after the pass.
+- Tests: backend e2e 199/199 (21 suites), unit 80/80.

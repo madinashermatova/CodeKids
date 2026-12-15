@@ -372,8 +372,10 @@ so parallel starts / submits never duplicate (P5-8).
   were wrong.
 - Rules: pass ⇔ `pointsEarned × 100 ≥ passingScore × pointsTotal` (settings copied when the
   attempt starts); all-or-nothing per question. A pass sets the lesson COMPLETED (next lesson
-  opens). The last failure of a set sets `QUIZ_LOCKED` and `attemptSet + 1`; the rewatch that
-  unlocks it comes in 5.4. If the admin lowers `attemptsPerSet` below what the set already used,
+  opens). The last failure of a set sets `QUIZ_LOCKED` and `attemptSet + 1`; the video progress
+  then reports watch `cycle` = the new set from 0 %, and reaching the required coverage again
+  (heartbeats, same rules as the first watch) sets `VIDEO_WATCHED` — a new set of attempts,
+  numbered from 1 (since 5.4). If the admin lowers `attemptsPerSet` below what the set already used,
   the next start locks the quiz.
 
 Planned groups:

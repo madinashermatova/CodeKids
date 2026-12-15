@@ -272,6 +272,9 @@ with the production web server in the deployment phase, with these hosts allowed
 - (5.3) `QuizService` (`backend/src/learning/quiz.service.ts`) loads rows, calls the engine
   and writes inside one transaction that starts with `SELECT … FROM "LessonProgress" … FOR
   UPDATE`; the partial unique index (one OPEN attempt) and the `passed` CHECK back it up.
+- (5.4) Rewatch: the heartbeat service promotes `QUIZ_LOCKED → VIDEO_WATCHED` when the watch
+  cycle numbered `currentAttemptSet` reaches the required coverage — the same server-side
+  crediting as the first watch, so seeking or one big jump never unlocks a set.
 
 ## 9. Gamification (summary)
 
