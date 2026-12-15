@@ -237,3 +237,13 @@
   readable item names) and `GET /admin/audit-logs/filters`. Read-only.
 - Admin audit log page replaces the "coming soon" placeholder.
 - Tests: e2e 7 (142/142 in total), frontend 7 (131/131). Browser check on the test database.
+
+## 2026-12-15 — Phase 3 (task 3.11) — Phase 3 complete
+- `backend/test/admin-access.e2e-spec.ts` (4 tests): finds every `/admin` route from
+  controller metadata and checks it is declared `SUPER_ADMIN`-only, answers 403 to a student
+  before validation (nothing written), 401 to a deactivated admin, and that every admin `GET`
+  returns 200 without hashes or tokens. Route scanner moved to `test/support/routes.ts`
+  (shared with `security-baseline`).
+- Docs: security test matrix extended for Phase 3, README and plan status.
+- Results: backend unit 50/50, e2e 146/146 (14 suites); frontend 131/131; both builds pass.
+- Phase 3 accepted by the Product Owner.

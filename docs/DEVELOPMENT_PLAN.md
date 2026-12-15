@@ -9,8 +9,9 @@ screens accepted by the Product Owner 2026-12-14).
 **Phase 2 — Authentication & core foundation: ✅ done** (accepted by the Product Owner 2026-12-14)
 (approved 2026-12-14 with decisions P2-1 auth strategy, P2-2 dependencies, P2-3 first migration,
 P2-4 dev-only demo student). All tasks 2.1–2.8 done.
-**Phase 3 — Admin panel: 🔄 in progress** (approved 2026-12-14 with decisions P3-1…P3-7).
-Last completed task: 3.10 Audit log viewer. Next task: 3.11 Admin access tests, docs, Phase 3 report.
+**Phase 3 — Admin panel: ✅ done** (approved 2026-12-14 with decisions P3-1…P3-7; accepted by
+the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
+**Phase 4 — Student platform: ⏳ plan awaiting approval.**
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -49,7 +50,7 @@ tables in `DATABASE.md` · P2-4 dev-only demo student seed behind `SEED_DEMO_STU
 - ✅ 2.7 Login page, logout, role-based navigation, `/me` replaces mock student
 - ✅ 2.8 Access tests (route inventory, token forgery, secret leakage, cross-tab logout), docs, report
 
-## Phase 3 — Admin panel 🔄
+## Phase 3 — Admin panel ✅
 Decisions (approved 2026-12-14):
 P3-1 video: `VideoProvider` adapter with free providers only — `MP4_URL` and `YOUTUBE`
 (unlisted, `youtube-nocookie.com`); duration entered by the admin; no paid provider without
@@ -70,7 +71,7 @@ to the dev database.
 - ✅ 3.8 Quiz API (settings, questions, options, per-type validation)
 - ✅ 3.9 Quiz editor UI
 - ✅ 3.10 Audit log viewer
-- ⬜ 3.11 Admin access tests, docs, Phase 3 report
+- ✅ 3.11 Admin access tests (every /admin route swept), docs, Phase 3 report
 
 ## Phase 4 — Student platform ⬜
 Dashboard on real data, course catalog, course details with prerequisites, lesson navigation,

@@ -178,7 +178,7 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
 - Audit log entries for admin actions (create/edit/deactivate student, reset password,
   publish content, change rules).
 
-### Security tests (Phase 2 baseline)
+### Security tests (Phase 2 baseline, extended in Phase 3)
 
 | Threat | Covered by |
 |---|---|
@@ -194,6 +194,12 @@ attempts, progress, gamification, rewards, leaderboard, coding-games, analytics,
 | Secrets in responses (hashes, refresh token) | `security-baseline`, `auth` |
 | Second admin, weak hash, audit tampering | DB constraints/trigger (`db-constraints`) |
 | Frontend: token persisted, bearer leaked to other hosts, stale tab after logout | `core/auth/auth.spec.ts` |
+| (3.11) Any `/admin` route missing `@Roles('SUPER_ADMIN')`, public, or reachable by a student | route sweep from controller metadata: declared roles, 403 for a student on every route before validation, nothing written (`admin-access`) |
+| (3.11) Deactivated admin keeps using a live token | 401 on every `/admin` route at once (`admin-access`) |
+| (3.11) Secrets in admin reads | every admin `GET` checked for hashes/tokens (`admin-access`) |
+| (3.5–3.8) Editing content students can see; publish racing an edit | `LESSON_PUBLISHED` lock, lesson row locked for publish/video/quiz writes (`admin-videos`, `admin-quizzes`) |
+| (3.8) Correct answers leaking | `isCorrect` only in admin quiz API; the student API (Phase 5) must not send it before submission |
+| (3.10) Audit tampering through the API | audit API is read-only; DB trigger blocks UPDATE/DELETE (`db-constraints`) |
 
 Frontend guards are UX only; every rule above is enforced and tested on the API.
 

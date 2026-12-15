@@ -3,7 +3,7 @@
 A gamified programming-education platform for children and teenagers: video lessons,
 mandatory quizzes, coding games, XP, levels, rewards and leaderboards.
 
-> Status: **Phase 2 — Authentication & core foundation** (done, accepted 2026-12-14); next: Phase 3 — Admin panel. See
+> Status: **Phase 3 — Admin panel** (done, accepted 2026-12-15); next: Phase 4 — Student platform. See
 > [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Repository layout

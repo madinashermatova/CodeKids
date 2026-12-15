@@ -1,7 +1,6 @@
-import { INestApplication, RequestMethod } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { DiscoveryModule, DiscoveryService, MetadataScanner, Reflector } from '@nestjs/core';
+import { DiscoveryModule } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import jwt from 'jsonwebtoken';
@@ -10,9 +9,9 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
 import { PasswordHasher } from '../src/auth/password-hasher';
-import { IS_PUBLIC } from '../src/auth/public.decorator';
 import { PrismaService } from '../src/database/prisma.service';
 import { ResettableThrottlerStorage, ThrottlerStorage } from './support/rate-limit';
+import { listRoutes } from './support/routes';
 import { resetTestDatabase } from './support/test-db';
 
 /**
@@ -24,39 +23,6 @@ const PUBLIC_ROUTES = ['GET /health', 'POST /auth/login', 'POST /auth/logout', '
 
 const STUDENT = { username: 'aziza.k', password: 'river-blue-42' };
 
-interface Route {
-  readonly key: string;
-  readonly method: string;
-  readonly path: string;
-  readonly isPublic: boolean;
-}
-
-function listRoutes(app: INestApplication): Route[] {
-  const discovery = app.get(DiscoveryService);
-  const scanner = app.get(MetadataScanner);
-  const reflector = app.get(Reflector);
-  const routes: Route[] = [];
-  for (const wrapper of discovery.getControllers()) {
-    const { instance, metatype } = wrapper;
-    if (!instance || !metatype) continue;
-    const base = String(Reflect.getMetadata(PATH_METADATA, metatype) ?? '');
-    const proto = Object.getPrototypeOf(instance) as object;
-    for (const name of scanner.getAllMethodNames(proto)) {
-      const handler = (proto as Record<string, unknown>)[name] as (...args: unknown[]) => unknown;
-      const sub = Reflect.getMetadata(PATH_METADATA, handler) as string | undefined;
-      if (sub === undefined) continue;
-      const method = RequestMethod[Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod];
-      const path = ('/' + [base, sub].filter((p) => p && p !== '/').join('/')).replace(/\/+/g, '/');
-      routes.push({
-        key: `${method} ${path}`,
-        method,
-        path,
-        isPublic: reflector.getAllAndOverride<boolean>(IS_PUBLIC, [handler, metatype]) === true,
-      });
-    }
-  }
-  return routes.sort((a, b) => a.key.localeCompare(b.key));
-}
 
 describe('Security baseline (e2e, test database)', () => {
   let app: INestApplication;
