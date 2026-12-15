@@ -203,6 +203,12 @@ student catalogue, course outline, lesson; every controller `@Roles('STUDENT')`;
 | (3.11) Secrets in admin reads | every admin `GET` checked for hashes/tokens (`admin-access`) |
 | (3.5–3.8) Editing content students can see; publish racing an edit | `LESSON_PUBLISHED` lock, lesson row locked for publish/video/quiz writes (`admin-videos`, `admin-quizzes`) |
 | (3.8) Correct answers leaking | `isCorrect` only in admin quiz API; the student API (Phase 5) must not send it before submission |
+| (4.9) A student route missing `@Roles('STUDENT')`, or reachable by the admin / anonymously | route sweep from controller metadata: every non-admin, non-public route except `GET /me` is STUDENT-only; 401 anonymous, 403 admin, nothing written (`student-access`) |
+| (4.9) Deactivated student keeps using a live token | 401 on every student route and `/me` at once (`student-access`) |
+| (4.2–4.9) Unpublished or locked content reached through a lesson route | 404 for draft lesson / draft or archived course on every `/lessons/:id…` route, `403 LESSON_LOCKED` on locked lessons, no progress row written (`student-access`, `learning`, `video-progress`) |
+| (4.3–4.9) One student's progress visible to or changed by another | identity only from the token (no student route takes a student id); per-student states and stats (`student-access`, `learning`) |
+| (4.2–4.9) Answers, provider refs or secrets in student responses | every student response checked for `isCorrect`, `providerRef`, hashes, tokens, email/phone (`student-access`, `learning`) |
+| (4.3) Faking "watched" (seek to end, one big jump, fast-forward, replay) | server-side segment credit with rate/gap limits, injectable clock (`video-progress`, `watch-rules.spec`) |
 | (3.10) Audit tampering through the API | audit API is read-only; DB trigger blocks UPDATE/DELETE (`db-constraints`) |
 
 Frontend guards are UX only; every rule above is enforced and tested on the API.
@@ -242,8 +248,10 @@ src}`). Implementations: `MP4_URL` (https `.mp4`, native `<video>`) and `YOUTUBE
 iframe via `youtube-nocookie.com`, `enablejsapi=1` for Phase 4 progress). Adapters never call
 the provider and store no files; the admin enters the duration. Adding Cloudflare Stream, Bunny
 Stream or S3 later = one new adapter + enum value, only after approval. DB stores `provider` +
-`providerRef`. Frontend CSP must allow `frame-src https://www.youtube-nocookie.com` and
-`media-src` for the MP4 hosts (Phase 4 player).
+`providerRef`. Frontend CSP must allow `frame-src https://www.youtube-nocookie.com`,
+`script-src https://www.youtube.com` (IFrame API, loaded only on YouTube lessons, P4-5) and
+`media-src` for the MP4 hosts. **No CSP is configured yet** (dev server only); it is set up
+with the production web server in the deployment phase, with these hosts allowed.
 
 ## 8. Quiz engine (summary)
 

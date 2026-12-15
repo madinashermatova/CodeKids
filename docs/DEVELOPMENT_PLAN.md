@@ -11,8 +11,9 @@ screens accepted by the Product Owner 2026-12-14).
 P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 **Phase 3 — Admin panel: ✅ done** (approved 2026-12-14 with decisions P3-1…P3-7; accepted by
 the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
-**Phase 4 — Student platform: 🔄 in progress** (approved 2026-12-15 with decisions P4-1…P4-7).
-Last completed task: 4.8 Admin: student progress on the student page. Next task: 4.9 Student access tests, docs, Phase 4 report.
+**Phase 4 — Student platform: ✅ done** (approved 2026-12-15 with decisions P4-1…P4-7; accepted
+by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
+**Phase 5 — Quiz engine: ⏸ awaiting approval** (plan presented 2026-12-15).
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -74,7 +75,7 @@ to the dev database.
 - ✅ 3.10 Audit log viewer
 - ✅ 3.11 Admin access tests (every /admin route swept), docs, Phase 3 report
 
-## Phase 4 — Student platform 🔄
+## Phase 4 — Student platform ✅
 Decisions (approved 2026-12-15):
 P4-1 no enrolment table: every student sees all PUBLISHED courses; "My courses" = courses the
 student has started · P4-2 video check: heartbeat every 10 s, max rate 2×, 3 s tolerance,
@@ -94,7 +95,7 @@ achievements become "coming soon" cards (no mock data).
 - ✅ 4.6 Dashboard on real data (`GET /me/dashboard`)
 - ✅ 4.7 Profile page (`PUT /me/avatar`)
 - ✅ 4.8 Admin: student progress on the student page (`GET /admin/students/:id/progress`)
-- ⬜ 4.9 Student access tests, docs, Phase 4 report
+- ✅ 4.9 Student access tests (every student route swept), docs, Phase 4 report
 
 ## Phase 5 — Quiz engine ⬜
 Quiz delivery, server grading, 3-attempt sets, 80% pass, rewatch unlock, results and

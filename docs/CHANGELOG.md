@@ -319,3 +319,13 @@
   tables.
 - Tests: backend e2e 171/171 (2 new + the route added to the 401/403 and admin-id checks),
   unit 64/64; frontend 145/145 (1 new).
+
+## 2026-12-15 — Phase 4 (task 4.9) — Phase 4 complete
+- `test/student-access.e2e-spec.ts`: route sweep from controller metadata — every student
+  route is STUDENT-only (only `GET /me` is open to any signed-in user), answers 401 anonymously
+  and 403 to the admin without writing; a deactivated student is shut out at once; draft /
+  archived content is 404 on every lesson route; locked lessons are 403 with no progress row;
+  progress is private per student and no student route takes a student id; no student
+  response contains answers, provider refs, hashes, tokens, email or phone.
+- Docs: threat table (ARCHITECTURE §5) extended for Phase 4; README and plan status.
+- Tests: backend e2e 178/178 (18 suites, 7 new), unit 64/64; frontend 145/145.
