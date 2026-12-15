@@ -228,6 +228,40 @@ describe('Admin students', () => {
       return ctx;
     }
 
+    it('shows the learning progress per course and lesson, read-only', async () => {
+      const { http, settle, el } = await openDetail();
+      const lesson = (over: object) => ({ id: 'l', title: 'p', moduleTitle: 'Tags', state: 'LOCKED', timeSpentSeconds: 0, startedAt: null, videoWatchedAt: null, completedAt: null, updatedAt: null, ...over });
+      const at = new Date(Date.now() - 2 * 3600_000).toISOString();
+      http.expectOne(`${STUDENTS_URL}/${ID}/progress`).flush({
+        data: {
+          stats: { lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0 },
+          lastActivityAt: at,
+          courses: [
+            {
+              id: 'c-1', slug: 'html', title: 'HTML Basics', lessonCount: 2, completedLessons: 1, started: true, completed: false, locked: false,
+              lessons: [
+                lesson({ id: 'l-1', title: 'Paragraphs', state: 'COMPLETED', timeSpentSeconds: 125, videoWatchedAt: at, completedAt: at, updatedAt: at }),
+                lesson({ id: 'l-2', title: 'Links', state: 'VIDEO_IN_PROGRESS', timeSpentSeconds: 40, updatedAt: at }),
+              ],
+            },
+            { id: 'c-2', slug: 'css', title: 'CSS Colours', lessonCount: 1, completedLessons: 0, started: false, completed: false, locked: true, lessons: [lesson({})] },
+          ],
+        },
+      });
+      await settle();
+      const panel = el().querySelector('ck-student-progress')!;
+      expect(panel.querySelector('.stats')?.textContent).toContain('2 min');
+      expect(panel.querySelector('.stats')?.textContent).toContain('2 hours ago');
+      const rows = [...panel.querySelectorAll('tbody tr')].map((r) => r.textContent?.replace(/\s+/g, ' ').trim());
+      expect(rows).toHaveLength(2);
+      expect(rows[0]).toContain('Paragraphs');
+      expect(rows[0]).toContain('Completed');
+      expect(rows[0]).toContain('2:05');
+      expect(rows[1]).toContain('Watching');
+      expect(panel.querySelector('.not-started')?.textContent).toContain('CSS Colours');
+      expect(panel.querySelector('input, button')).toBeNull();
+    });
+
     it('loads the student into the form and saves changes', async () => {
       const { http, settle, el, type, click } = await openDetail();
       expect(el().querySelector('h2')?.textContent).toBe('Aziza Karimova');

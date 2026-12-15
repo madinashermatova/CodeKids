@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import type { LessonState } from '../../courses/learning-api';
 import { API_BASE, ApiResponse } from '../../../core/api/api';
 
 // Shapes of /api/v1/admin/students (docs/API.md "Admin — students").
@@ -60,6 +61,39 @@ export interface CreatedStudent {
   readonly temporaryPassword: string | null;
 }
 
+/** GET /admin/students/:id/progress (docs/API.md "Admin — students", task 4.8). */
+export interface StudentProgress {
+  readonly stats: {
+    readonly lessonsCompleted: number;
+    readonly videosWatched: number;
+    readonly watchMinutes: number;
+    readonly coursesStarted: number;
+    readonly coursesCompleted: number;
+  };
+  readonly lastActivityAt: string | null;
+  readonly courses: readonly {
+    readonly id: string;
+    readonly slug: string;
+    readonly title: string;
+    readonly lessonCount: number;
+    readonly completedLessons: number;
+    readonly started: boolean;
+    readonly completed: boolean;
+    readonly locked: boolean;
+    readonly lessons: readonly {
+      readonly id: string;
+      readonly title: string;
+      readonly moduleTitle: string;
+      readonly state: LessonState;
+      readonly timeSpentSeconds: number;
+      readonly startedAt: string | null;
+      readonly videoWatchedAt: string | null;
+      readonly completedAt: string | null;
+      readonly updatedAt: string | null;
+    }[];
+  }[];
+}
+
 export const STUDENTS_URL = `${API_BASE}/admin/students`;
 
 @Injectable({ providedIn: 'root' })
@@ -74,6 +108,10 @@ export class StudentsApi {
       .set('sort', q.sort);
     if (q.search) params = params.set('search', q.search);
     return this.http.get<StudentPage>(STUDENTS_URL, { params });
+  }
+
+  progress(id: string): Observable<StudentProgress> {
+    return this.http.get<ApiResponse<StudentProgress>>(`${STUDENTS_URL}/${id}/progress`).pipe(map((r) => r.data));
   }
 
   get(id: string): Observable<StudentDetail> {

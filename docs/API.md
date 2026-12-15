@@ -125,6 +125,14 @@ isActive, lastLoginAt, createdAt }` · `StudentDetail` adds `{ birthYear, locale
 | `POST /admin/students/:id/deactivate` | — | `{ data: StudentDetail }`; deletes all sessions (signed out at once); idempotent |
 | `POST /admin/students/:id/activate` | — | `{ data: StudentDetail }`; idempotent |
 | `POST /admin/students/:id/reset-password` | optional `password` | `{ data: { temporaryPassword } }`; deletes all sessions |
+| `GET /admin/students/:id/progress` | — | `{ data: StudentProgressReport }` (since 4.8); read-only, never audited |
+
+`StudentProgressReport` = `{ stats, lastActivityAt, courses }`: `stats` as in `DashboardView`;
+`lastActivityAt` = latest lesson-progress change or `null`; `courses` = every published course
+in catalogue order `{ id, slug, title, lessonCount, completedLessons, started, completed,
+locked, lessons: [{ id, title, moduleTitle, state, timeSpentSeconds, startedAt, videoWatchedAt,
+completedAt, updatedAt }] }` with the same lock rules the student sees. Quiz results join in
+Phase 5.
 
 Passwords (P3-3): omit `password` and the server generates a child-friendly one
 (`word-word-123`), returned **once** as `temporaryPassword`; an admin-typed password must meet

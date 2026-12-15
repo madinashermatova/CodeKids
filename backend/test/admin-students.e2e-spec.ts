@@ -71,7 +71,7 @@ describe('Admin — students (e2e, test database)', () => {
       const calls: [string, string][] = [
         ['get', BASE], ['get', `${BASE}/${studentId}`], ['post', BASE], ['patch', `${BASE}/${studentId}`],
         ['post', `${BASE}/${studentId}/activate`], ['post', `${BASE}/${studentId}/deactivate`],
-        ['post', `${BASE}/${studentId}/reset-password`],
+        ['post', `${BASE}/${studentId}/reset-password`], ['get', `${BASE}/${studentId}/progress`],
       ];
       for (const [method, url] of calls) {
         await (http() as unknown as Record<string, (u: string) => request.Test>)[method](url).expect(401);
@@ -85,6 +85,7 @@ describe('Admin — students (e2e, test database)', () => {
 
     it('the admin account is never reachable through these endpoints', async () => {
       await as(admin).get(`${BASE}/${adminId}`).expect(404);
+      await as(admin).get(`${BASE}/${adminId}/progress`).expect(404);
       await as(admin).post(`${BASE}/${adminId}/deactivate`).expect(404);
       await as(admin).post(`${BASE}/${adminId}/reset-password`).expect(404);
       await as(admin).patch(`${BASE}/${adminId}`, { firstName: 'X' }).expect(404);
@@ -295,6 +296,47 @@ describe('Admin — students (e2e, test database)', () => {
       await login({ username: STUDENT.username, password: 'green-tiger-55' }).expect(200);
       const weak = await as(admin).post(`${BASE}/${studentId}/reset-password`, { password: 'aziza.k-123' }).expect(400);
       expect(weak.body.error.details[0]).toEqual({ field: 'password', issue: 'must not contain the username' });
+    });
+  });
+  describe('learning progress (task 4.8)', () => {
+    async function course(slug: string, lessons: string[], status: 'PUBLISHED' | 'DRAFT' = 'PUBLISHED') {
+      const c = await prisma.course.create({ data: { slug, title: slug.toUpperCase(), status, publishedAt: new Date() } });
+      const m = await prisma.module.create({ data: { courseId: c.id, title: 'M1', sortOrder: 0, status: 'PUBLISHED' } });
+      const ids: string[] = [];
+      for (const [i, title] of lessons.entries()) {
+        ids.push((await prisma.lesson.create({ data: { moduleId: m.id, title, sortOrder: i, status: 'PUBLISHED' } })).id);
+      }
+      return { id: c.id, lessons: ids };
+    }
+
+    it('reports per-course and per-lesson progress with the student lock rules', async () => {
+      const html = await course('html', ['p', 'a', 'img']);
+      await course('draft', ['x'], 'DRAFT');
+      const watched = new Date('2026-12-10T10:00:00Z');
+      await prisma.lessonProgress.create({
+        data: { studentId, lessonId: html.lessons[0], status: 'COMPLETED', timeSpentSeconds: 125, videoWatchedAt: watched, completedAt: watched },
+      });
+      await prisma.lessonProgress.create({ data: { studentId, lessonId: html.lessons[1], status: 'VIDEO_IN_PROGRESS', timeSpentSeconds: 40 } });
+
+      const res = await as(admin).get(`${BASE}/${studentId}/progress`).expect(200);
+      const d = res.body.data;
+      expect(d.stats).toEqual({ lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0 });
+      expect(d.lastActivityAt).not.toBeNull();
+      expect(d.courses).toHaveLength(1); // drafts are not listed
+      expect(d.courses[0]).toMatchObject({ slug: 'html', lessonCount: 3, completedLessons: 1, started: true, completed: false, locked: false });
+      expect(d.courses[0].lessons.map((l: { state: string }) => l.state)).toEqual(['COMPLETED', 'VIDEO_IN_PROGRESS', 'LOCKED']);
+      expect(d.courses[0].lessons[0]).toMatchObject({ title: 'p', moduleTitle: 'M1', timeSpentSeconds: 125, videoWatchedAt: watched.toISOString(), completedAt: watched.toISOString() });
+      expect(d.courses[0].lessons[2]).toMatchObject({ timeSpentSeconds: 0, startedAt: null, updatedAt: null });
+      expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|isCorrect|providerRef/);
+    });
+
+    it('is empty for a student who has not started, and 404 for unknown ids', async () => {
+      await course('css', ['c']);
+      const d = (await as(admin).get(`${BASE}/${studentId}/progress`).expect(200)).body.data;
+      expect(d).toMatchObject({ lastActivityAt: null, stats: { lessonsCompleted: 0, coursesStarted: 0 } });
+      expect(d.courses[0].lessons[0].state).toBe('AVAILABLE');
+      await as(admin).get(`${BASE}/019b0000-0000-7000-8000-000000000000/progress`).expect(404);
+      await as(admin).get(`${BASE}/nope/progress`).expect(400);
     });
   });
 });

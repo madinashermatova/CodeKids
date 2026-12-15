@@ -310,3 +310,12 @@
 - The avatar theme list moved to `shared/ui/avatar/avatar-themes.ts` (shared by the picker and
   CurrentIdentity, keeps the initial bundle under its budget).
 - Tests: backend e2e 169/169 (1 new), unit 64/64; frontend 144/144 (3 new).
+
+## 2026-12-15 — Phase 4 (task 4.8)
+- `GET /admin/students/:id/progress` (SUPER_ADMIN): stats, last activity and per-course,
+  per-lesson progress (state, credited watch time, watched/completed dates) for published
+  content, with the student's lock rules; 404 for non-students.
+- Admin student page: read-only "Learning progress" card with collapsible courses and lesson
+  tables.
+- Tests: backend e2e 171/171 (2 new + the route added to the 401/403 and admin-id checks),
+  unit 64/64; frontend 145/145 (1 new).

@@ -231,6 +231,11 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
   username and password **once**, with a copy button.
 - Detail: Details form on the left, Account card on the right (≥1280px). Deactivate and reset
   password ask for confirmation inline (no modal) and say what happens to the student.
+- Detail → "Learning progress" card (task 4.8, read-only, full width below): summary list
+  (lessons completed, videos watched, watch time, courses, last activity), one collapsible
+  `<details>` per started course (first open) with a progress bar and a lesson table (state
+  badge, credited watch time m:ss, watched / completed dates, last activity; scrolls
+  horizontally inside its frame on small screens), and a "Not started: …" line.
 
 ## Admin courses screens (task 3.7)
 

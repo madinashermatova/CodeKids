@@ -93,6 +93,8 @@
       </section>
     </ck-card>
   </div>
+
+  <ck-student-progress [studentId]="st.id" />
 } @else if (loadError(); as err) {
   <div class="ck-notice error" role="alert">
     <svg [lucideIcon]="icons.alert" [size]="18" />

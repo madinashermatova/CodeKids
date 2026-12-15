@@ -5,6 +5,7 @@ import type { AuthUser } from '../../auth/auth.types';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { Roles } from '../../auth/roles.decorator';
 import { AppException } from '../../common/app-exception';
+import { LearningService } from '../../learning/learning.service';
 import { CreateStudentDto, ListStudentsQuery, ResetPasswordDto, UpdateStudentDto } from './dto/student.dto';
 import { Actor, AdminStudentsService } from './admin-students.service';
 
@@ -21,7 +22,10 @@ const actorOf = (user: AuthUser, req: Request): Actor => ({ id: user.id, ip: cli
 @Roles('SUPER_ADMIN')
 @Controller('admin/students')
 export class AdminStudentsController {
-  constructor(private readonly students: AdminStudentsService) {}
+  constructor(
+    private readonly students: AdminStudentsService,
+    private readonly learning: LearningService,
+  ) {}
 
   @Get()
   list(@Query() query: ListStudentsQuery) {
@@ -31,6 +35,13 @@ export class AdminStudentsController {
   @Get(':id')
   async get(@Param('id', StudentId) id: string) {
     return { data: await this.students.get(id) };
+  }
+
+  /** Learning progress (task 4.8). Read-only; 404 unless the id is a student. */
+  @Get(':id/progress')
+  async progress(@Param('id', StudentId) id: string) {
+    await this.students.get(id);
+    return { data: await this.learning.progressReport(id) };
   }
 
   /** The response may contain a one-time password: never cache it. */

@@ -95,6 +95,36 @@ export interface DashboardView {
   };
 }
 
+/** GET /admin/students/:id/progress (task 4.8): one student's learning, for the admin. */
+export interface StudentProgressReport {
+  readonly stats: DashboardView['stats'];
+  /** Latest lesson progress change (heartbeat, watched, completed); null if none. */
+  readonly lastActivityAt: string | null;
+  /** Every published course in catalogue order; lessons in course order. */
+  readonly courses: {
+    readonly id: string;
+    readonly slug: string;
+    readonly title: string;
+    readonly lessonCount: number;
+    readonly completedLessons: number;
+    readonly started: boolean;
+    readonly completed: boolean;
+    readonly locked: boolean;
+    readonly lessons: {
+      readonly id: string;
+      readonly title: string;
+      readonly moduleTitle: string;
+      readonly state: LessonState;
+      /** Video seconds credited by the server across all watch cycles. */
+      readonly timeSpentSeconds: number;
+      readonly startedAt: string | null;
+      readonly videoWatchedAt: string | null;
+      readonly completedAt: string | null;
+      readonly updatedAt: string | null;
+    }[];
+  }[];
+}
+
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
 const PUBLISHED = 'PUBLISHED' as const;
 
@@ -215,6 +245,54 @@ export class LearningService {
         coursesStarted: cards.filter((x) => x.card.started).length,
         coursesCompleted: cards.filter((x) => x.card.completed).length,
       },
+    };
+  }
+
+  /** For the admin (caller checks the student exists). Same lock rules the student sees. */
+  async progressReport(studentId: string): Promise<StudentProgressReport> {
+    const [{ rows, progress, done }, activity, { stats }] = await Promise.all([
+      this.load(studentId),
+      this.prisma.lessonProgress.findMany({
+        where: { studentId },
+        select: { lessonId: true, timeSpentSeconds: true, startedAt: true, videoWatchedAt: true, completedAt: true, updatedAt: true },
+      }),
+      this.dashboard(studentId),
+    ]);
+    const byLesson = new Map(activity.map((a) => [a.lessonId, a]));
+    const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
+    const latest = activity.reduce<Date | null>((max, a) => (!max || a.updatedAt > max ? a.updatedAt : max), null);
+    return {
+      stats,
+      lastActivityAt: iso(latest),
+      courses: rows.map((c) => {
+        const card = this.card(c, progress, done);
+        const flat = c.modules.flatMap((m) => m.lessons.map((l) => ({ ...l, moduleTitle: m.title })));
+        const states = lessonStates(card.locked, flat.map((l) => progress.get(l.id) ?? null));
+        return {
+          id: c.id,
+          slug: c.slug,
+          title: c.title,
+          lessonCount: card.lessonCount,
+          completedLessons: card.completedLessons,
+          started: card.started,
+          completed: card.completed,
+          locked: card.locked,
+          lessons: flat.map((l, i) => {
+            const a = byLesson.get(l.id);
+            return {
+              id: l.id,
+              title: l.title,
+              moduleTitle: l.moduleTitle,
+              state: states[i],
+              timeSpentSeconds: a?.timeSpentSeconds ?? 0,
+              startedAt: iso(a?.startedAt),
+              videoWatchedAt: iso(a?.videoWatchedAt),
+              completedAt: iso(a?.completedAt),
+              updatedAt: iso(a?.updatedAt),
+            };
+          }),
+        };
+      }),
     };
   }
 

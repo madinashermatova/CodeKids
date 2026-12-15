@@ -1,0 +1,56 @@
+<ck-card padding="lg">
+  <h3 id="progress-h">Learning progress</h3>
+  @if (load(); as l) {
+    @if (l.state === 'error') {
+      <p class="ck-notice error" role="alert">{{ l.message }}</p>
+    } @else if (report(); as r) {
+      <dl class="stats">
+        <div><dt>Lessons completed</dt><dd class="ck-num">{{ r.stats.lessonsCompleted }}</dd></div>
+        <div><dt>Videos watched</dt><dd class="ck-num">{{ r.stats.videosWatched }}</dd></div>
+        <div><dt>Watch time</dt><dd class="ck-num">{{ r.stats.watchMinutes }} min</dd></div>
+        <div><dt>Courses</dt><dd class="ck-num">{{ r.stats.coursesCompleted }} done · {{ r.stats.coursesStarted }} started</dd></div>
+        <div><dt>Last activity</dt><dd>{{ ago(r.lastActivityAt) }}</dd></div>
+      </dl>
+
+      @for (c of started(); track c.id) {
+        <details class="course" [open]="$first">
+          <summary>
+            <span class="course-title">{{ c.title }}</span>
+            <span class="ck-muted ck-num">{{ c.completedLessons }}/{{ c.lessonCount }} lessons</span>
+            @if (c.completed) { <ck-badge tone="success">Completed</ck-badge> }
+          </summary>
+          <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="c.title + ' progress'" [tone]="c.completed ? 'success' : 'primary'" />
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th scope="col">Lesson</th><th scope="col">State</th><th scope="col">Watch time</th><th scope="col">Watched</th><th scope="col">Completed</th><th scope="col">Last activity</th></tr>
+              </thead>
+              <tbody>
+                @for (l of c.lessons; track l.id) {
+                  <tr>
+                    <th scope="row">{{ l.title }}<span class="ck-muted module">{{ l.moduleTitle }}</span></th>
+                    <td><ck-badge [tone]="stateOf[l.state].tone">{{ stateOf[l.state].label }}</ck-badge></td>
+                    <td class="ck-num">{{ clock(l.timeSpentSeconds) }}</td>
+                    <td>{{ date(l.videoWatchedAt) }}</td>
+                    <td>{{ date(l.completedAt) }}</td>
+                    <td>{{ ago(l.updatedAt) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+      } @empty {
+        <p class="ck-muted">This student has not started any course yet.</p>
+      }
+      @if (notStarted().length) {
+        <p class="ck-muted not-started">
+          Not started: {{ notStartedTitles() }}
+        </p>
+      }
+      <p class="ck-hint">Quiz results appear here once quizzes go live (Phase 5).</p>
+    } @else {
+      <p class="ck-muted" role="status">Loading progress…</p>
+    }
+  }
+</ck-card>

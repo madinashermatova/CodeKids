@@ -9,15 +9,16 @@ import { timeAgo } from '../dashboard/admin-dashboard';
 import { CredentialsCard } from './credentials-card';
 import { FieldErrors, formProblem } from '../shared/form-errors';
 import { StudentForm, StudentFormValue } from './student-form';
+import { StudentProgressPanel } from './student-progress';
 import { StudentDetail, StudentsApi } from './students-api';
 
 type Load = { state: 'loading' } | { state: 'ready'; student: StudentDetail } | { state: 'error'; message: string; notFound: boolean };
 type Confirm = 'none' | 'deactivate' | 'reset';
 
-/** Admin → Students → one student: edit details, activate/deactivate, reset password. */
+/** Admin → Students → one student: edit details, activate/deactivate, reset password, progress. */
 @Component({
   selector: 'ck-student-detail',
-  imports: [RouterLink, Card, Badge, Button, StudentForm, CredentialsCard, LucideDynamicIcon],
+  imports: [RouterLink, Card, Badge, Button, StudentForm, CredentialsCard, StudentProgressPanel, LucideDynamicIcon],
   templateUrl: './student-detail.html',
   styleUrl: './student-detail.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
