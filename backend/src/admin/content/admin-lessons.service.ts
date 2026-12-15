@@ -223,6 +223,10 @@ export class AdminLessonsService {
       if (!l) throw notFound('Lesson');
       if (!l.video) throw new AppException('NOT_FOUND', 'This lesson has no video.', HttpStatus.NOT_FOUND);
       assertNotPublished(l.status, 'its video');
+      // Learning history references the video (ON DELETE RESTRICT); it can be replaced, not removed.
+      if ((await tx.videoWatchCycle.count({ where: { videoId: l.video.id } })) > 0) {
+        throw new AppException('VIDEO_IN_USE', 'Students have watched this video, so it cannot be removed. Replace it instead.', HttpStatus.CONFLICT);
+      }
       await tx.video.delete({ where: { lessonId: id } });
       await this.record(tx, 'VIDEO_REMOVED', id, actor);
     });

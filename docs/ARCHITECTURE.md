@@ -222,6 +222,11 @@ request.
   separately for resume.
 - **Rewatch** after a locked attempt set opens a new watch-cycle with an empty bitmap; the same
   coverage rule applies.
+- Built in 4.3 (`backend/src/learning/watch-rules.ts`, `video-progress.service.ts`): max rate
+  2×, tolerance 3 s, heartbeats < 5 s apart ignored (so tolerance cannot be farmed), gaps
+  > 40 s credit nothing, a heartbeat credits the segments its interval touches. Heartbeats of
+  one student and lesson are serialised by a row lock on `LessonProgress`. Time comes from an
+  injectable `Clock` (fixed clock in e2e tests).
 - This is deterrence, not DRM: a determined user could script heartbeats in real time, but they
   would still have to spend the full real duration.
 

@@ -290,6 +290,27 @@ lessons are. `LESSON_LOCKED` details name what to complete first, e.g.
 `{ field: 'lesson', issue: 'complete "Loops" first' }` or `{ field: 'course', issue: 'complete
 "HTML Basics" first' }`.
 
+### Student — video progress · `STUDENT` · since 4.3
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /lessons/:id/video/progress` | — | `{ data: VideoProgress }`; never writes |
+| `POST /lessons/:id/video/heartbeat` | `{ position }` (seconds, 0–21600, fractions allowed; clamped to the video) | `200 { data: VideoProgress }` |
+
+`VideoProgress` = `{ cycle, segmentCount, coveredSegments, requiredSegments, coverage (0–1),
+watched, resumeAt, lessonState }`. Same access rules as `GET /lessons/:id` (404, `403
+LESSON_LOCKED`); `404 NOT_FOUND` "This lesson has no video." The first heartbeat creates the
+`LessonProgress` row (`VIDEO_IN_PROGRESS`). Credit rules (P4-2, `learning/watch-rules.ts`): the
+player sends a heartbeat every ~10 s and on pause/seek/end; heartbeats < 5 s after the previous
+counted one only move the resume point; a heartbeat credits the segments between the previous
+and current position only if `0 < Δposition ≤ 2 × Δtime + 3 s` and `Δtime ≤ 40 s`. Reaching
+`requiredSegments` (= ⌈requiredCoverage × segmentCount⌉) marks the cycle watched and moves
+the lesson VIDEO_IN_PROGRESS → VIDEO_WATCHED. It never completes the lesson (Phase 5 quiz).
+`resumeAt` is 0 when the last position is within 5 s of the end.
+
+Admin side effect: `DELETE /admin/lessons/:id/video` returns `409 VIDEO_IN_USE` once any
+student has a watch cycle for it (replace it instead).
+
 Planned groups:
-`me/progress`, `video-progress`, `attempts`,
+`me/progress`, `attempts`,
 `leaderboard`, `me/rewards`, `coding-games`.

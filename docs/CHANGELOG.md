@@ -261,3 +261,11 @@
   `403 LESSON_LOCKED` with what to complete first; no answers, questions or provider refs.
 - `lock-rules.ts` (pure, unit-tested).
 - Tests: unit 55/55 (5 new), e2e 157/157 (6 new in `learning`).
+
+## 2026-12-15 — Phase 4 (task 4.3)
+- `POST /lessons/:id/video/heartbeat`, `GET /lessons/:id/video/progress`: server-credited
+  watch segments (P4-2), watched → `VIDEO_WATCHED`, resume position, credited seconds.
+- `learning/watch-rules.ts` (pure, unit-tested), injectable `Clock`.
+- Admin: removing a video students have watched → `409 VIDEO_IN_USE`.
+- Tests: unit 64/64 (9 new), e2e 166/166 (9 new in `video-progress`: seek to end, heartbeat
+  burst, >2× speed, double counting, pauses, per-student, validation, admin 409).
