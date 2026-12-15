@@ -342,3 +342,13 @@
   formula), submission validation, attempt gate, submit effect, attempt order/shuffle — pure
   functions, no DB.
 - `quiz-engine.spec.ts` (16 tests). Unit 80/80.
+
+## 2026-12-15 — Phase 5 (task 5.3)
+- Student quiz API: `GET /lessons/:id/quiz`, `POST /lessons/:id/quiz/attempts` (start or
+  resume), `GET /attempts/:id`, `POST /attempts/:id/submit` — `QuizService`, `SubmitAttemptDto`.
+  Server-side grading; pass completes the lesson; 3rd failure locks (`QUIZ_LOCKED`, next set);
+  failed results hide the key and explanations (P5-4).
+- `test/quiz.e2e-spec.ts` (13 tests): video-first, resume, parallel start → one attempt,
+  double submit → graded once, forged/incomplete answers refused, other students → 404,
+  settings fixed at start, shuffled order kept, admin → 403.
+- Tests: backend e2e 196/196 (20 suites), unit 80/80.

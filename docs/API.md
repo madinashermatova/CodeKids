@@ -342,6 +342,40 @@ streak, missions or ranks yet).
   over published lessons/courses only; `watchMinutes` = video time credited by heartbeats
   (whole minutes), not wall-clock time.
 
+### Student — quiz attempts · `STUDENT` · since 5.3
+
+Every route first checks the lesson like `GET /lessons/:id` (404 unpublished, `403
+LESSON_LOCKED`); a lesson without a quiz → 404. Grading, attempt limits, locking and lesson
+completion happen only here (P5-2…P5-6). Writes hold the student's `LessonProgress` row lock,
+so parallel starts / submits never duplicate (P5-8).
+
+| Route | Response |
+|---|---|
+| `GET /lessons/:id/quiz` | `{ data: QuizStateView }`; never writes |
+| `POST /lessons/:id/quiz/attempts` | **201** `{ data: OpenAttemptView, meta: { resumed: false } }` — a new attempt starts and counts; **200** `{ …, meta: { resumed: true } }` — the open attempt is returned unchanged. `409 VIDEO_NOT_WATCHED` · `409 QUIZ_LOCKED` · `409 QUIZ_PASSED` · `409 QUIZ_EMPTY` |
+| `GET /attempts/:id` | `{ data: OpenAttemptView \| AttemptResultView }` — own attempts only (others → 404) |
+| `POST /attempts/:id/submit` | body `{ answers: [{ questionId, optionIds[] }] }` (every question once, 1–6 options each, unknown fields rejected) → 200 `{ data: AttemptResultView }`. `400 VALIDATION_ERROR` (missing / repeated / unknown question, option of another question, several options on a single-answer question — the attempt stays OPEN) · `409 ATTEMPT_SUBMITTED` · `409 QUIZ_CHANGED` (quiz edited under an open attempt; prevented from 5.5) |
+
+- `QuizStateView` = `{ lessonState, questionCount, passingScore, attemptsPerSet, attemptSet,
+  attemptsUsed, attemptsLeft, canStart, blockedReason (VIDEO_NOT_WATCHED | QUIZ_LOCKED |
+  QUIZ_PASSED | QUIZ_EMPTY | null), openAttemptId, lastAttempt { id, attemptSet,
+  attemptNumber, scorePercent, passed, submittedAt } | null, passedAttemptId }`.
+- `OpenAttemptView` = `{ id, lessonId, status: 'OPEN', attemptSet, attemptNumber,
+  attemptsPerSet, passingScore, startedAt, questions: [{ id, type, multiple, prompt,
+  codeSnippet, codeLanguage, imageUrl, imageAlt, points, options: [{ id, text }] }] }` —
+  in the attempt's stored order (shuffled per attempt if the quiz says so; true/false options
+  never). **No correctness data and no explanations.**
+- `AttemptResultView` = attempt fields + `{ status: 'SUBMITTED', submittedAt, pointsEarned,
+  pointsTotal, scorePercent (floored), passed, lessonState, attemptsLeft, questions: [ question
+  + { selectedOptionIds, answeredCorrectly, pointsAwarded } ] }`. P5-4: only a **passed**
+  attempt adds `options[].correct` and `explanation`; a failed one shows only which questions
+  were wrong.
+- Rules: pass ⇔ `pointsEarned × 100 ≥ passingScore × pointsTotal` (settings copied when the
+  attempt starts); all-or-nothing per question. A pass sets the lesson COMPLETED (next lesson
+  opens). The last failure of a set sets `QUIZ_LOCKED` and `attemptSet + 1`; the rewatch that
+  unlocks it comes in 5.4. If the admin lowers `attemptsPerSet` below what the set already used,
+  the next start locks the quiz.
+
 Planned groups:
-`me/progress`, `attempts`,
+`me/progress`,
 `leaderboard`, `me/rewards`, `coding-games`.

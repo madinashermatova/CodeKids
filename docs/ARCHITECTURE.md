@@ -269,6 +269,9 @@ with the production web server in the deployment phase, with these hosts allowed
   VIDEO_NOT_WATCHED, QUIZ_LOCKED, QUIZ_PASSED, QUIZ_EMPTY), `submitEffect` (COMPLETE_LESSON /
   LOCK_QUIZ / NONE) and `attemptOrder` (shuffle with an injectable random source; true/false
   options keep their order).
+- (5.3) `QuizService` (`backend/src/learning/quiz.service.ts`) loads rows, calls the engine
+  and writes inside one transaction that starts with `SELECT … FROM "LessonProgress" … FOR
+  UPDATE`; the partial unique index (one OPEN attempt) and the `passed` CHECK back it up.
 
 ## 9. Gamification (summary)
 

@@ -1,10 +1,13 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Res } from '@nestjs/common';
+import type { Response } from 'express';
 import { uuidParam } from '../admin/admin-common';
 import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
 import { HeartbeatDto } from './heartbeat.dto';
 import { LearningService } from './learning.service';
+import { SubmitAttemptDto } from './quiz.dto';
+import { QuizService } from './quiz.service';
 import { VideoProgressService } from './video-progress.service';
 
 /** Student catalogue, course outline and lesson (docs/API.md "Student — learning"). */
@@ -14,6 +17,7 @@ export class LearningController {
   constructor(
     private readonly learning: LearningService,
     private readonly progress: VideoProgressService,
+    private readonly quizzes: QuizService,
   ) {}
 
   @Get('me/dashboard')
@@ -45,5 +49,29 @@ export class LearningController {
   @HttpCode(HttpStatus.OK)
   async heartbeat(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Body() body: HeartbeatDto) {
     return { data: await this.progress.heartbeat(user.id, id, body.position) };
+  }
+
+  @Get('lessons/:id/quiz')
+  async quizState(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string) {
+    return { data: await this.quizzes.state(user.id, id) };
+  }
+
+  /** 201 when a new attempt starts (and counts), 200 when the open attempt is resumed. */
+  @Post('lessons/:id/quiz/attempts')
+  async startAttempt(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Res({ passthrough: true }) res: Response) {
+    const { attempt, resumed } = await this.quizzes.start(user.id, id);
+    res.status(resumed ? HttpStatus.OK : HttpStatus.CREATED);
+    return { data: attempt, meta: { resumed } };
+  }
+
+  @Get('attempts/:id')
+  async attempt(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string) {
+    return { data: await this.quizzes.get(user.id, id) };
+  }
+
+  @Post('attempts/:id/submit')
+  @HttpCode(HttpStatus.OK)
+  async submit(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Body() body: SubmitAttemptDto) {
+    return { data: await this.quizzes.submit(user.id, id, body.answers) };
   }
 }
