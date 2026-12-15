@@ -125,16 +125,28 @@ at different positions simply earn no credit.
 Both tables reference `User`, `Lesson` and `Video` with `ON DELETE RESTRICT`: content with
 learning history can only be archived (admin delete of such content returns an error).
 
-## Phase 5 — assessment
+## Phase 5 — quiz attempts (migration `20261215200000_quiz_attempts`, task 5.1)
 
-**QuizAttempt** — `id, studentId, quizId, attemptSet, attemptNumber, startedAt, submittedAt?,
-scorePercent?, passed?`. Unique `(studentId, quizId, attemptSet, attemptNumber)`; check
-`attemptNumber BETWEEN 1 AND attemptsPerSet` enforced in service + DB check on ≥1.
-**QuizAnswer** — `attemptId, questionId (PK), selectedOptionIds (uuid[]), isCorrect`.
+**QuizAttempt** — `id, studentId, lessonId, quizId, attemptSet (≥1), attemptNumber
+(1…attemptsPerSet), status (OPEN | SUBMITTED), passingScore + attemptsPerSet` (quiz settings
+copied at start, P5-3), `questionOrder (uuid[], ≥1)`, `optionOrder (jsonb {questionId:
+optionId[]})`, `pointsEarned?, pointsTotal?, scorePercent?, passed?, startedAt, submittedAt?`.
+- FK `(studentId, lessonId)` → `LessonProgress` (an attempt needs a progress row), FK `quizId`
+  → `Quiz`; both RESTRICT. The service guarantees `quizId` is that lesson's quiz.
+- Unique `(studentId, quizId, attemptSet, attemptNumber)`; partial unique index: at most one
+  `OPEN` attempt per `(studentId, quizId)`.
+- Checks: settings in admin range; number within the set; OPEN ⇒ no result fields;
+  SUBMITTED ⇒ all result fields, `0 ≤ earned ≤ total`, `total ≥ 1`, percent 0–100;
+  **`passed = (earned × 100 ≥ passingScore × total)`** (a failed score can never be stored as
+  passed, spec §17.4); `submittedAt ≥ startedAt`.
 
-Rule: a new attempt set (`attemptSet + 1`) can be opened only if the previous set has
-`attemptsPerSet` failed attempts **and** `VideoWatchCycle(cycle = attemptSet + 1).completedAt`
-is set.
+**QuizAnswer** — PK `(attemptId, questionId)`; `selectedOptionIds (uuid[], ≥1), isCorrect,
+pointsAwarded (0–10, 0 unless correct)`. FK attempt CASCADE (attempts are never deleted),
+question RESTRICT (a question that was answered cannot be deleted; P5-7 adds `QUIZ_IN_USE`).
+
+Rule (service, P5-5): when the last attempt of a set fails, the progress row becomes
+`QUIZ_LOCKED` and `currentAttemptSet` + 1, which is also the next `VideoWatchCycle.cycle`;
+completing that cycle sets `VIDEO_WATCHED` and the new set opens.
 
 ## Phase 6 — gamification
 

@@ -246,8 +246,9 @@ model Quiz {
   createdAt        DateTime @default(now()) @db.Timestamptz(3)
   updatedAt        DateTime @updatedAt @db.Timestamptz(3)
 
-  lesson    Lesson     @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  lesson    Lesson        @relation(fields: [lessonId], references: [id], onDelete: Cascade)
   questions Question[]
+  attempts  QuizAttempt[]
 }
 
 model Question {
@@ -272,6 +273,7 @@ model Question {
 
   quiz    Quiz           @relation(fields: [quizId], references: [id], onDelete: Cascade)
   options AnswerOption[]
+  answers QuizAnswer[]
 
   @@unique([quizId, sortOrder])
   @@index([quizId])
@@ -321,8 +323,9 @@ model LessonProgress {
   completedAt       DateTime?            @db.Timestamptz(3)
   updatedAt         DateTime             @updatedAt @db.Timestamptz(3)
 
-  student User   @relation(fields: [studentId], references: [id], onDelete: Restrict)
-  lesson  Lesson @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  student  User          @relation(fields: [studentId], references: [id], onDelete: Restrict)
+  lesson   Lesson        @relation(fields: [lessonId], references: [id], onDelete: Restrict)
+  attempts QuizAttempt[]
 
   @@id([studentId, lessonId])
   @@index([lessonId])
@@ -354,4 +357,66 @@ model VideoWatchCycle {
 
   @@unique([studentId, videoId, cycle])
   @@index([videoId])
+}
+
+// ── Phase 5 — quiz attempts (decisions P5-1…P5-8) ───────────────────────────────────────
+
+enum QuizAttemptStatus {
+  /// Started and counted (P5-2); resumed with the same questions until submitted.
+  OPEN
+  SUBMITTED
+}
+
+/// One attempt at a lesson quiz. Written only by the quiz service inside a transaction that
+/// holds the student's LessonProgress row lock (P5-8). Attempts are never deleted.
+model QuizAttempt {
+  id             String            @id @default(uuid(7)) @db.Uuid
+  studentId      String            @db.Uuid
+  lessonId       String            @db.Uuid
+  quizId         String            @db.Uuid
+  /// = LessonProgress.currentAttemptSet when started (also the watch cycle that unlocked it).
+  attemptSet     Int               @db.SmallInt
+  /// 1…attemptsPerSet inside the set.
+  attemptNumber  Int               @db.SmallInt
+  status         QuizAttemptStatus @default(OPEN)
+  /// Quiz settings at start (P5-3): later admin changes apply to new attempts only.
+  passingScore   Int               @db.SmallInt
+  attemptsPerSet Int               @db.SmallInt
+  /// Question ids in the order shown to the student.
+  questionOrder  String[]          @db.Uuid
+  /// { questionId: optionId[] } in the order shown (shuffled when the quiz says so).
+  optionOrder    Json
+  /// Results: null while OPEN, set on submit.
+  pointsEarned   Int?              @db.SmallInt
+  pointsTotal    Int?              @db.SmallInt
+  /// floor(pointsEarned × 100 / pointsTotal), for display; `passed` is decided without rounding.
+  scorePercent   Int?              @db.SmallInt
+  passed         Boolean?
+  startedAt      DateTime          @default(now()) @db.Timestamptz(3)
+  submittedAt    DateTime?         @db.Timestamptz(3)
+
+  progress LessonProgress @relation(fields: [studentId, lessonId], references: [studentId, lessonId], onDelete: Restrict)
+  quiz     Quiz           @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  answers  QuizAnswer[]
+
+  @@unique([studentId, quizId, attemptSet, attemptNumber])
+  @@index([quizId])
+  @@index([studentId, lessonId])
+}
+
+/// The student's answer to one question of a submitted attempt, graded by the server.
+model QuizAnswer {
+  attemptId         String   @db.Uuid
+  questionId        String   @db.Uuid
+  /// AnswerOption ids chosen (at least one).
+  selectedOptionIds String[] @db.Uuid
+  /// All-or-nothing: the chosen set equals the correct set (P5-3).
+  isCorrect         Boolean
+  pointsAwarded     Int      @db.SmallInt
+
+  attempt  QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question    @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@id([attemptId, questionId])
+  @@index([questionId])
 }

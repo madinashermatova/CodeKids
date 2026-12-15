@@ -13,7 +13,8 @@ P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 **Phase 4 — Student platform: ✅ done** (approved 2026-12-15 with decisions P4-1…P4-7; accepted
 by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
-**Phase 5 — Quiz engine: ⏸ awaiting approval** (plan presented 2026-12-15).
+**Phase 5 — Quiz engine: 🔄 in progress** (approved 2026-12-15 with decisions P5-1…P5-9).
+Last completed task: 5.1 Quiz attempts migration. Next task: 5.2 Grading and attempt-set rules.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -97,9 +98,39 @@ achievements become "coming soon" cards (no mock data).
 - ✅ 4.8 Admin: student progress on the student page (`GET /admin/students/:id/progress`)
 - ✅ 4.9 Student access tests (every student route swept), docs, Phase 4 report
 
-## Phase 5 — Quiz engine ⬜
+## Phase 5 — Quiz engine 🔄
 Quiz delivery, server grading, 3-attempt sets, 80% pass, rewatch unlock, results and
 explanations, full scenario tests.
+
+Decisions (approved 2026-12-15):
+P5-1 additive migration: `QuizAttempt` (student, quiz, attempt set, attempt number 1…N,
+OPEN/SUBMITTED, stored question/option order, score, passed, timestamps; unique per
+student/quiz/set/number; at most one OPEN attempt per student and quiz) and `QuizAnswer`
+(attempt, question, selected options, correct, points); RESTRICT foreign keys, CHECK
+constraints; SQL shown to the PO before the dev DB · P5-2 starting an attempt counts it;
+an open attempt is resumed with the same questions; no time limit; all questions answered,
+submitted at once; questions sent without `isCorrect`; `shuffleQuestions` shuffles questions
+and options per attempt (order stored) · P5-3 all-or-nothing per question (exact option set),
+weighted by `points`; pass when `earned × 100 ≥ passingScore × total`; quiz settings read at
+attempt start · P5-4 failed attempt shows score and which questions were wrong, no correct
+answers or explanations; after passing everything is shown · P5-5 the Nth failure of a set
+locks the quiz (QUIZ_LOCKED, `currentAttemptSet` + 1 = new watch cycle from 0%); reaching the
+required coverage again → VIDEO_WATCHED → new set · P5-6 passing completes the lesson and
+opens the next; a passed quiz cannot be retaken (409), its result stays viewable; **no XP in
+Phase 5** — Phase 6 adds idempotent XP events with a one-off backfill for completed lessons ·
+P5-7 changing questions of a quiz that has attempts → `409 QUIZ_IN_USE`; settings stay
+editable for new attempts · P5-8 start and submit run in a transaction holding the
+`LessonProgress` row lock; double submit / parallel start → 409, never duplicates · P5-9 the
+Phase 1 quiz components move onto the API; mock server and session removed; dashboard gets a
+real "Quiz success" stat.
+- ✅ 5.1 Quiz attempts migration (QuizAttempt, QuizAnswer); SQL approved by the PO
+- ⬜ 5.2 Grading and attempt-set rules (pure functions + unit tests)
+- ⬜ 5.3 Student quiz API (state, start/resume, submit, result) + integrity tests
+- ⬜ 5.4 Rewatch unlock (new watch cycle → new attempt set) + full-cycle test
+- ⬜ 5.5 Admin: QUIZ_IN_USE guard, quiz results in student progress, average score
+- ⬜ 5.6 Quiz panel on the lesson page (real API)
+- ⬜ 5.7 Quiz success on dashboard/profile; course states; browser check
+- ⬜ 5.8 Full scenario tests, docs, Phase 5 report
 
 ## Phase 6 — Gamification ⬜
 XP ledger, levels, achievements, badges, rewards, daily missions, avatar customisation.

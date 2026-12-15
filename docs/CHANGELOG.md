@@ -329,3 +329,10 @@
   response contains answers, provider refs, hashes, tokens, email or phone.
 - Docs: threat table (ARCHITECTURE §5) extended for Phase 4; README and plan status.
 - Tests: backend e2e 178/178 (18 suites, 7 new), unit 64/64; frontend 145/145.
+
+## 2026-12-15 — Phase 5 approved (P5-1…P5-9); task 5.1
+- Migration `20261215200000_quiz_attempts` (additive): `QuizAttempt`, `QuizAnswer`, enum
+  `QuizAttemptStatus`; one OPEN attempt per student/quiz; DB checks that no attempt exceeds the
+  set size and that `passed` always matches the score. Applied to the dev DB with PO approval.
+- `test/quiz-constraints.e2e-spec.ts` (5 tests); test DB reset includes the new tables.
+- Tests: backend e2e 183/183 (19 suites), unit 64/64.
