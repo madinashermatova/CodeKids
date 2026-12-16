@@ -1,0 +1,65 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: block;
+  max-width: 880px;
+}
+
+.intro {
+  margin: 0 0 var(--ck-space-5);
+}
+
+form {
+  display: grid;
+  gap: var(--ck-space-5);
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  margin-bottom: var(--ck-space-1);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+}
+
+.small {
+  margin: 0 0 var(--ck-space-4);
+  font-size: var(--ck-text-sm);
+}
+
+.fields {
+  display: grid;
+  gap: var(--ck-space-4);
+  grid-template-columns: minmax(0, 1fr);
+
+  @include bp.up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.sum {
+  margin: var(--ck-space-3) 0 0;
+  font-weight: var(--ck-weight-semibold);
+  color: var(--ck-color-success);
+
+  &.bad {
+    color: var(--ck-color-danger);
+  }
+}
+
+.issues {
+  margin: 0;
+  padding-left: var(--ck-space-5);
+  color: var(--ck-color-danger);
+  font-size: var(--ck-text-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-3);
+}

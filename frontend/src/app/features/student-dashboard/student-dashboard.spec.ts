@@ -12,6 +12,7 @@ import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
 import { DASHBOARD_URL, DashboardView } from './dashboard-api';
+import { LEADERBOARD_URL } from '../leaderboard/leaderboard-api';
 import { PROGRESS_URL, StudentProgress } from '../rewards/rewards-api';
 import { DayActivity } from './models/dashboard.models';
 import { StudentDashboard, formatDuration } from './student-dashboard';
@@ -109,8 +110,16 @@ describe('StudentDashboard page', () => {
     expect(el.querySelector('ck-daily-missions ck-badge')?.textContent?.trim()).toBe('1/3 done');
     // Newest earned badge first; locked ones are not "recent".
     expect([...el.querySelectorAll('ck-recent-achievements .title')].map((t) => t.textContent)).toEqual(['Perfect score', 'First steps']);
-    expect(el.querySelector('.soon')?.textContent).toContain('Leaderboard');
-    expect(el.querySelector('.soon')?.textContent).not.toContain('XP & levels');
+    expect(el.querySelector('.soon')?.textContent).toContain('Coding games');
+    expect(el.querySelector('.soon')?.textContent).not.toContain('Leaderboard');
+    // This week's top 3 from GET /leaderboard (Phase 7), plus the student's own row below.
+    const board = http.expectOne((r) => r.url === LEADERBOARD_URL);
+    expect(board.request.params.get('limit')).toBe('3');
+    board.flush({ data: { board: 'WEEK', course: null, from: null, totalRanked: 6, entries: TOP, you: { eligible: true, row: ME, breakdown: null, nextAbove: null }, generatedAt: '2026-12-16T00:00:00Z' } });
+    await fixture.whenStable();
+    const preview = el.querySelector('ck-leaderboard-preview')!;
+    expect(preview.querySelectorAll('li[ckLeaderboardRow]').length).toBe(4);
+    expect(preview.querySelector('li.me')?.textContent).toContain('Aziza K.');
     expect(el.textContent).not.toMatch(/sample data/);
   });
 

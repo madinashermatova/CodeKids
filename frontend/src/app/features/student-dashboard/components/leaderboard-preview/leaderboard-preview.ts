@@ -4,7 +4,7 @@ import { Card } from '../../../../shared/ui';
 import { LeaderboardRow } from '../../../leaderboard/components/leaderboard-row/leaderboard-row';
 import { LeaderboardEntry } from '../../../leaderboard/models/leaderboard.models';
 
-/** Top students this week + the current student's position. Public fields only. */
+/** This week's top 3 + the student's own position (GET /leaderboard, Phase 7). Public fields only. */
 @Component({
   selector: 'ck-leaderboard-preview',
   imports: [RouterLink, Card, LeaderboardRow],
@@ -14,16 +14,24 @@ import { LeaderboardEntry } from '../../../leaderboard/models/leaderboard.models
         <h3>This week's top</h3>
         <a routerLink="/leaderboard" class="see-all">See all</a>
       </div>
-      <ol class="list">
-        @for (e of top(); track e.rank) {
-          <li ckLeaderboardRow [entry]="e"></li>
-        }
-      </ol>
-      @if (currentStudent(); as me) {
-        <div class="gap" aria-hidden="true">···</div>
-        <ol class="list" [attr.start]="me.rank">
-          <li ckLeaderboardRow [entry]="me"></li>
+      @if (top().length === 0) {
+        <p class="ck-muted">No one is on this week's board yet — complete a lesson to be first!</p>
+      } @else {
+        <ol class="list">
+          @for (e of top(); track e.rank) {
+            <li ckLeaderboardRow [entry]="e"></li>
+          }
         </ol>
+        @if (currentStudent(); as me) {
+          @if (me.rank > top().length) {
+            <div class="gap" aria-hidden="true">···</div>
+            <ol class="list" [attr.start]="me.rank">
+              <li ckLeaderboardRow [entry]="me"></li>
+            </ol>
+          }
+        } @else {
+          <p class="ck-muted note">Complete a lesson this week to join the board.</p>
+        }
       }
     </ck-card>
   `,
@@ -50,6 +58,7 @@ import { LeaderboardEntry } from '../../../leaderboard/models/leaderboard.models
       flex-direction: column;
       gap: var(--ck-space-1);
     }
+    .note { margin: var(--ck-space-3) 0 0; font-size: var(--ck-text-sm); }
     .gap {
       text-align: center;
       color: var(--ck-color-border-strong);

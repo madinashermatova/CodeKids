@@ -53,6 +53,10 @@
       <p class="ck-muted" role="status">Loading your XP…</p>
     }
 
+  @if (board(); as b) {
+    <ck-leaderboard-preview [top]="b.entries" [currentStudent]="b.you.row" />
+  }
+
   <section class="soon" aria-labelledby="soon-title">
     <h3 id="soon-title">Coming soon</h3>
     <ul role="list">

@@ -9,7 +9,7 @@ import {
   LucideListChecks,
   LucidePlay,
   LucideRefreshCw,
-  LucideTrophy,
+  LucideGamepad2,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
@@ -17,7 +17,10 @@ import { CurrentIdentity } from '../../core/auth';
 import { Button, Card, StatTile } from '../../shared/ui';
 import { LevelCard } from '../rewards/level-card';
 import { ProgressApi, StudentProgress } from '../rewards/rewards-api';
+import { LeaderboardApi } from '../leaderboard/leaderboard-api';
+import { LeaderboardView } from '../leaderboard/models/leaderboard.models';
 import { ContinueLearning } from './components/continue-learning/continue-learning';
+import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard-preview';
 import { DailyMissions } from './components/daily-missions/daily-missions';
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
@@ -45,7 +48,7 @@ export function formatDuration(totalMinutes: number): string {
  */
 @Component({
   selector: 'ck-student-dashboard',
-  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements, LeaderboardPreview],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -53,12 +56,14 @@ export function formatDuration(totalMinutes: number): string {
 export class StudentDashboard {
   private readonly api = inject(DashboardApi);
   private readonly progressApi = inject(ProgressApi);
+  private readonly leaderboardApi = inject(LeaderboardApi);
   protected readonly identity = inject(CurrentIdentity).identity;
 
   protected readonly data = signal<DashboardView | null>(null);
   protected readonly error = signal<string | null>(null);
   protected readonly progress = signal<StudentProgress | null>(null);
   protected readonly progressError = signal(false);
+  protected readonly board = signal<LeaderboardView | null>(null);
 
   protected readonly icons = {
     lessons: LucideBookOpen,
@@ -70,7 +75,7 @@ export class StudentDashboard {
     retry: LucideRefreshCw,
   };
 
-  protected readonly comingSoon = [{ icon: LucideTrophy, title: 'Leaderboard', text: 'See how you rank with other CodeKids.' }] as const;
+  protected readonly comingSoon = [{ icon: LucideGamepad2, title: 'Coding games', text: 'Solve puzzles by snapping code blocks together.' }] as const;
 
   protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
   protected readonly quizHint = quizHint;
@@ -92,6 +97,8 @@ export class StudentDashboard {
     this.error.set(null);
     this.progressError.set(false);
     this.subs.add(this.progressApi.get().subscribe({ next: (p) => this.progress.set(p), error: () => this.progressError.set(true) }));
+    // The preview is optional: if it fails the card is simply not shown.
+    this.subs.add(this.leaderboardApi.get('WEEK', null, 3).subscribe({ next: (b) => this.board.set(b), error: () => this.board.set(null) }));
     this.subs.add(
       this.api.get().subscribe({
         next: (d) => this.data.set(d),

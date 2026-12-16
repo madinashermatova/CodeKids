@@ -545,3 +545,12 @@
   dashboard fixtures updated), build OK. Browser check (test DB): course completed through the
   API → week board "656 pts", breakdown 93/40/33/100 % matching a hand calculation; course
   board 773 pts without the badges part; 375 px without overflow.
+
+## 2026-12-16 — Phase 7 (task 7.6)
+- Student dashboard: "This week's top" preview on `GET /leaderboard?limit=3` (own row when
+  lower, empty and not-ranked texts); "Coming soon" now lists only coding games.
+- Admin: `/admin/ranking` "Ranking settings" screen (`RankingApi`, live totals and checks,
+  save/undo, server problems), nav item "Ranking".
+- Tests: frontend 147/147 (new admin `ranking.spec.ts`, 4 tests; dashboard spec covers the
+  preview), build OK. Browser check of these two screens is deferred to 7.7 so the shared
+  backend on port 3000 is not switched to the test DB while the PO is working.

@@ -1,0 +1,53 @@
+@if (loadError(); as err) {
+  <div class="ck-notice error" role="alert">
+    <div>
+      <p>{{ err }}</p>
+      <button ckButton size="sm" variant="secondary" type="button" (click)="load()">Try again</button>
+    </div>
+  </div>
+} @else if (saved()) {
+  <p class="intro ck-muted">
+    The Learning Score (0–1000) orders every leaderboard. Changes apply to all boards at once and
+    are recorded in the audit log.
+  </p>
+  @if (problem(); as p) { <ck-problem-notice [problem]="p" /> }
+  @if (message(); as m) { <p class="ck-notice success" role="status">{{ m }}</p> }
+
+  <form (submit)="$event.preventDefault(); save()">
+    @for (g of groups; track g.title) {
+      <ck-card padding="lg" class="group">
+        <fieldset>
+          <legend>{{ g.title }}</legend>
+          <p class="ck-muted small">{{ g.hint }}</p>
+          <div class="fields">
+            @for (d of g.fields; track d.field) {
+              <div class="ck-field">
+                <label class="ck-label" [for]="'rk-' + d.field">{{ d.label }}</label>
+                <input class="ck-input ck-num" type="number" [id]="'rk-' + d.field" [min]="d.min" [max]="d.max" step="1"
+                  [value]="values()[d.field]" (input)="set(d.field, $any($event.target).value)" />
+              </div>
+            }
+          </div>
+          @if (g.sum === 'main') {
+            <p class="sum ck-num" [class.bad]="mainSum() !== 100">Total {{ mainSum() }} %</p>
+          } @else if (g.sum === 'course') {
+            <p class="sum ck-num" [class.bad]="courseSum() !== 100">Total {{ courseSum() }} %</p>
+          }
+        </fieldset>
+      </ck-card>
+    }
+
+    @if (issues().length) {
+      <ul class="issues" role="alert">
+        @for (i of issues(); track i) { <li>{{ i }}</li> }
+      </ul>
+    }
+
+    <div class="actions">
+      <button ckButton type="submit" [disabled]="busy() || !dirty() || issues().length > 0">Save settings</button>
+      <button ckButton variant="ghost" type="button" [disabled]="busy() || !dirty()" (click)="reset()">Undo changes</button>
+    </div>
+  </form>
+} @else {
+  <p class="ck-muted" role="status">Loading settings…</p>
+}

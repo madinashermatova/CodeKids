@@ -129,7 +129,9 @@ card; stats row: lessons completed, videos watched, watch time, courses started 
 level pill, total XP, progress bar, "n XP to Level n+1" / "Top level reached"), "Daily
 missions" (3 rows with icon, title, "+10 XP" chip, "Done for today"/"Not done yet", n/3 badge,
 "New missions every day at midnight (Tashkent time)"), "Recent achievements" (3 newest earned
-medals, "All rewards" link) and the dashed "Coming soon" card (leaderboard only). Below 1280px
+medals, "All rewards" link), "This week's top" (since 7.6: top 3 from `GET /leaderboard`, the
+student's own row after a "···" gap when lower, or "Complete a lesson this week to join the
+board"; hidden if the request fails) and the dashed "Coming soon" card (coding games only). Below 1280px
 everything stacks. Loading text and error alerts (the side column fails on its own). No sample
 data. The prototype widgets still waiting for APIs (weekly activity, leaderboard preview, games
 promo) stay in `components/` with their tests, unused.
@@ -289,6 +291,16 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
 Admin student progress (since 6.7): the stats list adds "Level n · X XP" and "Missions today
 n/3", and a "Badges" row shows earned medals (36px) with titles, or "None yet". The admin
 dashboard's "Learning statistics" card adds "XP earned" and "Badges earned".
+
+## Admin ranking settings (task 7.6)
+
+Route `/admin/ranking`, nav item "Ranking" (trophy icon). Four cards (fieldsets): board weights
+(4 inputs + live "Total n %", red when not 100), course weights (3 + total), progress targets
+(2), quiz quality factors (4). Number inputs in a 2-column grid from md. Problems the admin can
+fix are listed under the cards while typing (ranges, sums, "must not reward more attempts").
+"Save settings" is enabled only for a valid change; "Undo changes" restores the saved values.
+Server refusals show in a problem notice; success: "Saved. Leaderboards use the new settings
+now." The intro says every board changes at once and the change is audited.
 
 ## Admin quiz editor (task 3.9)
 
