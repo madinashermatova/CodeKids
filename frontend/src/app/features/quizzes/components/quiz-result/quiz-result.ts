@@ -7,8 +7,12 @@ import {
   LucideDynamicIcon,
   LucideRefreshCw,
   LucideRotateCcw,
+  LucideSparkles,
+  LucideZap,
 } from '@lucide/angular';
 import { Button } from '../../../../shared/ui';
+import { AchievementMedal } from '../../../rewards/achievement-medal';
+import { XP_SOURCE_LABEL, XpSource } from '../../../rewards/rewards-api';
 import { AttemptResult, ResultQuestion } from '../../quiz-api';
 
 /**
@@ -17,7 +21,7 @@ import { AttemptResult, ResultQuestion } from '../../quiz-api';
  */
 @Component({
   selector: 'ck-quiz-result',
-  imports: [LucideDynamicIcon, Button],
+  imports: [LucideDynamicIcon, Button, AchievementMedal],
   templateUrl: './quiz-result.html',
   styleUrl: './quiz-result.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -39,7 +43,23 @@ export class QuizResult {
     rewatch: LucideRotateCcw,
     next: LucideArrowRight,
     back: LucideArrowLeft,
+    xp: LucideZap,
+    up: LucideSparkles,
   };
+  protected readonly sourceLabel = XP_SOURCE_LABEL;
+  /** XP lines grouped by source ("Daily mission ×2 +20"), in the server's order. */
+  protected readonly xpLines = computed(() => {
+    const lines = new Map<XpSource, { source: XpSource; count: number; amount: number }>();
+    for (const i of this.result().rewards?.items ?? []) {
+      const line = lines.get(i.source) ?? { source: i.source, count: 0, amount: 0 };
+      lines.set(i.source, { ...line, count: line.count + 1, amount: line.amount + i.amount });
+    }
+    return [...lines.values()];
+  });
+  protected readonly leveledUp = computed(() => {
+    const r = this.result().rewards;
+    return !!r && r.level.level > r.levelBefore;
+  });
 
   protected readonly correctCount = computed(() => this.result().questions.filter((q) => q.answeredCorrectly).length);
   protected readonly locked = computed(() => this.result().lessonState === 'QUIZ_LOCKED');

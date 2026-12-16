@@ -1,14 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideDynamicIcon, LucideIconInput } from '@lucide/angular';
 import { Card } from '../../../../shared/ui';
-import { ACHIEVEMENT_ICONS } from '../../dashboard-icons';
-import { AchievementCode, RecentAchievement } from '../../models/dashboard.models';
+import { timeAgo } from '../../../../shared/format/time-ago';
+import { AchievementMedal } from '../../../rewards/achievement-medal';
+import { StudentProgress } from '../../../rewards/rewards-api';
 
-/** Recently earned badges as 3D-style medallions (CSS gradients, original artwork). */
+/** The latest earned badges (GET /me/progress), newest first. */
 @Component({
   selector: 'ck-recent-achievements',
-  imports: [RouterLink, LucideDynamicIcon, Card],
+  imports: [RouterLink, Card, AchievementMedal],
   template: `
     <ck-card class="card">
       <div class="head">
@@ -16,16 +16,14 @@ import { AchievementCode, RecentAchievement } from '../../models/dashboard.model
         <a routerLink="/rewards" class="see-all">All rewards</a>
       </div>
       @if (items().length === 0) {
-        <p class="ck-muted empty">Finish your first lesson to earn your first badge!</p>
+        <p class="ck-muted empty">Watch your first lesson video to earn your first badge!</p>
       } @else {
         <ul class="grid">
           @for (a of items(); track a.code) {
             <li class="item">
-              <span class="medal" [class]="'tier-' + a.tier" aria-hidden="true">
-                <svg [lucideIcon]="iconFor(a.code)" [size]="28" [strokeWidth]="2.25" />
-              </span>
+              <ck-achievement-medal [achievement]="a" />
               <span class="title">{{ a.title }}</span>
-              <span class="when">{{ a.earnedLabel }}</span>
+              <span class="when">{{ ago(a.earnedAt!) }}</span>
             </li>
           }
         </ul>
@@ -36,9 +34,16 @@ import { AchievementCode, RecentAchievement } from '../../models/dashboard.model
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RecentAchievements {
-  readonly items = input.required<readonly RecentAchievement[]>();
+  readonly achievements = input.required<StudentProgress['achievements']>();
+  readonly limit = input(4);
 
-  protected iconFor(code: AchievementCode): LucideIconInput {
-    return ACHIEVEMENT_ICONS[code];
+  protected readonly items = computed(() =>
+    this.achievements()
+      .filter((a) => a.earnedAt)
+      .sort((a, b) => b.earnedAt!.localeCompare(a.earnedAt!))
+      .slice(0, this.limit()),
+  );
+  protected ago(iso: string): string {
+    return timeAgo(iso);
   }
 }

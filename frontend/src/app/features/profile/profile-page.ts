@@ -16,6 +16,9 @@ import { ApiError } from '../../core/api/api-error';
 import { AuthApi, CurrentIdentity } from '../../core/auth';
 import { Avatar, CK_AVATAR_THEMES, Card, CkAvatarTheme, ProgressBar, StatTile } from '../../shared/ui';
 import { CourseCard, LearningApi } from '../courses/learning-api';
+import { AchievementMedal } from '../rewards/achievement-medal';
+import { LevelCard } from '../rewards/level-card';
+import { ProgressApi, StudentProgress } from '../rewards/rewards-api';
 import { DashboardApi, DashboardView } from '../student-dashboard/dashboard-api';
 import { formatDuration, quizHint } from '../student-dashboard/student-dashboard';
 
@@ -25,7 +28,7 @@ import { formatDuration, quizHint } from '../student-dashboard/student-dashboard
  */
 @Component({
   selector: 'ck-profile-page',
-  imports: [RouterLink, LucideDynamicIcon, Avatar, Card, ProgressBar, StatTile],
+  imports: [RouterLink, LucideDynamicIcon, Avatar, Card, ProgressBar, StatTile, LevelCard, AchievementMedal],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +37,7 @@ export class ProfilePage {
   private readonly auth = inject(AuthApi);
   private readonly identityService = inject(CurrentIdentity);
   private readonly dashboardApi = inject(DashboardApi);
+  private readonly progressApi = inject(ProgressApi);
   private readonly learning = inject(LearningApi);
 
   protected readonly themes = CK_AVATAR_THEMES;
@@ -67,11 +71,15 @@ export class ProfilePage {
   protected readonly started = computed(() => (this.courses() ?? []).filter((c) => c.started));
   protected readonly watchTime = computed(() => formatDuration(this.stats()?.watchMinutes ?? 0));
   protected readonly quizHint = quizHint;
+  protected readonly progress = signal<StudentProgress | null>(null);
+  protected readonly progressError = signal(false);
+  protected readonly earned = computed(() => (this.progress()?.achievements ?? []).filter((a) => a.earnedAt));
 
   private readonly subs = new Subscription();
 
   constructor() {
     this.subs.add(this.dashboardApi.get().subscribe({ next: (d) => this.stats.set(d.stats), error: () => this.loadError.set(true) }));
+    this.subs.add(this.progressApi.get().subscribe({ next: (p) => this.progress.set(p), error: () => this.progressError.set(true) }));
     this.subs.add(this.learning.catalog().subscribe({ next: (c) => this.courses.set(c), error: () => this.loadError.set(true) }));
     inject(DestroyRef).onDestroy(() => this.subs.unsubscribe());
   }

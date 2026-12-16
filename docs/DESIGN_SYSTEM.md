@@ -125,14 +125,32 @@ Global helpers (`_base.scss`): `.ck-icon-btn` (44px square icon button, needs `a
 (continue-learning card — "Start learning"/"Continue learning", lesson n · title, course
 progress, Start/Continue button to `/lessons/:id`; or an "All caught up!" / "No lessons yet"
 card; stats row: lessons completed, videos watched, watch time, courses started + completed, quizzes passed with average score — 5.7)
-+ side column "Coming soon" (dashed card: XP & levels, daily missions, leaderboard,
-achievements). Below 1280px everything stacks. Loading text and an error alert with retry.
-No sample data on the page (P4-7). The prototype widgets (weekly activity, daily missions,
-leaderboard preview, achievements, games promo) stay in `components/` with their tests, unused,
-until their APIs exist; mission/achievement codes map to icons in `dashboard-icons.ts`.
++ side column (since 6.6, from `GET /me/progress`): "My level" card (`ck-level-card`: yellow
+level pill, total XP, progress bar, "n XP to Level n+1" / "Top level reached"), "Daily
+missions" (3 rows with icon, title, "+10 XP" chip, "Done for today"/"Not done yet", n/3 badge,
+"New missions every day at midnight (Tashkent time)"), "Recent achievements" (3 newest earned
+medals, "All rewards" link) and the dashed "Coming soon" card (leaderboard only). Below 1280px
+everything stacks. Loading text and error alerts (the side column fails on its own). No sample
+data. The prototype widgets still waiting for APIs (weekly activity, leaderboard preview, games
+promo) stay in `components/` with their tests, unused.
 
-Reward visuals: achievement medallions are CSS-gradient discs by tier (gold, silver, bronze,
-special = violet→cyan); podium ranks use gold/silver/bronze fills with navy text.
+Reward visuals: achievement medallions (`features/rewards/achievement-medal`) are CSS-gradient
+discs by tier (gold, silver, bronze), the server's Lucide icon inside; a locked badge is a grey
+disc with a lock and "locked" for screen readers. Podium ranks use gold/silver/bronze fills with
+navy text.
+
+## Screen — Rewards (real API since task 6.6)
+
+`features/rewards/rewards-page`, route `/rewards`, `GET /me/progress`. ≥1280px two columns:
+main "Badges · n of 8" — every achievement as a bordered row (medal, title, description,
+"Tier · +XP · earned 2 days ago" or "· locked"), 2 per row from md; side: "My level"
+(`ck-level-card`), "Daily missions", "Recent XP" (latest 10: "Badge: …", "Mission: …",
+"Lesson completed"… with time ago and "+n"). Loading text; error alert with retry.
+
+**Quiz result rewards** (since 6.6): under the score, a warm yellow panel — "+n XP", "Level up!
+You reached Level n." when the level rose, XP lines grouped by source ("Daily mission ×2 +20"),
+and each new badge as a 48px medal with title and description. Shown only when the response
+earned XP.
 
 ## Screen 2 — Video Lesson (real API since task 4.5)
 
@@ -178,8 +196,10 @@ lesson info, quiz card, previous/next; side: module outline). Below `xl` everyth
   shows immediately, rolls back with an alert if the server refuses; "Avatar saved!" in a
   status line. The top-bar avatar updates too (CurrentIdentity).
 - **My learning** — five stat tiles (incl. "Quizzes passed", 5.7) (from `GET /me/dashboard`) and the started courses with
-  progress bars linking to the course page (from `GET /courses`); "Levels, badges and
-  certificates are coming soon."
+  progress bars linking to the course page (from `GET /courses`); "Avatar accessories are
+  coming soon."
+- **Level and badges** (since 6.6, under the who card) — `ck-level-card`, earned badges as 48px
+  medals with titles (or "No badges yet…"), "See all rewards" link.
 - The theme list lives in `shared/ui/avatar/avatar-themes.ts` (plain data, so `core/auth` can
   use it without pulling UI components into the initial bundle).
 

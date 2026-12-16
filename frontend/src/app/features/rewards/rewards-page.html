@@ -1,0 +1,55 @@
+@if (error(); as message) {
+  <div class="ck-notice error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="18" />
+    <span class="grow">{{ message }}</span>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+  </div>
+} @else if (data(); as d) {
+  <div class="layout">
+    <div class="main">
+      <ck-card padding="lg">
+        <h2>Badges <span class="ck-muted ck-num">· {{ earnedCount() }} of {{ d.achievements.length }}</span></h2>
+        <ul class="badges">
+          @for (a of d.achievements; track a.code) {
+            <li [class.locked]="!a.earnedAt">
+              <ck-achievement-medal [achievement]="a" [earned]="!!a.earnedAt" />
+              <div class="text">
+                <p class="title">{{ a.title }}</p>
+                <p class="desc">{{ a.description }}</p>
+                <p class="meta ck-num">
+                  {{ tierLabel[a.tier] }} · +{{ a.xp }} XP
+                  @if (a.earnedAt) { · earned {{ ago(a.earnedAt) }} } @else { · locked }
+                </p>
+              </div>
+            </li>
+          }
+        </ul>
+      </ck-card>
+    </div>
+
+    <aside class="side">
+      <ck-card padding="lg">
+        <h2>My level</h2>
+        <ck-level-card [level]="d.level" />
+      </ck-card>
+      <ck-daily-missions [missions]="d.missions.items" />
+      <ck-card padding="lg">
+        <h2>Recent XP</h2>
+        @if (d.recentXp.length === 0) {
+          <p class="ck-muted">No XP yet. Watch a lesson video and take its quiz to earn your first points.</p>
+        } @else {
+          <ul class="xp">
+            @for (x of d.recentXp; track $index) {
+              <li>
+                <span>{{ xpLabel(x) }}<span class="ck-muted when">{{ ago(x.createdAt) }}</span></span>
+                <strong class="ck-num">+{{ x.amount }}</strong>
+              </li>
+            }
+          </ul>
+        }
+      </ck-card>
+    </aside>
+  </div>
+} @else {
+  <p class="ck-muted" role="status">Loading your rewards…</p>
+}

@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { API_BASE, ApiResponse } from '../../core/api/api';
 import type { LessonState } from '../courses/learning-api';
+import type { RewardSummary } from '../rewards/rewards-api';
 
 // Shapes of the student quiz API (docs/API.md "Student — quiz attempts", task 5.3).
 // Questions never carry correctness data; grading, limits and locking happen on the server.
@@ -82,6 +83,8 @@ export interface AttemptResult extends AttemptBase {
   readonly lessonState: LessonState;
   readonly attemptsLeft: number;
   readonly questions: readonly ResultQuestion[];
+  /** XP, missions and badges this submission earned (Phase 6); null when re-read. */
+  readonly rewards: RewardSummary | null;
 }
 
 export type Attempt = OpenAttempt | AttemptResult;

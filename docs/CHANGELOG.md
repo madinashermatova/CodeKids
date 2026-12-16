@@ -460,3 +460,19 @@
 - Fix while testing: the script loads `reflect-metadata` first (as `main.ts` does), otherwise
   env validation cannot convert `PORT` to a number.
 - Tests: backend e2e 227/227 (25 suites), unit 92/92.
+
+## 2026-12-16 — Phase 6 (task 6.6)
+- `features/rewards/`: `ProgressApi` + models (`rewards-api.ts`, server icon names → Lucide),
+  `ck-level-card`, `ck-achievement-medal` (tiers, locked state), Rewards page on `/rewards`
+  (was "coming soon").
+- Quiz result: "+XP", "Level up!", XP lines grouped by source, new badges.
+- Dashboard side column: level, daily missions, recent achievements (prototype widgets moved
+  onto the real API); "Coming soon" keeps only the leaderboard. Prototype mission/achievement
+  models and `dashboard-icons.ts` removed.
+- Profile: level and earned badges; "Avatar accessories are coming soon."
+- `timeAgo` moved to `shared/format/time-ago.ts` (admin re-exports it) so student pages do not
+  import admin code.
+- Tests: frontend 147/147 (new `rewards.spec.ts`; dashboard and quiz specs updated), build OK
+  with no budget warning. Browser check (test DB): first-try pass → +240 XP, Level up to 2,
+  4 badges; dashboard, Rewards and profile show the same data; 800 px and 1440 px, no
+  horizontal overflow.

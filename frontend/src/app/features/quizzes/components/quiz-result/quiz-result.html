@@ -25,6 +25,29 @@
   </div>
 </div>
 
+@if (r.rewards; as rw) {
+  @if (rw.xpAwarded > 0) {
+    <section class="rewards" aria-label="Rewards">
+      <p class="xp-total ck-num"><svg [lucideIcon]="icons.xp" [size]="18" /> +{{ rw.xpAwarded }} XP</p>
+      @if (leveledUp()) {
+        <p class="level-up" role="status"><svg [lucideIcon]="icons.up" [size]="18" /> Level up! You reached Level {{ rw.level.level }}.</p>
+      }
+      <ul class="xp-items">
+        @for (i of xpLines(); track i.source) {
+          <li class="ck-num"><span>{{ sourceLabel[i.source] }}@if (i.count > 1) { ×{{ i.count }}}</span><span>+{{ i.amount }}</span></li>
+        }
+      </ul>
+      @if (rw.achievements.length) {
+        <ul class="badges" aria-label="New badges">
+          @for (a of rw.achievements; track a.code) {
+            <li><ck-achievement-medal [achievement]="a" [size]="48" /><span><strong>{{ a.title }}</strong> {{ a.description }}</span></li>
+          }
+        </ul>
+      }
+    </section>
+  }
+}
+
 <h4 class="review-title">Review</h4>
 <ol class="review">
   @for (q of r.questions; track q.id; let i = $index) {

@@ -11,13 +11,13 @@
   grid-template-areas:
     'hero'
     'main'
-    'soon';
+    'side';
 
   @include bp.up(xl) {
     grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
     grid-template-areas:
       'hero hero'
-      'main soon';
+      'main side';
     align-items: start;
   }
 }
@@ -59,8 +59,18 @@
   }
 }
 
+.side {
+  grid-area: side;
+  display: grid;
+  gap: var(--ck-space-6);
+}
+
+.level-title {
+  margin: 0 0 var(--ck-space-4);
+  font-size: var(--ck-text-lg);
+}
+
 .soon {
-  grid-area: soon;
   padding: var(--ck-space-5) var(--ck-space-6);
   border: 1px dashed var(--ck-color-border-strong);
   border-radius: var(--ck-radius-card);

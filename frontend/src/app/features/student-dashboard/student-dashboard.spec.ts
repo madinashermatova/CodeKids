@@ -12,7 +12,8 @@ import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
 import { DASHBOARD_URL, DashboardView } from './dashboard-api';
-import { DailyMission, DayActivity, RecentAchievement } from './models/dashboard.models';
+import { PROGRESS_URL, StudentProgress } from '../rewards/rewards-api';
+import { DayActivity } from './models/dashboard.models';
 import { StudentDashboard, formatDuration } from './student-dashboard';
 
 // Test fixtures for the widgets kept for later phases (not shown on the page since 4.6).
@@ -22,10 +23,24 @@ const TOP: LeaderboardEntry[] = [
   { rank: 3, displayName: 'Bekzod A.', avatarTheme: 'dragon', level: 8, xp: 710, isCurrentStudent: false },
 ];
 const ME: LeaderboardEntry = { rank: 6, displayName: 'Aziza K.', avatarTheme: 'fox', level: 7, xp: 540, isCurrentStudent: true };
-const MEDALS: RecentAchievement[] = [
-  { code: 'quiz-ace', title: 'Quiz Ace', tier: 'gold', earnedLabel: 'Today' },
-  { code: 'streak', title: '5-Day Streak', tier: 'silver', earnedLabel: 'Yesterday' },
-];
+// GET /me/progress shape (docs/API.md), served by HttpTestingController — not UI sample data.
+const PROGRESS: StudentProgress = {
+  level: { level: 2, totalXp: 180, levelStartXp: 100, nextLevelXp: 250, progress: 0.533 },
+  achievements: [
+    { code: 'FIRST_LESSON', title: 'First steps', description: 'Watch your first lesson video.', icon: 'footprints', tier: 'BRONZE', xp: 25, earnedAt: '2026-12-15T10:00:00Z' },
+    { code: 'PERFECT_SCORE', title: 'Perfect score', description: 'Score 100% on a quiz.', icon: 'star', tier: 'SILVER', xp: 50, earnedAt: '2026-12-16T10:00:00Z' },
+    { code: 'COURSE_COMPLETE', title: 'Course champion', description: 'Complete a whole course.', icon: 'trophy', tier: 'GOLD', xp: 100, earnedAt: null },
+  ],
+  missions: {
+    day: '2026-12-16',
+    items: [
+      { code: 'WATCH_VIDEO', title: 'Watch a lesson video to the end', icon: 'circle-play', xp: 10, completed: true },
+      { code: 'TAKE_QUIZ', title: 'Take a quiz', icon: 'list-checks', xp: 10, completed: false },
+      { code: 'COMPLETE_LESSON', title: 'Complete a lesson', icon: 'circle-check-big', xp: 10, completed: false },
+    ],
+  },
+  recentXp: [],
+};
 
 async function mount<T>(type: new () => T) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -87,8 +102,16 @@ describe('StudentDashboard page', () => {
     expect(stats[2]).toContain('1h 15m');
     expect(stats[4]).toContain('Quizzes passed');
     expect(stats[4]).toContain('avg 66.7% · 3 attempts');
-    expect(el.querySelector('.soon')?.textContent).toContain('XP & levels');
-    expect(el.textContent).not.toMatch(/sample data|Level \d/);
+    http.expectOne(PROGRESS_URL).flush({ data: PROGRESS });
+    await fixture.whenStable();
+    expect(el.querySelector('ck-level-card')?.textContent).toContain('Level 2');
+    expect(el.querySelector('ck-level-card')?.textContent).toContain('70 XP to Level 3');
+    expect(el.querySelector('ck-daily-missions ck-badge')?.textContent?.trim()).toBe('1/3 done');
+    // Newest earned badge first; locked ones are not "recent".
+    expect([...el.querySelectorAll('ck-recent-achievements .title')].map((t) => t.textContent)).toEqual(['Perfect score', 'First steps']);
+    expect(el.querySelector('.soon')?.textContent).toContain('Leaderboard');
+    expect(el.querySelector('.soon')?.textContent).not.toContain('XP & levels');
+    expect(el.textContent).not.toMatch(/sample data/);
   });
 
   it('offers to start a course that has not been started', async () => {
@@ -137,11 +160,7 @@ describe('DashboardHero', () => {
 });
 
 describe('DailyMissions', () => {
-  const missions: DailyMission[] = [
-    { code: 'complete-lesson', title: 'Complete 1 lesson', progress: 1, target: 1, xpReward: 20 },
-    { code: 'pass-quiz', title: 'Pass 1 quiz', progress: 0, target: 1, xpReward: 30 },
-    { code: 'earn-xp', title: 'Earn 100 XP', progress: 150, target: 100, xpReward: 25 },
-  ];
+  const missions = PROGRESS.missions.items.map((m, i) => ({ ...m, completed: i !== 1 }));
 
   @Component({ imports: [DailyMissions], template: `<ck-daily-missions [missions]="missions" />` })
   class Host {
@@ -152,7 +171,8 @@ describe('DailyMissions', () => {
     const { el } = await mount(Host);
     expect(el.querySelector('ck-badge')?.textContent?.trim()).toBe('2/3 done');
     expect(el.querySelectorAll('.mission.done').length).toBe(2);
-    expect(el.querySelector('.mission:not(.done) .title')?.textContent).toBe('Pass 1 quiz');
+    expect(el.querySelector('.mission:not(.done) .title')?.textContent).toBe('Take a quiz');
+    expect(el.querySelector('.mission .xp')?.textContent).toContain('+10 XP');
   });
 });
 
@@ -206,19 +226,19 @@ describe('LeaderboardPreview', () => {
 });
 
 describe('RecentAchievements', () => {
-  @Component({ imports: [RecentAchievements], template: `<ck-recent-achievements [items]="items()" />` })
+  @Component({ imports: [RecentAchievements], template: `<ck-recent-achievements [achievements]="items()" />` })
   class Host {
-    readonly items = signal<RecentAchievement[]>([]);
+    readonly items = signal<StudentProgress['achievements']>(PROGRESS.achievements.map((a) => ({ ...a, earnedAt: null })));
   }
 
   it('shows an encouraging empty state, then the medals', async () => {
     const { fixture, el } = await mount(Host);
     expect(el.querySelector('.empty')?.textContent).toContain('first badge');
 
-    fixture.componentInstance.items.set(MEDALS);
+    fixture.componentInstance.items.set(PROGRESS.achievements.map((a) => ({ ...a, earnedAt: '2026-12-16T09:00:00Z' })));
     await fixture.whenStable();
     expect(el.querySelector('.empty')).toBeNull();
-    expect(el.querySelectorAll('.medal').length).toBe(MEDALS.length);
+    expect(el.querySelectorAll('.medal').length).toBe(3);
     expect(el.querySelector('.medal.tier-gold')).not.toBeNull();
   });
 });

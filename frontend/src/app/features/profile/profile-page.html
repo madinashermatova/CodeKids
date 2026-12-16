@@ -13,6 +13,27 @@
     </p>
   </ck-card>
 
+  <ck-card padding="lg" class="rewards">
+    <h3>Level and badges</h3>
+    @if (progress(); as p) {
+      <ck-level-card [level]="p.level" />
+      @if (earned().length) {
+        <ul class="badges" aria-label="My badges">
+          @for (a of earned(); track a.code) {
+            <li [title]="a.title"><ck-achievement-medal [achievement]="a" [size]="48" /><span>{{ a.title }}</span></li>
+          }
+        </ul>
+      } @else {
+        <p class="ck-muted">No badges yet — watch your first lesson video to earn one.</p>
+      }
+      <a routerLink="/rewards" class="all">See all rewards</a>
+    } @else if (progressError()) {
+      <p class="ck-notice error" role="alert">Could not load your level and badges.</p>
+    } @else {
+      <p class="ck-muted" role="status">Loading…</p>
+    }
+  </ck-card>
+
   <ck-card padding="lg">
     <h3 id="avatar-title">Choose your avatar</h3>
     <div class="avatars" role="radiogroup" aria-labelledby="avatar-title">
@@ -70,6 +91,6 @@
         <p class="ck-muted">You have not started a course yet. <a routerLink="/courses">Find one to start</a>.</p>
       }
     }
-    <p class="ck-muted soon">Levels, badges and certificates are coming soon.</p>
+    <p class="ck-muted soon">Avatar accessories are coming soon.</p>
   </section>
 </div>

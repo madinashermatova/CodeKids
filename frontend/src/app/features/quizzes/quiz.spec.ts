@@ -56,7 +56,7 @@ const OPEN: OpenAttempt = {
 const result = (over: Partial<AttemptResult>): AttemptResult => ({
   id: 'at-1', lessonId: 'l-1', status: 'SUBMITTED', attemptSet: 1, attemptNumber: 1, attemptsPerSet: 3, passingScore: 80,
   startedAt: '2026-12-16T10:00:00Z', submittedAt: '2026-12-16T10:02:00Z', pointsEarned: 1, pointsTotal: 2, scorePercent: 50, passed: false,
-  lessonState: 'VIDEO_WATCHED', attemptsLeft: 2,
+  lessonState: 'VIDEO_WATCHED', attemptsLeft: 2, rewards: null,
   questions: [
     { ...Q('q1'), selectedOptionIds: ['q1a'], answeredCorrectly: true, pointsAwarded: 1 },
     { ...Q('q2', true), selectedOptionIds: ['q2b'], answeredCorrectly: false, pointsAwarded: 0 },
@@ -142,6 +142,14 @@ describe('Lesson quiz (real API)', () => {
     const req = await takeAttempt(t);
     const passed = result({
       passed: true, scorePercent: 100, pointsEarned: 2, lessonState: 'COMPLETED', attemptsLeft: 0,
+      rewards: {
+        xpAwarded: 105,
+        items: [{ source: 'LESSON', amount: 50 }, { source: 'MISSION', amount: 10 }, { source: 'ACHIEVEMENT', amount: 25 }, { source: 'MISSION', amount: 20 }],
+        levelBefore: 1,
+        level: { level: 2, totalXp: 130, levelStartXp: 100, nextLevelXp: 250, progress: 0.2 },
+        achievements: [{ code: 'FIRST_QUIZ', title: 'Quiz starter', description: 'Pass your first quiz.', icon: 'circle-check-big', tier: 'BRONZE', xp: 25 }],
+        missions: [{ code: 'TAKE_QUIZ', title: 'Take a quiz' }],
+      },
       questions: [
         { ...Q('q1'), options: [{ id: 'q1a', text: 'q1 A', correct: true }, { id: 'q1b', text: 'q1 B', correct: false }], selectedOptionIds: ['q1a'], answeredCorrectly: true, pointsAwarded: 1, explanation: 'Because A.' },
         { ...Q('q2', true), options: [{ id: 'q2a', text: 'q2 A', correct: true }, { id: 'q2b', text: 'q2 B', correct: true }], selectedOptionIds: ['q2a', 'q2b'], answeredCorrectly: true, pointsAwarded: 1, explanation: null },
@@ -159,6 +167,11 @@ describe('Lesson quiz (real API)', () => {
     const text = t.panel().textContent ?? '';
     expect(text).toContain('you passed');
     expect(text).toContain('Because A.');
+    // Rewards come from the server's response (Phase 6).
+    expect(text).toContain('+105 XP');
+    expect(text).toContain('Level up! You reached Level 2.');
+    expect(text).toContain('Quiz starter');
+    expect(text).toContain('Lesson completed');
     expect(t.button('Next lesson')).toBeDefined();
   });
 

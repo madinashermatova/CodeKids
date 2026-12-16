@@ -75,3 +75,13 @@
   font-size: var(--ck-text-xs);
   font-weight: var(--ck-weight-bold);
 }
+
+.state {
+  font-size: var(--ck-text-xs);
+  color: var(--ck-color-text-muted);
+}
+
+.reset {
+  margin: var(--ck-space-4) 0 0;
+  font-size: var(--ck-text-xs);
+}

@@ -1,0 +1,46 @@
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { LucideDynamicIcon, LucideLock } from '@lucide/angular';
+import { Achievement, TIER_LABEL, iconFor } from './rewards-api';
+
+/** An achievement as a 3D-style medallion (CSS gradients, original artwork); grey and locked until earned. */
+@Component({
+  selector: 'ck-achievement-medal',
+  imports: [LucideDynamicIcon],
+  template: `
+    <span class="medal" [class]="'medal tier-' + achievement().tier.toLowerCase()" [class.locked]="!earned()" aria-hidden="true">
+      <svg [lucideIcon]="earned() ? icon() : lock" [size]="size() * 0.44" [strokeWidth]="2.25" />
+    </span>
+    <span class="ck-visually-hidden">{{ label() }}</span>
+  `,
+  styles: `
+    :host { display: inline-flex; }
+    .medal {
+      --m1: var(--ck-color-primary);
+      --m2: var(--ck-color-accent);
+      display: grid;
+      place-items: center;
+      width: var(--size);
+      height: var(--size);
+      border-radius: 50%;
+      color: var(--ck-white);
+      background:
+        radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.6), transparent 42%),
+        linear-gradient(150deg, var(--m2), var(--m1));
+      box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.14), inset 0 0 0 4px rgb(255 255 255 / 0.35), var(--ck-shadow-md);
+    }
+    .tier-gold { --m1: color-mix(in srgb, var(--ck-color-reward) 70%, var(--ck-color-danger)); --m2: var(--ck-color-reward); color: var(--ck-color-ink); }
+    .tier-silver { --m1: var(--ck-slate-500); --m2: var(--ck-slate-200); color: var(--ck-color-ink); }
+    .tier-bronze { --m1: color-mix(in srgb, var(--ck-color-danger) 60%, var(--ck-color-ink)); --m2: color-mix(in srgb, var(--ck-color-reward) 50%, var(--ck-color-danger)); }
+    .locked { --m1: var(--ck-slate-300); --m2: var(--ck-slate-100); color: var(--ck-slate-500); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.5); }
+  `,
+  host: { '[style.--size]': 'size() + "px"' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AchievementMedal {
+  readonly achievement = input.required<Achievement>();
+  readonly earned = input(true);
+  readonly size = input(64);
+  protected readonly lock = LucideLock;
+  protected readonly icon = computed(() => iconFor(this.achievement().icon));
+  protected readonly label = computed(() => `${TIER_LABEL[this.achievement().tier]} badge${this.earned() ? '' : ', locked'}`);
+}

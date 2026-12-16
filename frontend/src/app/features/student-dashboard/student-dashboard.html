@@ -39,6 +39,20 @@
     }
   </div>
 
+  <aside class="side">
+    @if (progressError()) {
+      <p class="ck-notice error" role="alert">Could not load your XP and missions. Refresh the page to try again.</p>
+    } @else if (progress(); as p) {
+      <ck-card class="level">
+        <h3 class="level-title">My level</h3>
+        <ck-level-card [level]="p.level" />
+      </ck-card>
+      <ck-daily-missions [missions]="p.missions.items" />
+      <ck-recent-achievements [achievements]="p.achievements" [limit]="3" />
+    } @else {
+      <p class="ck-muted" role="status">Loading your XP…</p>
+    }
+
   <section class="soon" aria-labelledby="soon-title">
     <h3 id="soon-title">Coming soon</h3>
     <ul role="list">
@@ -53,4 +67,5 @@
       }
     </ul>
   </section>
+  </aside>
 </div>

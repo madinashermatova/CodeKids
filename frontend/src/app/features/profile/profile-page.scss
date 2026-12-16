@@ -138,3 +138,33 @@ h3 {
   align-items: center;
   margin: var(--ck-space-3) 0 0;
 }
+
+.rewards h3 {
+  margin: 0 0 var(--ck-space-4);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ck-space-4);
+  margin: var(--ck-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    justify-items: center;
+    gap: var(--ck-space-1);
+    width: 80px;
+    font-size: var(--ck-text-xs);
+    text-align: center;
+  }
+}
+
+.all {
+  display: inline-block;
+  margin-top: var(--ck-space-4);
+  padding-block: var(--ck-space-1);
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-semibold);
+}

@@ -7,18 +7,19 @@ import {
   LucideDynamicIcon,
   LucideFlag,
   LucideListChecks,
-  LucideMedal,
   LucidePlay,
   LucideRefreshCw,
-  LucideTarget,
   LucideTrophy,
-  LucideZap,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import { CurrentIdentity } from '../../core/auth';
 import { Button, Card, StatTile } from '../../shared/ui';
+import { LevelCard } from '../rewards/level-card';
+import { ProgressApi, StudentProgress } from '../rewards/rewards-api';
 import { ContinueLearning } from './components/continue-learning/continue-learning';
+import { DailyMissions } from './components/daily-missions/daily-missions';
+import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
 import { DashboardApi, DashboardView } from './dashboard-api';
 
@@ -38,22 +39,26 @@ export function formatDuration(totalMinutes: number): string {
 }
 
 /**
- * Screen 1 — Student Dashboard on GET /me/dashboard (task 4.6). Real data only (P4-7): XP,
- * missions, the leaderboard and achievements are "coming soon" until their phases.
+ * Screen 1 — Student Dashboard on GET /me/dashboard (task 4.6) and GET /me/progress (6.6):
+ * real data only. Level, missions and badges are live; the leaderboard is "coming soon"
+ * until Phase 7.
  */
 @Component({
   selector: 'ck-student-dashboard',
-  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentDashboard {
   private readonly api = inject(DashboardApi);
+  private readonly progressApi = inject(ProgressApi);
   protected readonly identity = inject(CurrentIdentity).identity;
 
   protected readonly data = signal<DashboardView | null>(null);
   protected readonly error = signal<string | null>(null);
+  protected readonly progress = signal<StudentProgress | null>(null);
+  protected readonly progressError = signal(false);
 
   protected readonly icons = {
     lessons: LucideBookOpen,
@@ -65,12 +70,7 @@ export class StudentDashboard {
     retry: LucideRefreshCw,
   };
 
-  protected readonly comingSoon = [
-    { icon: LucideZap, title: 'XP & levels', text: 'Earn XP for every lesson and quiz and level up.' },
-    { icon: LucideTarget, title: 'Daily missions', text: 'Small goals each day with bonus XP.' },
-    { icon: LucideTrophy, title: 'Leaderboard', text: 'See how you rank with other CodeKids.' },
-    { icon: LucideMedal, title: 'Achievements', text: 'Collect badges as you learn.' },
-  ] as const;
+  protected readonly comingSoon = [{ icon: LucideTrophy, title: 'Leaderboard', text: 'See how you rank with other CodeKids.' }] as const;
 
   protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
   protected readonly quizHint = quizHint;
@@ -90,6 +90,8 @@ export class StudentDashboard {
 
   protected load(): void {
     this.error.set(null);
+    this.progressError.set(false);
+    this.subs.add(this.progressApi.get().subscribe({ next: (p) => this.progress.set(p), error: () => this.progressError.set(true) }));
     this.subs.add(
       this.api.get().subscribe({
         next: (d) => this.data.set(d),

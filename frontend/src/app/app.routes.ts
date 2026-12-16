@@ -54,7 +54,7 @@ export const routes: Routes = [
       { path: 'lessons/:id', loadComponent: () => import('./features/lessons/lesson-page').then((m) => m.LessonPage), data: { title: 'Lesson' }, title: 'Lesson · CodeKids Academy' },
       { path: 'games', loadComponent: comingSoon, data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
       { path: 'leaderboard', loadComponent: () => import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage), data: { title: 'Leaderboard' }, title: 'Leaderboard · CodeKids Academy' },
-      { path: 'rewards', loadComponent: comingSoon, data: { title: 'Rewards' }, title: 'Rewards · CodeKids Academy' },
+      { path: 'rewards', loadComponent: () => import('./features/rewards/rewards-page').then((m) => m.RewardsPage), data: { title: 'Rewards' }, title: 'Rewards · CodeKids Academy' },
       { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage), data: { title: 'My Profile' }, title: 'My Profile · CodeKids Academy' },
     ],
   },
