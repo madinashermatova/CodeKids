@@ -15,8 +15,9 @@ the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 **Phase 5 — Quiz engine: ✅ done** (approved 2026-12-15 with decisions P5-1…P5-9; accepted by
 the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
-**Phase 6 — Gamification: 🔄 in progress** (approved 2026-12-16 with decisions P6-1…P6-8).
-Last completed task: 6.7 Admin: student XP and achievements, dashboard totals. Next task: 6.8 Idempotency and access tests, docs, Phase 6 report.
+**Phase 6 — Gamification: ✅ done** (approved 2026-12-16 with decisions P6-1…P6-8; accepted by
+the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
+**Phase 7 — Leaderboard: ⏸ awaiting approval** (ranking proposal and plan presented 2026-12-16).
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -134,7 +135,7 @@ real "Quiz success" stat.
 - ✅ 5.7 Quiz success on dashboard/profile; course states; browser check
 - ✅ 5.8 Full scenario tests, docs, Phase 5 report
 
-## Phase 6 — Gamification 🔄
+## Phase 6 — Gamification ✅
 XP ledger, levels, achievements, badges, rewards, daily missions, avatar customisation.
 
 Decisions (approved 2026-12-16):
@@ -161,7 +162,7 @@ XP and achievements, dashboard totals.
 - ✅ 6.5 One-off backfill for earlier completions
 - ✅ 6.6 Frontend: quiz result rewards, dashboard, Rewards page, profile
 - ✅ 6.7 Admin: student XP and achievements, dashboard totals
-- ⬜ 6.8 Idempotency and access tests (spec §17.6), docs, Phase 6 report
+- ✅ 6.8 Idempotency and access tests (spec §17.6), docs, Phase 6 report
 
 ## Phase 7 — Leaderboard ⬜
 Ranking formula proposal ⏸ → overall/weekly/monthly/course boards, tie-breakers, privacy.

@@ -490,3 +490,11 @@
 - Tests: backend e2e 228/228 (25 suites, run twice), unit 92/92; frontend 147/147, build OK.
   Browser check (test DB): course completed through the API (790 XP) → admin dashboard "XP
   earned 790, Badges earned 5"; student page "Level 5 · 790 XP", 5 badges; no overflow.
+
+## 2026-12-16 — Phase 6 (task 6.8) — Phase 6 complete
+- `student-access`: no student route can write XP, badges or missions (the only student writes
+  are learning actions; extra `totalXp` field refused, nothing paid); `/me/progress` in the
+  secrets sweep.
+- ARCHITECTURE §5: Phase 6 threat rows; spec §17.6 now mapped to tests (only §17.8 — the
+  leaderboard — remains for Phase 7). README and plan status.
+- Tests: backend e2e 229/229 (25 suites), unit 92/92; frontend 147/147, build OK.

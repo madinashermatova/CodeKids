@@ -217,10 +217,15 @@ student catalogue, course outline, lesson; every controller `@Roles('STUDENT')`;
 | (5.3) Another student's attempt | attempts looked up by id **and** student → 404 (`quiz`) |
 | (5.4) New attempts without a real rewatch | next set opens only when the new watch cycle is credited by the server; seeking does not count (`quiz-rewatch`) |
 | (5.5) Editing questions students already answered | `QUIZ_IN_USE` on every question write, `ON DELETE RESTRICT` on answered questions (`admin-quizzes`, `quiz-constraints`) |
+| (6.1–6.8) XP paid twice for one event (retries, parallel requests, backfill reruns) | unique `(studentId, source, sourceId)` ledger key, per-student profile lock, idempotent `award` (`gamification-constraints`, `xp`, `gamification`, `xp-backfill`) |
+| (6.1) Editing or deleting XP history | `XpTransaction` append-only trigger (`gamification-constraints`) |
+| (6.3–6.8) Client-claimed XP | no student route writes XP/badges/missions; unknown body fields rejected; XP follows only from server-checked learning events (`student-access`) |
+| (6.4) Mission farmed more than once a day | one row per student/day/code, ledger key `day:CODE` in Asia/Tashkent (`gamification`) |
+| (6.7) Another student's XP | `/me/progress` uses the token's identity only; admin view behind `SUPER_ADMIN` (`gamification`, `admin-students`, `admin-access`) |
 
 Frontend guards are UX only; every rule above is enforced and tested on the API.
 
-### Spec §17 mandatory scenarios → tests (status after Phase 5)
+### Spec §17 mandatory scenarios → tests (status after Phase 6)
 
 | # | Scenario | Covered by |
 |---|---|---|
@@ -229,7 +234,7 @@ Frontend guards are UX only; every rule above is enforced and tested on the API.
 | 3 | No more than 3 attempts before rewatch | `quiz` (lock after 3, 4th refused), `quiz-rewatch`, `quiz-constraints`, `quiz-engine.spec` |
 | 4 | A failed test cannot be marked as passed | `quiz` (next lesson stays locked), `quiz-constraints` (DB check), `quiz-engine.spec` |
 | 5 | Rewatch condition before a new attempt set | `quiz-rewatch` (real heartbeats, seeking refused, every set needs its own cycle) |
-| 6 | XP cannot be awarded twice | **Phase 6** (no XP is awarded yet, P5-6) |
+| 6 | XP cannot be awarded twice | `gamification-constraints` (unique ledger key, append-only), `xp` (parallel awards, double submit), `gamification` (missions once per day, badges once), `xp-backfill` (reruns), `student-access` (no client write path) |
 | 7 | Student cannot read another student's private data | `student-access`, `quiz` (other student's attempt → 404), `learning` |
 | 8 | Leaderboard exposes no private data | **Phase 7** (leaderboard not built yet) |
 | 9 | Unauthorised API requests are rejected | `security-baseline` (401 sweep), `admin-access`, `student-access` (401/403 sweeps) |

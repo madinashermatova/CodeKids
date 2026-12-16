@@ -191,10 +191,28 @@ describe('Student access sweep (e2e, test database)', () => {
       await as(token).post(`/lessons/${first}/video/heartbeat`, { position: 0 }).expect(200),
       await as(token).get(`/lessons/${first}/video/progress`).expect(200),
       await as(token).get('/me/dashboard').expect(200),
+      await as(token).get('/me/progress').expect(200),
       await as(token).get('/me').expect(200),
       await http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send({ theme: 'cat' }).expect(200),
     ];
     for (const res of bodies) expect(JSON.stringify(res.body)).not.toMatch(SECRET);
+  });
+
+  it('no student route can write XP, badges or missions directly (6.8, spec §17.6)', async () => {
+    // Every write a student can make is a learning action; XP only follows from them on the server.
+    const writes = studentRoutes().filter((r) => r.method !== 'GET').map((r) => r.key).sort();
+    expect(writes).toEqual([
+      'POST /attempts/:id/submit',
+      'POST /lessons/:id/quiz/attempts',
+      'POST /lessons/:id/video/heartbeat',
+      'PUT /me/avatar',
+    ]);
+    expect(studentRoutes().filter((r) => /xp|reward|achievement|mission|level/i.test(r.path)).map((r) => r.key)).toEqual([]);
+    // Extra fields claiming XP are refused, and nothing is paid.
+    const token = await login(AZIZA);
+    await http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send({ theme: 'cat', totalXp: 9999 }).expect(400);
+    expect(await prisma.xpTransaction.count()).toBe(0);
+    expect((await prisma.studentProfile.findMany()).every((p) => p.totalXp === 0)).toBe(true);
   });
 
   it('quiz responses never carry the answer key before a pass (5.8, P5-4)', async () => {
