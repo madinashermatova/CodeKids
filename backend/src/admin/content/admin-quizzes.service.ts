@@ -39,6 +39,8 @@ export interface AdminQuiz {
   readonly attemptsPerSet: number;
   readonly shuffleQuestions: boolean;
   readonly totalPoints: number;
+  /** Student attempts so far (5.5). While > 0 the questions are frozen (QUIZ_IN_USE, P5-7); settings stay editable. */
+  readonly attemptCount: number;
   readonly questions: readonly AdminQuestion[];
   readonly updatedAt: string;
 }
@@ -66,6 +68,7 @@ const QUIZ_SELECT = {
   updatedAt: true,
   lesson: { select: { status: true } },
   questions: { select: QUESTION_SELECT, orderBy: { sortOrder: 'asc' } },
+  _count: { select: { attempts: true } },
 } as const satisfies Prisma.QuizSelect;
 
 type QuizRow = Prisma.QuizGetPayload<{ select: typeof QUIZ_SELECT }>;
@@ -78,12 +81,26 @@ function toQuiz(q: QuizRow): AdminQuiz {
     attemptsPerSet: q.attemptsPerSet,
     shuffleQuestions: q.shuffleQuestions,
     totalPoints: q.questions.reduce((sum, x) => sum + x.points, 0),
+    attemptCount: q._count.attempts,
     questions: q.questions,
     updatedAt: q.updatedAt.toISOString(),
   };
 }
 
 const noQuiz = () => new AppException('NOT_FOUND', 'This lesson has no quiz yet.', HttpStatus.NOT_FOUND);
+/**
+ * P5-7: once a student has attempted the quiz, its questions, options and order are frozen so
+ * stored attempts and answers keep their meaning. Settings apply to new attempts only.
+ */
+async function assertNotInUse(tx: Prisma.TransactionClient, quizId: string): Promise<void> {
+  const attempts = await tx.quizAttempt.count({ where: { quizId } });
+  if (attempts > 0) {
+    throw new AppException('QUIZ_IN_USE', 'Students have already taken this quiz, so its questions cannot be changed. Settings can still be changed.', HttpStatus.CONFLICT, [
+      { field: 'attempts', issue: `${attempts} attempt(s) recorded` },
+    ]);
+  }
+}
+
 const questionNotFound = () => new AppException('NOT_FOUND', 'Question not found.', HttpStatus.NOT_FOUND);
 
 /** Columns of a question from the validated DTO (options are written separately). */
@@ -104,8 +121,9 @@ const optionRows = (dto: QuestionDto) => dto.options.map((o, i) => ({ text: o.te
 
 /**
  * The quiz after a lesson's video (docs/API.md "Admin — quizzes"). Grading, attempts and the
- * rewatch rule belong to the quiz engine (Phase 5); this is authoring only. Every write is
- * refused while the lesson is published (LESSON_PUBLISHED), like its video.
+ * rewatch rule belong to the quiz engine (learning/quiz-*.ts); this is authoring only. Every
+ * write is refused while the lesson is published (LESSON_PUBLISHED), like its video; question
+ * writes are also refused once students have attempts (QUIZ_IN_USE, P5-7).
  */
 @Injectable()
 export class AdminQuizzesService {
@@ -149,6 +167,7 @@ export class AdminQuizzesService {
       const quiz = await tx.quiz.findUnique({ where: { lessonId }, select: { id: true, _count: { select: { questions: true } } } });
       if (!quiz) throw noQuiz();
       assertNotPublished(lesson.status, 'its quiz');
+      await assertNotInUse(tx, quiz.id);
       await tx.quiz.delete({ where: { lessonId } });
       await this.record(tx, 'QUIZ_DELETED', lessonId, actor, { questions: quiz._count.questions });
     });
@@ -161,6 +180,7 @@ export class AdminQuizzesService {
       const lesson = await this.lockLesson(tx, lessonId);
       assertNotPublished(lesson.status, 'its quiz');
       let quiz = await tx.quiz.findUnique({ where: { lessonId }, select: { id: true } });
+      if (quiz) await assertNotInUse(tx, quiz.id);
       if (!quiz) {
         quiz = await tx.quiz.create({ data: { lessonId }, select: { id: true } });
         await this.record(tx, 'QUIZ_CREATED', lessonId, actor);
@@ -186,6 +206,7 @@ export class AdminQuizzesService {
       const lessonId = await this.lessonOfQuestion(tx, questionId);
       const lesson = await this.lockLesson(tx, lessonId);
       assertNotPublished(lesson.status, 'its quiz');
+      await assertNotInUse(tx, await this.quizIdOf(tx, lessonId));
       await tx.answerOption.deleteMany({ where: { questionId } });
       await tx.question.update({ where: { id: questionId }, data: { ...questionFields(dto), options: { create: optionRows(dto) } } });
       await this.record(tx, 'QUESTION_UPDATED', lessonId, actor, { questionId, type: dto.type });
@@ -199,6 +220,7 @@ export class AdminQuizzesService {
       const lessonId = await this.lessonOfQuestion(tx, questionId);
       const lesson = await this.lockLesson(tx, lessonId);
       assertNotPublished(lesson.status, 'its quiz');
+      await assertNotInUse(tx, await this.quizIdOf(tx, lessonId));
       await tx.question.delete({ where: { id: questionId } });
       await this.record(tx, 'QUESTION_DELETED', lessonId, actor, { questionId });
       return tx.quiz.findUniqueOrThrow({ where: { lessonId }, select: QUIZ_SELECT });
@@ -213,6 +235,7 @@ export class AdminQuizzesService {
       assertNotPublished(lesson.status, 'its quiz');
       const quiz = await tx.quiz.findUnique({ where: { lessonId }, select: { id: true, questions: { select: { id: true } } } });
       if (!quiz) throw noQuiz();
+      await assertNotInUse(tx, quiz.id);
       assertSameSet(quiz.questions.map((q) => q.id), dto.ids);
       await tx.question.updateMany({ where: { quizId: quiz.id }, data: { sortOrder: { increment: PARK_OFFSET } } });
       for (const [i, id] of dto.ids.entries()) await tx.question.update({ where: { id }, data: { sortOrder: i } });
@@ -235,6 +258,10 @@ export class AdminQuizzesService {
     const q = await tx.question.findUnique({ where: { id: questionId }, select: { quiz: { select: { lessonId: true } } } });
     if (!q) throw questionNotFound();
     return q.quiz.lessonId;
+  }
+
+  private async quizIdOf(tx: Prisma.TransactionClient, lessonId: string): Promise<string> {
+    return (await tx.quiz.findUniqueOrThrow({ where: { lessonId }, select: { id: true } })).id;
   }
 
   private record(tx: Prisma.TransactionClient, action: AuditAction, lessonId: string, actor: Actor, metadata?: Prisma.InputJsonObject): Promise<void> {

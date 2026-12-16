@@ -38,11 +38,22 @@ export interface AdminDashboard {
     readonly lessonsWithQuiz: number;
     readonly questions: number;
   };
+  /** Learning and quiz results over all students (5.5). */
+  readonly learning: {
+    readonly lessonsCompleted: number;
+    /** Submitted attempts (open ones are not results yet). */
+    readonly quizAttempts: number;
+    readonly quizAttemptsPassed: number;
+    /** Mean score of submitted attempts, 0–100, one decimal; null without attempts. */
+    readonly averageQuizScore: number | null;
+    /** Students currently locked out of a quiz until they rewatch. */
+    readonly quizzesLocked: number;
+  };
   readonly recentActivity: readonly ActivityItem[];
   readonly generatedAt: string;
 }
 
-/** Real counts only. Learning, quiz and reward statistics are added with their phases (4–6). */
+/** Real counts only. Reward statistics are added with Phase 6. */
 @Injectable()
 export class AdminDashboardService {
   constructor(private readonly prisma: PrismaService) {}
@@ -53,7 +64,7 @@ export class AdminDashboardService {
     const since30 = new Date(now.getTime() - 30 * DAY_MS);
     const student = { role: 'STUDENT' } as const;
 
-    const [total, active, signedIn7, created30, courseGroups, modules, lessons, publishedLessons, videos, quizzes, questions, audit] =
+    const [total, active, signedIn7, created30, courseGroups, modules, lessons, publishedLessons, videos, quizzes, questions, audit, completed, attempts, passedAttempts, locked] =
       await db.$transaction([
         db.user.count({ where: student }),
         db.user.count({ where: { ...student, isActive: true } }),
@@ -72,6 +83,10 @@ export class AdminDashboardService {
           take: 8,
           select: { id: true, action: true, createdAt: true, entityId: true },
         }),
+        db.lessonProgress.count({ where: { status: 'COMPLETED' } }),
+        db.quizAttempt.aggregate({ where: { status: 'SUBMITTED' }, _count: { _all: true }, _avg: { scorePercent: true } }),
+        db.quizAttempt.count({ where: { passed: true } }),
+        db.lessonProgress.count({ where: { status: 'QUIZ_LOCKED' } }),
       ]);
 
     const byStatus = (s: string) => {
@@ -94,6 +109,13 @@ export class AdminDashboardService {
         lessonsWithVideo: videos,
         lessonsWithQuiz: quizzes,
         questions,
+      },
+      learning: {
+        lessonsCompleted: completed,
+        quizAttempts: attempts._count._all,
+        quizAttemptsPassed: passedAttempts,
+        averageQuizScore: attempts._avg.scorePercent === null ? null : Math.round(attempts._avg.scorePercent * 10) / 10,
+        quizzesLocked: locked,
       },
       recentActivity: audit.map((a) => {
         const name = a.entityId ? nameOf.get(a.entityId) : undefined;

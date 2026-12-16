@@ -48,6 +48,8 @@ export class QuizEditor implements OnInit {
   protected readonly shuffle = signal(false);
 
   protected readonly locked = computed(() => this.lessonStatus() === 'PUBLISHED');
+  /** Questions, options and order are frozen while published or once students have attempts (P5-7). */
+  protected readonly questionsFrozen = computed(() => this.locked() || (this.quiz()?.attemptCount ?? 0) > 0);
   protected readonly settingsDirty = computed(() => {
     const q = this.quiz();
     return !!q && (Number(this.passingScore()) !== q.passingScore || Number(this.attemptsPerSet()) !== q.attemptsPerSet || this.shuffle() !== q.shuffleQuestions);

@@ -360,3 +360,18 @@
   failures → lock → seeking does not unlock → rewatch → new set from attempt 1 → pass → next
   lesson; set 3 needs cycle 3; dashboard counts the lesson only after the pass.
 - Tests: backend e2e 199/199 (21 suites), unit 80/80.
+
+## 2026-12-15 — Phase 5 (task 5.5)
+- Admin quizzes: once a student has an attempt, adding/replacing/deleting/reordering questions
+  and deleting the quiz return `409 QUIZ_IN_USE` (P5-7); settings stay editable for new
+  attempts. `AdminQuiz.attemptCount`; the editor shows a notice and hides question tools.
+- `GET /admin/students/:id/progress`: per-lesson `quiz { attempts, attemptSet, bestScore,
+  lastScore, passed, lastAttemptAt }`; last activity includes quiz attempts. Admin panel shows a
+  Quiz column.
+- `GET /admin/dashboard`: `learning { lessonsCompleted, quizAttempts, quizAttemptsPassed,
+  averageQuizScore, quizzesLocked }`, shown in the "Learning statistics" card.
+- Fix: the student progress panel no longer stretches the student page on narrow screens
+  (grid item `min-width: 0`; the table scrolls inside its box).
+- Browser check (test DB): 3 real failed attempts via the student API → dashboard, frozen quiz
+  editor and progress row verified at 614 px and 1440 px.
+- Tests: backend e2e 201/201 (21 suites), unit 80/80; frontend 146/146, build OK.

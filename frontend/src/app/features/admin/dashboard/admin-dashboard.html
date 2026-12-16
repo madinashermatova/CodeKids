@@ -50,10 +50,16 @@
 
     <ck-card>
       <h2 class="card-title">Learning statistics</h2>
-      <p class="ck-muted">
-        Completed lessons, quiz scores and achievements appear here once students can take
-        lessons and quizzes (development phases 4–6). Nothing is estimated in the meantime.
-      </p>
+      <dl class="learning">
+        <div><dt>Lessons completed</dt><dd class="ck-num">{{ d.learning.lessonsCompleted }}</dd></div>
+        <div>
+          <dt>Average quiz score</dt>
+          <dd class="ck-num">{{ d.learning.averageQuizScore === null ? '—' : d.learning.averageQuizScore + ' %' }}</dd>
+        </div>
+        <div><dt>Quiz attempts</dt><dd class="ck-num">{{ d.learning.quizAttempts }} <span class="ck-muted">· {{ d.learning.quizAttemptsPassed }} passed</span></dd></div>
+        <div><dt>Waiting to rewatch</dt><dd class="ck-num">{{ d.learning.quizzesLocked }}</dd></div>
+      </dl>
+      <p class="ck-muted small">Submitted attempts only. XP and achievements arrive with gamification (Phase 6).</p>
     </ck-card>
   </div>
 }

@@ -125,7 +125,7 @@ isActive, lastLoginAt, createdAt }` · `StudentDetail` adds `{ birthYear, locale
 | `POST /admin/students/:id/deactivate` | — | `{ data: StudentDetail }`; deletes all sessions (signed out at once); idempotent |
 | `POST /admin/students/:id/activate` | — | `{ data: StudentDetail }`; idempotent |
 | `POST /admin/students/:id/reset-password` | optional `password` | `{ data: { temporaryPassword } }`; deletes all sessions |
-| `GET /admin/students/:id/progress` | — | `{ data: StudentProgressReport }` (since 4.8); read-only, never audited |
+| `GET /admin/students/:id/progress` | — | `{ data: StudentProgressReport }` (since 4.8); read-only, never audited. Since 5.5 each lesson has `quiz: { attempts, attemptSet, bestScore, lastScore, passed, lastAttemptAt } \| null`; `lastActivityAt` includes quiz attempts |
 
 `StudentProgressReport` = `{ stats, lastActivityAt, courses }`: `stats` as in `DashboardView`;
 `lastActivityAt` = latest lesson-progress change or `null`; `courses` = every published course
@@ -158,6 +158,8 @@ Audit actions: `STUDENT_CREATED` / `STUDENT_PASSWORD_RESET` (`metadata.passwordG
                         "student": { "id": "…", "publicDisplayName": "Aziza K." } } ],
   "generatedAt": "…" } }
 ```
+Since 5.5 also `learning: { lessonsCompleted, quizAttempts (submitted), quizAttemptsPassed,
+averageQuizScore (0–100, one decimal, null without attempts), quizzesLocked }`.
 Real counts only. `recentActivity`: last 8 of `LOGIN_SUCCEEDED` and `STUDENT_*` audit
 entries; students are named by public display name only (`null` = the admin). Failed logins,
 IPs and metadata are not included. Learning, quiz and reward statistics arrive with Phases 4–6.
@@ -226,6 +228,9 @@ Audit: `CONTENT_CREATED`, `CONTENT_UPDATED` (`metadata.fields`), `CONTENT_PUBLIS
 
 Authoring only: grading, attempts and the rewatch rule are the quiz engine (Phase 5). Admin
 responses include `isCorrect`; the student API must never send it before submission.
+Since 5.5 `AdminQuiz` has `attemptCount`; while it is > 0, adding, replacing, deleting or
+reordering questions and deleting the quiz return `409 QUIZ_IN_USE` (P5-7). Settings stay
+editable and apply to new attempts only.
 
 | Route | Body | Response |
 |---|---|---|

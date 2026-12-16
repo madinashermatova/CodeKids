@@ -64,6 +64,7 @@ describe('Admin — dashboard (e2e, test database)', () => {
       courses: { draft: 0, published: 0, archived: 0 }, modules: 0, lessons: { total: 0, published: 0 },
       lessonsWithVideo: 0, lessonsWithQuiz: 0, questions: 0,
     });
+    expect(empty.learning).toEqual({ lessonsCompleted: 0, quizAttempts: 0, quizAttemptsPassed: 0, averageQuizScore: null, quizzesLocked: 0 });
 
     // A student signs in, another is created and deactivated, some content exists.
     await token(STUDENT);
@@ -85,6 +86,17 @@ describe('Admin — dashboard (e2e, test database)', () => {
       courses: { draft: 1, published: 1, archived: 0 }, modules: 1, lessons: { total: 2, published: 1 },
       lessonsWithVideo: 1, lessonsWithQuiz: 1, questions: 1,
     });
+
+    // Quiz results: one student failed twice and is locked out; open attempts do not count.
+    const kid = await prisma.user.findUniqueOrThrow({ where: { username: STUDENT.username } });
+    const q = await prisma.question.findFirstOrThrow();
+    await prisma.lessonProgress.create({ data: { studentId: kid.id, lessonId: lesson.id, status: 'QUIZ_LOCKED', currentAttemptSet: 2, videoWatchedAt: new Date() } });
+    const attempt = { studentId: kid.id, lessonId: lesson.id, quizId: quiz.id, attemptSet: 1, passingScore: 80, attemptsPerSet: 3, questionOrder: [q.id], optionOrder: {} };
+    const done = (earned: number) => ({ status: 'SUBMITTED' as const, submittedAt: new Date(Date.now() + 1000), pointsTotal: 3, pointsEarned: earned, scorePercent: Math.floor((earned * 100) / 3), passed: false });
+    await prisma.quizAttempt.create({ data: { ...attempt, attemptNumber: 1, ...done(1) } });
+    await prisma.quizAttempt.create({ data: { ...attempt, attemptNumber: 2, ...done(2) } });
+    await prisma.quizAttempt.create({ data: { ...attempt, attemptSet: 2, attemptNumber: 1 } });
+    expect((await get()).learning).toEqual({ lessonsCompleted: 0, quizAttempts: 2, quizAttemptsPassed: 0, averageQuizScore: 49.5, quizzesLocked: 1 });
   });
 
   it('recent activity names students by public display name only, newest first', async () => {

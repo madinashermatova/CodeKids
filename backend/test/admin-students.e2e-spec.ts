@@ -330,6 +330,27 @@ describe('Admin — students (e2e, test database)', () => {
       expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|isCorrect|providerRef/);
     });
 
+    it('summarises quiz attempts per lesson: count, set, best and last score, passed (5.5)', async () => {
+      const html = await course('html', ['p', 'a']);
+      const quiz = await prisma.quiz.create({ data: { lessonId: html.lessons[0] } });
+      const q = await prisma.question.create({ data: { quizId: quiz.id, type: 'TRUE_FALSE', prompt: '?', sortOrder: 0 } });
+      const t = (m: number) => new Date(Date.UTC(2026, 11, 12, 10, m));
+      await prisma.lessonProgress.create({
+        data: { studentId, lessonId: html.lessons[0], status: 'COMPLETED', currentAttemptSet: 2, videoWatchedAt: t(0), completedAt: t(40) },
+      });
+      const base = { studentId, lessonId: html.lessons[0], quizId: quiz.id, passingScore: 80, attemptsPerSet: 3, questionOrder: [q.id], optionOrder: {}, status: 'SUBMITTED' as const, pointsTotal: 5 };
+      const results: [number, number, number, number][] = [[1, 1, 2, 10], [1, 2, 3, 15], [1, 3, 1, 20], [2, 1, 5, 40]];
+      for (const [set, n, earned, minute] of results) {
+        await prisma.quizAttempt.create({
+          data: { ...base, attemptSet: set, attemptNumber: n, pointsEarned: earned, scorePercent: earned * 20, passed: earned >= 4, startedAt: t(minute - 1), submittedAt: t(minute) },
+        });
+      }
+      const d = (await as(admin).get(`${BASE}/${studentId}/progress`).expect(200)).body.data;
+      expect(d.courses[0].lessons[0].quiz).toEqual({ attempts: 4, attemptSet: 2, bestScore: 100, lastScore: 100, passed: true, lastAttemptAt: t(40).toISOString() });
+      expect(d.courses[0].lessons[1].quiz).toBeNull();
+      expect(new Date(d.lastActivityAt).getTime()).toBeGreaterThanOrEqual(t(40).getTime());
+    });
+
     it('is empty for a student who has not started, and 404 for unknown ids', async () => {
       await course('css', ['c']);
       const d = (await as(admin).get(`${BASE}/${studentId}/progress`).expect(200)).body.data;

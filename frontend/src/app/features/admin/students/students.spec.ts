@@ -230,7 +230,7 @@ describe('Admin students', () => {
 
     it('shows the learning progress per course and lesson, read-only', async () => {
       const { http, settle, el } = await openDetail();
-      const lesson = (over: object) => ({ id: 'l', title: 'p', moduleTitle: 'Tags', state: 'LOCKED', timeSpentSeconds: 0, startedAt: null, videoWatchedAt: null, completedAt: null, updatedAt: null, ...over });
+      const lesson = (over: object) => ({ id: 'l', title: 'p', moduleTitle: 'Tags', state: 'LOCKED', timeSpentSeconds: 0, startedAt: null, videoWatchedAt: null, completedAt: null, updatedAt: null, quiz: null, ...over });
       const at = new Date(Date.now() - 2 * 3600_000).toISOString();
       http.expectOne(`${STUDENTS_URL}/${ID}/progress`).flush({
         data: {
@@ -240,7 +240,7 @@ describe('Admin students', () => {
             {
               id: 'c-1', slug: 'html', title: 'HTML Basics', lessonCount: 2, completedLessons: 1, started: true, completed: false, locked: false,
               lessons: [
-                lesson({ id: 'l-1', title: 'Paragraphs', state: 'COMPLETED', timeSpentSeconds: 125, videoWatchedAt: at, completedAt: at, updatedAt: at }),
+                lesson({ id: 'l-1', title: 'Paragraphs', state: 'COMPLETED', timeSpentSeconds: 125, videoWatchedAt: at, completedAt: at, updatedAt: at, quiz: { attempts: 4, attemptSet: 2, bestScore: 100, lastScore: 100, passed: true, lastAttemptAt: at } }),
                 lesson({ id: 'l-2', title: 'Links', state: 'VIDEO_IN_PROGRESS', timeSpentSeconds: 40, updatedAt: at }),
               ],
             },
@@ -257,6 +257,10 @@ describe('Admin students', () => {
       expect(rows[0]).toContain('Paragraphs');
       expect(rows[0]).toContain('Completed');
       expect(rows[0]).toContain('2:05');
+      expect(rows[0]).toContain('4 attempts');
+      expect(rows[0]).toContain('best 100 % · last 100 %');
+      expect(rows[0]).toContain('rewatched 1×');
+      expect(rows[1]).toContain('—');
       expect(rows[1]).toContain('Watching');
       expect(panel.querySelector('.not-started')?.textContent).toContain('CSS Colours');
       expect(panel.querySelector('input, button')).toBeNull();

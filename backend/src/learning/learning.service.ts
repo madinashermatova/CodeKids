@@ -121,8 +121,23 @@ export interface StudentProgressReport {
       readonly videoWatchedAt: string | null;
       readonly completedAt: string | null;
       readonly updatedAt: string | null;
+      /** Quiz attempts of this lesson (5.5); null when the student has none. */
+      readonly quiz: LessonQuizSummary | null;
     }[];
   }[];
+}
+
+/** A student's quiz record for one lesson, for the admin. */
+export interface LessonQuizSummary {
+  /** Attempts started, all sets (an OPEN one included). */
+  readonly attempts: number;
+  /** Current attempt set (1 + required rewatches so far). */
+  readonly attemptSet: number;
+  /** Best and last score of submitted attempts, 0–100; null if none submitted. */
+  readonly bestScore: number | null;
+  readonly lastScore: number | null;
+  readonly passed: boolean;
+  readonly lastAttemptAt: string;
 }
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/i;
@@ -250,17 +265,37 @@ export class LearningService {
 
   /** For the admin (caller checks the student exists). Same lock rules the student sees. */
   async progressReport(studentId: string): Promise<StudentProgressReport> {
-    const [{ rows, progress, done }, activity, { stats }] = await Promise.all([
+    const [{ rows, progress, done }, activity, { stats }, attempts] = await Promise.all([
       this.load(studentId),
       this.prisma.lessonProgress.findMany({
         where: { studentId },
-        select: { lessonId: true, timeSpentSeconds: true, startedAt: true, videoWatchedAt: true, completedAt: true, updatedAt: true },
+        select: { lessonId: true, currentAttemptSet: true, timeSpentSeconds: true, startedAt: true, videoWatchedAt: true, completedAt: true, updatedAt: true },
       }),
       this.dashboard(studentId),
+      this.prisma.quizAttempt.findMany({
+        where: { studentId },
+        select: { lessonId: true, scorePercent: true, passed: true, startedAt: true, submittedAt: true },
+        orderBy: { startedAt: 'asc' },
+      }),
     ]);
     const byLesson = new Map(activity.map((a) => [a.lessonId, a]));
     const iso = (d: Date | null | undefined) => d?.toISOString() ?? null;
-    const latest = activity.reduce<Date | null>((max, a) => (!max || a.updatedAt > max ? a.updatedAt : max), null);
+    const quizzes = new Map<string, LessonQuizSummary>();
+    for (const at of attempts) {
+      const prev = quizzes.get(at.lessonId);
+      const when = at.submittedAt ?? at.startedAt;
+      const score = at.scorePercent;
+      quizzes.set(at.lessonId, {
+        attempts: (prev?.attempts ?? 0) + 1,
+        attemptSet: byLesson.get(at.lessonId)?.currentAttemptSet ?? 1,
+        bestScore: score === null ? (prev?.bestScore ?? null) : Math.max(score, prev?.bestScore ?? 0),
+        lastScore: score ?? prev?.lastScore ?? null,
+        passed: (prev?.passed ?? false) || at.passed === true,
+        lastAttemptAt: when.toISOString(),
+      });
+    }
+    const times = [...activity.map((a) => a.updatedAt), ...attempts.map((a) => a.submittedAt ?? a.startedAt)];
+    const latest = times.reduce<Date | null>((max, t) => (!max || t > max ? t : max), null);
     return {
       stats,
       lastActivityAt: iso(latest),
@@ -289,6 +324,7 @@ export class LearningService {
               videoWatchedAt: iso(a?.videoWatchedAt),
               completedAt: iso(a?.completedAt),
               updatedAt: iso(a?.updatedAt),
+              quiz: quizzes.get(l.id) ?? null,
             };
           }),
         };

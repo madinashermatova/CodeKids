@@ -48,7 +48,7 @@ const Q1: AdminQuestion = {
   options: [{ id: 'o1', text: '<h1>', isCorrect: true }, { id: 'o2', text: '<h6>', isCorrect: false }],
 };
 const Q2: AdminQuestion = { ...Q1, id: '019b0000-0000-7000-8000-0000000000d2', type: 'LOGIC', prompt: 'Second?', sortOrder: 1 };
-const QUIZ: AdminQuiz = { lessonId: L1, lessonStatus: 'DRAFT', passingScore: 80, attemptsPerSet: 3, shuffleQuestions: false, totalPoints: 0, questions: [], updatedAt: T };
+const QUIZ: AdminQuiz = { lessonId: L1, lessonStatus: 'DRAFT', passingScore: 80, attemptsPerSet: 3, shuffleQuestions: false, totalPoints: 0, attemptCount: 0, questions: [], updatedAt: T };
 const YT_PLAYBACK = { kind: 'embed' as const, src: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&enablejsapi=1' };
 
 describe('Admin courses', () => {
@@ -284,6 +284,18 @@ describe('Admin courses', () => {
       expect(el().textContent).toContain('its quiz is locked');
       expect(el().querySelector<HTMLInputElement>('#qz-pass')!.disabled).toBe(true);
       expect([...el().querySelectorAll('button')].some((b) => b.textContent?.includes('Add question'))).toBe(false);
+    });
+
+    it('freezes questions but not rules once students have attempts (QUIZ_IN_USE)', async () => {
+      const { http, settle, el } = await openLesson({ ...LESSON, quiz: { passingScore: 80, attemptsPerSet: 3, questionCount: 1 } });
+      http.expectOne(QUIZ_URLS.quiz(L1)).flush({ data: { ...QUIZ, attemptCount: 4, questions: [Q1] } });
+      await settle();
+      expect(el().textContent).toContain('Students have already taken this quiz (4 attempts)');
+      expect(el().querySelector<HTMLInputElement>('#qz-pass')!.disabled).toBe(false);
+      const labels = [...el().querySelectorAll('ck-quiz-editor button')].map((b) => b.textContent ?? '');
+      expect(labels.some((t) => t.includes('Save rules'))).toBe(true);
+      expect(labels.some((t) => t.includes('Add question') || t.includes('Delete…') || t.includes('Delete quiz'))).toBe(false);
+      expect(el().querySelector('[aria-label^="Edit question"]')).toBeNull();
     });
 
     it('never frames a host other than youtube-nocookie', async () => {

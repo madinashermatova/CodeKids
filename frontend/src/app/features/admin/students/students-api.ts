@@ -90,8 +90,19 @@ export interface StudentProgress {
       readonly videoWatchedAt: string | null;
       readonly completedAt: string | null;
       readonly updatedAt: string | null;
+      /** Quiz attempts for this lesson (5.5); null when there are none. */
+      readonly quiz: LessonQuizSummary | null;
     }[];
   }[];
+}
+
+export interface LessonQuizSummary {
+  readonly attempts: number;
+  readonly attemptSet: number;
+  readonly bestScore: number | null;
+  readonly lastScore: number | null;
+  readonly passed: boolean;
+  readonly lastAttemptAt: string;
 }
 
 export const STUDENTS_URL = `${API_BASE}/admin/students`;

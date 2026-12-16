@@ -50,6 +50,8 @@ export interface AdminQuiz {
   readonly attemptsPerSet: number;
   readonly shuffleQuestions: boolean;
   readonly totalPoints: number;
+  /** Student attempts so far; while > 0 the questions cannot change (QUIZ_IN_USE), only the rules. */
+  readonly attemptCount: number;
   readonly questions: readonly AdminQuestion[];
   readonly updatedAt: string;
 }

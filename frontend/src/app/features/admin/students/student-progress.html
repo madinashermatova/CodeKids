@@ -23,7 +23,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th scope="col">Lesson</th><th scope="col">State</th><th scope="col">Watch time</th><th scope="col">Watched</th><th scope="col">Completed</th><th scope="col">Last activity</th></tr>
+                <tr><th scope="col">Lesson</th><th scope="col">State</th><th scope="col">Watch time</th><th scope="col">Quiz</th><th scope="col">Watched</th><th scope="col">Completed</th><th scope="col">Last activity</th></tr>
               </thead>
               <tbody>
                 @for (l of c.lessons; track l.id) {
@@ -31,6 +31,15 @@
                     <th scope="row">{{ l.title }}<span class="ck-muted module">{{ l.moduleTitle }}</span></th>
                     <td><ck-badge [tone]="stateOf[l.state].tone">{{ stateOf[l.state].label }}</ck-badge></td>
                     <td class="ck-num">{{ clock(l.timeSpentSeconds) }}</td>
+                    <td class="quiz">
+                      @if (l.quiz; as q) {
+                        <span class="ck-num">{{ q.attempts }} {{ q.attempts === 1 ? 'attempt' : 'attempts' }}</span>
+                        @if (q.bestScore !== null) { <span class="ck-muted ck-num">best {{ q.bestScore }} % · last {{ q.lastScore }} %</span> }
+                        @if (q.attemptSet > 1) { <span class="ck-muted ck-num">rewatched {{ q.attemptSet - 1 }}×</span> }
+                      } @else {
+                        <span class="ck-muted">—</span>
+                      }
+                    </td>
                     <td>{{ date(l.videoWatchedAt) }}</td>
                     <td>{{ date(l.completedAt) }}</td>
                     <td>{{ ago(l.updatedAt) }}</td>
@@ -48,7 +57,6 @@
           Not started: {{ notStartedTitles() }}
         </p>
       }
-      <p class="ck-hint">Quiz results appear here once quizzes go live (Phase 5).</p>
     } @else {
       <p class="ck-muted" role="status">Loading progress…</p>
     }

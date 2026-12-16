@@ -20,6 +20,15 @@ export interface AdminDashboard {
     readonly lessonsWithQuiz: number;
     readonly questions: number;
   };
+  /** Learning and quiz results over all students (5.5). */
+  readonly learning: {
+    readonly lessonsCompleted: number;
+    readonly quizAttempts: number;
+    readonly quizAttemptsPassed: number;
+    /** 0–100, one decimal; null without submitted attempts. */
+    readonly averageQuizScore: number | null;
+    readonly quizzesLocked: number;
+  };
   readonly recentActivity: readonly AdminActivity[];
   readonly generatedAt: string;
 }

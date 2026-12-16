@@ -73,3 +73,25 @@ h2 {
     }
   }
 }
+
+.learning {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ck-space-4);
+  margin: 0 0 var(--ck-space-3);
+
+  dt {
+    color: var(--ck-color-text-muted);
+    font-size: var(--ck-text-sm);
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--ck-text-lg);
+    font-weight: var(--ck-weight-bold);
+  }
+}
+
+.small {
+  font-size: var(--ck-text-sm);
+}

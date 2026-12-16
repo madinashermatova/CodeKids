@@ -1,5 +1,8 @@
 :host {
   display: block;
+  // Grid item on the student page: without this the wide table stretches the page instead of
+  // scrolling inside .table-wrap.
+  min-width: 0;
 }
 
 h3 {
@@ -84,4 +87,9 @@ tbody th {
 
 .ck-hint {
   margin: var(--ck-space-4) 0 0;
+}
+
+.quiz span {
+  display: block;
+  white-space: nowrap;
 }

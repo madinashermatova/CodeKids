@@ -14,6 +14,9 @@
   @if (locked()) {
     <p class="ck-notice">Students can see this lesson, so its quiz is locked. Archive the lesson to change it.</p>
   }
+  @else if (q.attemptCount > 0) {
+    <p class="ck-notice">Students have already taken this quiz ({{ q.attemptCount }} {{ q.attemptCount === 1 ? 'attempt' : 'attempts' }}), so its questions cannot change. The rules can, and apply to new attempts.</p>
+  }
 
   <section class="rules" aria-labelledby="quiz-rules-h">
     <h4 id="quiz-rules-h">Rules</h4>
@@ -53,7 +56,7 @@
               <span class="num ck-num">{{ i + 1 }}</span>
               <span class="type">{{ typeLabel[item.type] }}</span>
               <span class="ck-muted small">{{ item.points }} {{ item.points === 1 ? 'pt' : 'pts' }}</span>
-              @if (!locked()) {
+              @if (!questionsFrozen()) {
                 <div class="tools">
                   <button class="ck-icon-btn" type="button" [disabled]="first || busy()" (click)="move(i, -1)" [attr.aria-label]="'Move question ' + (i + 1) + ' up'"><svg [lucideIcon]="icons.up" [size]="16" /></button>
                   <button class="ck-icon-btn" type="button" [disabled]="last || busy()" (click)="move(i, 1)" [attr.aria-label]="'Move question ' + (i + 1) + ' down'"><svg [lucideIcon]="icons.down" [size]="16" /></button>
@@ -72,7 +75,7 @@
                 </li>
               }
             </ul>
-            @if (!locked()) {
+            @if (!questionsFrozen()) {
               @if (confirmDelete() === item.id) {
                 <div class="confirm" role="group" [attr.aria-label]="'Delete question ' + (i + 1)">
                   <span>Delete this question?</span>
@@ -88,7 +91,7 @@
       }
     </ol>
 
-    @if (!locked()) {
+    @if (!questionsFrozen()) {
       @if (editing() === 'new') {
         <ck-question-form [busy]="busy()" [serverErrors]="formErrors()" (submitted)="saveQuestion($event)" (cancelled)="editing.set(null)" />
       } @else if (q.questions.length < maxQuestions) {
@@ -101,7 +104,7 @@
     }
   </section>
 
-  @if (!locked()) {
+  @if (!questionsFrozen()) {
     <div class="danger">
       @if (confirmDelete() === 'quiz') {
         <div class="confirm" role="group" aria-label="Delete quiz">

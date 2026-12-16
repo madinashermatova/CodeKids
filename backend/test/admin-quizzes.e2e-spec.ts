@@ -248,4 +248,31 @@ describe('Admin — quizzes (e2e, test database)', () => {
     });
     expect((await post(`${quizUrl()}/questions`, SINGLE).expect(409)).body.error.code).toBe('QUIZ_FULL');
   });
+
+  it('freezes the questions once a student has an attempt (QUIZ_IN_USE, P5-7); settings stay editable', async () => {
+    const quiz = (await post(`${quizUrl()}/questions`, SINGLE).expect(201)).body.data;
+    expect(quiz.attemptCount).toBe(0);
+    const qid = quiz.questions[0].id;
+    // The lesson was published, a student attempted the quiz, then the lesson was archived for editing.
+    const student = await prisma.user.findUniqueOrThrow({ where: { username: STUDENT.username } });
+    const row = await prisma.quiz.findUniqueOrThrow({ where: { lessonId } });
+    await prisma.lessonProgress.create({ data: { studentId: student.id, lessonId, status: 'VIDEO_WATCHED', videoWatchedAt: new Date() } });
+    await prisma.quizAttempt.create({
+      data: { studentId: student.id, lessonId, quizId: row.id, attemptSet: 1, attemptNumber: 1, passingScore: 80, attemptsPerSet: 3, questionOrder: [qid], optionOrder: {} },
+    });
+
+    expect((await get(quizUrl()).expect(200)).body.data.attemptCount).toBe(1);
+    for (const res of [
+      await post(`${quizUrl()}/questions`, CODE),
+      await put(`/questions/${qid}`, SINGLE),
+      await del(`/questions/${qid}`),
+      await put(`${quizUrl()}/questions/order`, { ids: [qid] }),
+      await del(quizUrl()),
+    ]) {
+      expect(res.status).toBe(409);
+      expect(res.body.error.code).toBe('QUIZ_IN_USE');
+    }
+    expect(await prisma.question.count()).toBe(1);
+    expect((await put(quizUrl(), { passingScore: 70, attemptsPerSet: 5 }).expect(200)).body.data).toMatchObject({ passingScore: 70, attemptsPerSet: 5, attemptCount: 1 });
+  });
 });

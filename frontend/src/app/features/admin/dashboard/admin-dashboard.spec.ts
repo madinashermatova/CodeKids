@@ -25,6 +25,7 @@ const DASHBOARD: AdminDashboard = {
     lessonsWithQuiz: 5,
     questions: 40,
   },
+  learning: { lessonsCompleted: 14, quizAttempts: 20, quizAttemptsPassed: 13, averageQuizScore: 76.5, quizzesLocked: 2 },
   recentActivity: [
     { id: 'l-1', action: 'LOGIN_SUCCEEDED', createdAt: new Date().toISOString(), student: { id: 's-1', publicDisplayName: 'Aziza K.' } },
     { id: 'l-2', action: 'STUDENT_PASSWORD_RESET', createdAt: new Date().toISOString(), student: { id: 's-2', publicDisplayName: 'Bobur T.' } },
@@ -69,6 +70,8 @@ describe('Admin area', () => {
     expect(text).toContain('7 signed in this week');
     expect(text).toContain('Aziza K. · signed in');
     expect(text).toContain('Bobur T. · password reset');
+    const learning = [...el().querySelectorAll('.learning div')].map((d) => `${d.querySelector('dt')?.textContent}: ${d.querySelector('dd')?.textContent?.replace(/\s+/g, ' ').trim()}`);
+    expect(learning).toEqual(['Lessons completed: 14', 'Average quiz score: 76.5 %', 'Quiz attempts: 20 · 13 passed', 'Waiting to rewatch: 2']);
     expect(text).not.toMatch(/sample|mock/i);
   });
 
