@@ -525,3 +525,11 @@
   whole course with weak attempts (Bek 616) can rank above a careful student who finished 3 of 8
   lessons (Aziza 561) — as the approved formula defines.
 - Tests: backend e2e 242/242 (27 suites), unit 104/104.
+
+## 2026-12-16 — Phase 7 (task 7.4)
+- `GET/PUT /admin/ranking-settings` (SUPER_ADMIN): `RankingSettingsDto`, `settingsProblems`
+  (weights sum, course weights sum, factor order), audit `RANKING_SETTINGS_UPDATED` with the
+  changed fields only, leaderboard cache cleared on save.
+- `test/admin-ranking.e2e-spec.ts` (4 tests) and a unit test for `settingsProblems`; the route
+  joined the admin access sweep automatically.
+- Tests: backend e2e 246/246 (28 suites), unit 105/105.

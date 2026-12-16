@@ -177,3 +177,19 @@ export function periodWindow(kind: BoardKind, now: Date): PeriodWindow {
   }
   return { from: null, consistencyFrom: new Date(today - 27 * DAY_MS), consistencyDays: 28 };
 }
+
+/**
+ * P7-1 rules for a settings change that a DTO cannot express (the DB checks the same). All
+ * problems are returned at once so the admin form can show them together.
+ */
+export function settingsProblems(s: RankingSettings): { field: string; issue: string }[] {
+  const problems: { field: string; issue: string }[] = [];
+  const main = s.weightQuality + s.weightProgress + s.weightConsistency + s.weightAchievements;
+  if (main !== 100) problems.push({ field: 'weights', issue: `must add up to 100 % (now ${main} %)` });
+  const course = s.courseWeightQuality + s.courseWeightProgress + s.courseWeightConsistency;
+  if (course !== 100) problems.push({ field: 'courseWeights', issue: `must add up to 100 % (now ${course} %)` });
+  if (!(s.factorFirstAttempt >= s.factorSecondAttempt && s.factorSecondAttempt >= s.factorLaterAttempt && s.factorLaterAttempt >= s.factorAfterRewatch)) {
+    problems.push({ field: 'factors', issue: 'must not reward more attempts: 1st ≥ 2nd ≥ later ≥ after rewatch' });
+  }
+  return problems;
+}

@@ -265,6 +265,16 @@ so publishing cannot race a question being removed. Audit (`entityType` `Lesson`
 `QUIZ_CREATED`, `QUIZ_UPDATED` (`metadata.fields`), `QUIZ_DELETED`, `QUESTION_CREATED`,
 `QUESTION_UPDATED`, `QUESTION_DELETED` (`metadata.questionId`), `QUESTIONS_REORDERED`.
 
+### Admin — ranking settings · `SUPER_ADMIN` · since 7.4
+
+| Route | Body | Response |
+|---|---|---|
+| `GET /admin/ranking-settings` | — | `{ data: RankingSettings & { updatedAt } }` |
+| `PUT /admin/ranking-settings` | all 13 fields (integers): `weightQuality, weightProgress, weightConsistency, weightAchievements` (0–100, sum 100), `courseWeightQuality, courseWeightProgress, courseWeightConsistency` (0–100, sum 100), `weeklyLessonTarget` (1–100), `monthlyLessonTarget` (1–400), `factorFirstAttempt ≥ factorSecondAttempt ≥ factorLaterAttempt ≥ factorAfterRewatch` (1–100) | `200 { data }`; `400 VALIDATION_ERROR` with `details` for `weights`, `courseWeights`, `factors` (all at once) or field ranges; unknown fields rejected |
+
+A change writes `RANKING_SETTINGS_UPDATED` (metadata: `{ changes: { field: { from, to } } }`;
+no row when nothing changed) and clears the leaderboard cache, so boards use it at once.
+
 ### Admin — audit log · `SUPER_ADMIN` · since 3.10
 
 Read-only; nothing in the API edits or deletes audit entries.

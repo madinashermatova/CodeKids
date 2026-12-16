@@ -7,6 +7,7 @@ import {
   periodWindow,
   rankStudents,
   scoreParts,
+  settingsProblems,
 } from './ranking-rules';
 
 const WEEK: BoardContext = { kind: 'WEEK', lessonTarget: 5, consistencyDays: 7, achievementCount: 8 };
@@ -149,5 +150,13 @@ describe('ranking rules — periods in Asia/Tashkent (P7-2)', () => {
     expect(all.from).toBeNull();
     expect(all.consistencyDays).toBe(28);
     expect(all.consistencyFrom.toISOString()).toBe('2026-11-18T19:00:00.000Z');
+  });
+});
+
+describe('ranking rules — settings validation (7.4)', () => {
+  it('accepts the defaults and reports every cross-field problem at once', () => {
+    expect(settingsProblems(S)).toEqual([]);
+    expect(settingsProblems({ ...S, weightQuality: 41, courseWeightConsistency: 10, factorAfterRewatch: 80 }).map((p) => p.field)).toEqual(['weights', 'courseWeights', 'factors']);
+    expect(settingsProblems({ ...S, weightQuality: 41 })[0].issue).toContain('now 101 %');
   });
 });

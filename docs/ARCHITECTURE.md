@@ -350,6 +350,9 @@ count, score.
   rules and keeps the ranked list 60 s per board key (`invalidate()` clears it when settings
   change). Only `rank`, display name, avatar theme, level, XP, badge count, score and `isYou`
   leave the service; ids stay internal.
+- (7.4) `AdminRankingService` validates with `settingsProblems` (same rules as the DB checks),
+  updates the single row in a transaction with an audit entry listing only the changed fields,
+  then calls `LeaderboardService.invalidate()`.
 
 ## 11. Coding games **[decision, Phase 8]**
 

@@ -30,7 +30,8 @@ export type AuditAction =
   | 'QUESTION_CREATED'
   | 'QUESTION_UPDATED'
   | 'QUESTION_DELETED'
-  | 'QUESTIONS_REORDERED';
+  | 'QUESTIONS_REORDERED'
+  | 'RANKING_SETTINGS_UPDATED';
 
 export interface AuditEntry {
   readonly action: AuditAction;
