@@ -114,6 +114,10 @@ other meaningful achievements. Provisional idea: 70% assessment quality / 30% ef
 completion time — **not approved**. A proposal with normalisation, tie-breakers and
 anti-cheating measures must be presented and approved before implementation. Must be
 configurable. Must not reward rushing.
+**Approved 2026-12-16 (P7-1…P7-6):** "Learning Score" 0–1000 = 40 % quiz quality (attempt
+factors 1.0 / 0.85 / 0.7 / 0.6 after a rewatch) + 30 % progress (capped at a target) + 20 %
+consistency + 10 % badges; course boards 45/35/20 without badges; no speed component; weights,
+targets and factors editable by the admin. Details: docs/ARCHITECTURE.md §10.
 
 ## 7. Coding Games
 

@@ -567,3 +567,6 @@
   "This week's top" (656 pts, own row), Ranking settings — 110 % flagged and save blocked,
   valid change saved with the confirmation, audit log shows "Ranking settings updated";
   test DB settings restored to the defaults.
+
+## 2026-12-16 — Phase 7 (task 7.8) — Phase 7 complete
+- PROJECT_SPEC §6 records the approved ranking formula; README and plan status.
