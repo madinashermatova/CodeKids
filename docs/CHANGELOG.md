@@ -600,3 +600,13 @@
   paying once and totalXp = ledger sum, per-student progress, students only. Updated
   `student-access` (the run route is a learning write) and the badge counts in two suites.
 - Tests: backend e2e 262/262 (30 suites), unit 130/130; frontend 147/147.
+
+## 2026-12-16 — Phase 8 (task 8.4)
+- New frontend dependency `blockly` ^13.5.1 (P8-1; Apache-2.0; `npm install` reported 0
+  vulnerabilities).
+- `features/games/blockly/`: Robo blocks, token-based theme, level toolbox, blocks → engine JSON
+  converter, `RoboWorkspace` component (not routed yet — the level page comes in 8.5).
+- `robo-blocks.spec.ts` (5 tests, headless Blockly workspace): start state, sequences, loops,
+  if/else (the converted program solves level 10 with the engine), loose blocks ignored, level
+  toolbox.
+- Tests: frontend 152/152, build OK (Blockly is not in any bundle until the games route uses it).

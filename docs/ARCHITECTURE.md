@@ -376,6 +376,14 @@ the level definition.
   inside one transaction (student profile lock) a `goal` run upserts `GameLevelProgress` (keeps
   the best block count and stars) and calls `afterEvent` with a `GAME` XP item (paid once by the
   ledger key) so badges follow. Levels unlock in order; failed runs write nothing.
+- (8.4) Frontend `features/games/blockly/`: `robo-blocks.ts` defines the blocks (start hat
+  "when Run is pressed", move, turn left/right, repeat 1–10, repeat until the flag, if / if-else
+  with four conditions), a flyout toolbox with only the level's blocks, a Blockly theme built
+  from the design tokens at runtime (renderer `thrasos`, not a Scratch look) and `toProgram`,
+  which turns the blocks under the start block into engine JSON (loose blocks are ignored and
+  counted). `RoboWorkspace` injects Blockly (`blockly/core` + English messages) and emits the
+  program on every change. Blockly is imported only by the games feature, so it lands in the
+  lazy games chunk.
 - Achievements are now 10 (`FIRST_PROGRAM`, `MAZE_MASTER` added, P8-5); the all-time
   leaderboard's badge part divides by the number of definitions, so it is badges / 10.
 
