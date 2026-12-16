@@ -165,6 +165,16 @@ XP, rule) live in code; `code` must match `^[A-Z][A-Z0-9_]{1,39}$`.
 completed mission.
 All reference `User` with `ON DELETE RESTRICT`.
 
+## Phase 7 — ranking settings (migration `20261216200000_ranking_config`, task 7.1)
+
+**RankingConfig** — exactly one row (`id = 1`, check). Whole-number percentages:
+`weightQuality/Progress/Consistency/Achievements` (40/30/20/10, sum = 100),
+`courseWeightQuality/Progress/Consistency` (45/35/20, sum = 100), `weeklyLessonTarget` (5,
+1–100), `monthlyLessonTarget` (20, 1–400), attempt factors `factorFirstAttempt` (100) ≥
+`factorSecondAttempt` (85) ≥ `factorLaterAttempt` (70) ≥ `factorAfterRewatch` (60) ≥ 1, `updatedAt`.
+Seeded by the migration; changed only through the admin API (7.4, audited). The test DB reset
+keeps it. Leaderboards are computed from existing tables (P7-5) — no snapshot table.
+
 ## Phase 7–8
 
 **LeaderboardSnapshot** — `period (WEEK|MONTH|ALL), periodStart, scope (GLOBAL|COURSE),

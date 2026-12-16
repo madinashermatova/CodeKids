@@ -17,7 +17,8 @@ by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 **Phase 6 — Gamification: ✅ done** (approved 2026-12-16 with decisions P6-1…P6-8; accepted by
 the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
-**Phase 7 — Leaderboard: ⏸ awaiting approval** (ranking proposal and plan presented 2026-12-16).
+**Phase 7 — Leaderboard: 🔄 in progress** (approved 2026-12-16 with decisions P7-1…P7-6).
+Last completed task: 7.1 Ranking settings migration. Next task: 7.2 Score, normalisation, tie-breakers.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -164,8 +165,34 @@ XP and achievements, dashboard totals.
 - ✅ 6.7 Admin: student XP and achievements, dashboard totals
 - ✅ 6.8 Idempotency and access tests (spec §17.6), docs, Phase 6 report
 
-## Phase 7 — Leaderboard ⬜
+## Phase 7 — Leaderboard 🔄
 Ranking formula proposal ⏸ → overall/weekly/monthly/course boards, tie-breakers, privacy.
+
+Decisions (approved 2026-12-16):
+P7-1 "Learning Score" 0–1000 = 1000 × (0.4·Q + 0.3·P + 0.2·C + 0.1·A): Q quality = mean over
+lessons completed in the period of (passing score × attempt factor: 1st 1.0, 2nd 0.85, 3rd and
+later 0.7, after a rewatch 0.6); P progress = completed lessons / target, capped at 1 (week 5,
+month 20; all time = share of the published curriculum); C consistency = active days / days in
+the period (Asia/Tashkent; all time = last 28 days); A achievements = badges / 8 (week/month:
+earned in the period, capped at 3). No speed component. Weights, targets and factors in one
+`RankingConfig` row (additive migration, SQL shown to the PO), editable by the admin (weights
+sum to 100 %, audited) · P7-2 boards: week (Monday 00:00 Tashkent), month, all time, per
+course (course: 45 % Q + 35 % P + 20 % C, P = share of the course's lessons); active students
+only; week/month need ≥ 1 lesson completed in the period; admins never listed · P7-3 ties:
+higher Q, then more lessons, then reached the score earlier, then display name · P7-4 public
+rows: rank, publicDisplayName, avatar theme, level, XP, badge count, score — no ids or account
+data; the student also sees their own row, score breakdown and the gap to the next place ·
+P7-5 computed on request with SQL aggregates, cached 60 s; no snapshot table yet · P7-6 UI:
+real `/leaderboard` (week/month/all time + course filter, podium, own row), dashboard preview
+(top 3 + own place), admin "Ranking settings" screen.
+- ✅ 7.1 Ranking settings migration (`RankingConfig` with defaults); SQL approved by the PO
+- ⬜ 7.2 Score, normalisation, tie-breakers (pure functions + unit tests, incl. the worked examples)
+- ⬜ 7.3 Leaderboard API (periods, course boards, own row and breakdown, cache)
+- ⬜ 7.4 Admin ranking settings API (validation, audit)
+- ⬜ 7.5 Frontend: `/leaderboard` on the API; mock removed
+- ⬜ 7.6 Frontend: dashboard preview, admin settings screen
+- ⬜ 7.7 Privacy and anti-cheating tests (spec §17.8), full checks, browser
+- ⬜ 7.8 Docs, Phase 7 report
 
 ## Phase 8 — Coding games ⬜
 First Blockly-based game prototype with constrained client-side interpreter ⏸.

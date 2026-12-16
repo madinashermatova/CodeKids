@@ -498,3 +498,10 @@
 - ARCHITECTURE §5: Phase 6 threat rows; spec §17.6 now mapped to tests (only §17.8 — the
   leaderboard — remains for Phase 7). README and plan status.
 - Tests: backend e2e 229/229 (25 suites), unit 92/92; frontend 147/147, build OK.
+
+## 2026-12-16 — Phase 7 approved (P7-1…P7-6); task 7.1
+- Migration `20261216200000_ranking_config` (additive): single-row `RankingConfig` with the
+  P7-1 defaults; checks for one row, weights summing to 100 %, target ranges and attempt
+  factors that never reward more attempts. Applied to the dev DB with PO approval.
+- `test/ranking-constraints.e2e-spec.ts` (5 tests).
+- Tests: backend e2e 234/234 (26 suites), unit 92/92.

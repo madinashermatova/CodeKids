@@ -490,3 +490,29 @@ model StudentMission {
 
   @@id([studentId, day, code])
 }
+
+// ── Phase 7 — leaderboard (decisions P7-1…P7-5) ──────────────────────────────────────────
+
+/// The single ranking configuration row (id = 1). Percentages are whole numbers. Changed only
+/// through the admin "Ranking settings" API (audited); boards are recomputed on the next read.
+model RankingConfig {
+  id                      Int      @id @default(1) @db.SmallInt
+  /// Overall / weekly / monthly boards: weights in %, sum = 100.
+  weightQuality           Int      @default(40) @db.SmallInt
+  weightProgress          Int      @default(30) @db.SmallInt
+  weightConsistency       Int      @default(20) @db.SmallInt
+  weightAchievements      Int      @default(10) @db.SmallInt
+  /// Course boards (no achievements part): weights in %, sum = 100.
+  courseWeightQuality     Int      @default(45) @db.SmallInt
+  courseWeightProgress    Int      @default(35) @db.SmallInt
+  courseWeightConsistency Int      @default(20) @db.SmallInt
+  /// Lessons that make progress 100 % in a week / a month.
+  weeklyLessonTarget      Int      @default(5) @db.SmallInt
+  monthlyLessonTarget     Int      @default(20) @db.SmallInt
+  /// Quality factor (%) of the passing attempt: 1st, 2nd, 3rd and later, after a rewatch.
+  factorFirstAttempt      Int      @default(100) @db.SmallInt
+  factorSecondAttempt     Int      @default(85) @db.SmallInt
+  factorLaterAttempt      Int      @default(70) @db.SmallInt
+  factorAfterRewatch      Int      @default(60) @db.SmallInt
+  updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+}
