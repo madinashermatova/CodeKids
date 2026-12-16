@@ -344,6 +344,12 @@ count, score.
   (ties: quality, lessons, reached earlier, display name, key — a total order) and
   `periodWindow` (Tashkent week from Monday, month from the 1st, all time = completions ever +
   consistency over the last 28 days; consistency counts only the days elapsed so far).
+- (7.3) `LeaderboardService` builds the facts per board with a handful of queries (passing
+  attempts in the period on published lessons of the board, finished watch cycles and
+  submitted attempts in the consistency window, badges, profile XP), ranks them with the
+  rules and keeps the ranked list 60 s per board key (`invalidate()` clears it when settings
+  change). Only `rank`, display name, avatar theme, level, XP, badge count, score and `isYou`
+  leave the service; ids stay internal.
 
 ## 11. Coding games **[decision, Phase 8]**
 

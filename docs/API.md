@@ -352,6 +352,21 @@ Rewards are paid by the events themselves, in their own transaction, and returne
   cycle (first watch or rewatch): WATCH_VIDEO mission and achievements; otherwise `null`.
 Each mission pays once per Tashkent day; each achievement once; XP is never paid twice.
 
+### Student — leaderboard · `STUDENT` · since 7.3
+
+| Route | Response |
+|---|---|
+| `GET /leaderboard?period=WEEK\|MONTH\|ALL_TIME&course=<slug>&limit=1–100` | `{ data: LeaderboardView }`; defaults `WEEK`, 50; `course` = that published course's board (404 otherwise); never writes |
+
+`LeaderboardView` = `{ board (WEEK | MONTH | ALL_TIME | COURSE), course: { slug, title } | null,
+from (period start, Tashkent midnight; null for all time / course), totalRanked, entries: [row],
+you: { eligible, row | null, breakdown: { quality, progress, consistency, achievements | null,
+lessons, weights } | null, nextAbove: { rank, gap } | null }, generatedAt }`.
+A **row** has only `rank, publicDisplayName, avatarTheme, level, xp, badges, score, isYou` — no
+ids, usernames or account data (P7-4, spec §17.8). Ranked: active students with ≥ 1 lesson
+passed in the period (published content only); Learning Score and ties per P7-1…P7-3
+(docs/ARCHITECTURE.md §10). Boards are cached 60 s.
+
 ### Student — dashboard · `STUDENT` · since 4.6
 
 | Route | Response |

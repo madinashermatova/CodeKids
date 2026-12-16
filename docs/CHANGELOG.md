@@ -512,3 +512,16 @@
 - `ranking-rules.spec.ts` (12 tests), including the approved examples (Aziza 684, Bek 581).
   Scores are rounded down, which matches the presented example values.
 - Unit 104/104.
+
+## 2026-12-16 — Phase 7 (task 7.3)
+- `LeaderboardModule`: `GET /leaderboard` (STUDENT) — week / month / all time / course
+  boards, public rows only, the caller's row, score breakdown and gap to the next place,
+  60 s cache per board. `LeaderboardQuery` validation.
+- `test/leaderboard.e2e-spec.ts` (8 tests): the approved examples ranked from real records
+  (Aziza 684 above Bek 581, gap 103), public fields only, eligibility (inactive, no lesson in
+  the period, admin 403), Tashkent month/week boundaries, course boards (404 for draft/unknown),
+  query validation, cache expiry, settings applied on recompute.
+- Note: on a course board progress is the share of the course, so a student who finished the
+  whole course with weak attempts (Bek 616) can rank above a careful student who finished 3 of 8
+  lessons (Aziza 561) — as the approved formula defines.
+- Tests: backend e2e 242/242 (27 suites), unit 104/104.
