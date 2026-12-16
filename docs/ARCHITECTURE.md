@@ -221,11 +221,14 @@ student catalogue, course outline, lesson; every controller `@Roles('STUDENT')`;
 | (6.1) Editing or deleting XP history | `XpTransaction` append-only trigger (`gamification-constraints`) |
 | (6.3–6.8) Client-claimed XP | no student route writes XP/badges/missions; unknown body fields rejected; XP follows only from server-checked learning events (`student-access`) |
 | (6.4) Mission farmed more than once a day | one row per student/day/code, ledger key `day:CODE` in Asia/Tashkent (`gamification`) |
+| (7.3–7.7) Private data on the leaderboard | rows carry only rank, display name, avatar theme, level, XP, badges, score, isYou — key list asserted, no ids/usernames in the body (`leaderboard`, `student-access`) |
+| (7.7) Gaming the ranking (XP inflation, failed attempts, unpublished lessons, rushing many lessons, client-sent scores) | score uses only server-graded passing attempts on published lessons, progress capped at the target, XP not a factor, read-only API and unknown query fields refused (`leaderboard`, `ranking-rules.spec`) |
+| (7.4) Unsafe ranking settings | DTO ranges + `settingsProblems` + DB checks (sums 100, factors never reward more attempts), audited (`admin-ranking`, `ranking-constraints`) |
 | (6.7) Another student's XP | `/me/progress` uses the token's identity only; admin view behind `SUPER_ADMIN` (`gamification`, `admin-students`, `admin-access`) |
 
 Frontend guards are UX only; every rule above is enforced and tested on the API.
 
-### Spec §17 mandatory scenarios → tests (status after Phase 6)
+### Spec §17 mandatory scenarios → tests (status after Phase 7)
 
 | # | Scenario | Covered by |
 |---|---|---|
@@ -236,7 +239,7 @@ Frontend guards are UX only; every rule above is enforced and tested on the API.
 | 5 | Rewatch condition before a new attempt set | `quiz-rewatch` (real heartbeats, seeking refused, every set needs its own cycle) |
 | 6 | XP cannot be awarded twice | `gamification-constraints` (unique ledger key, append-only), `xp` (parallel awards, double submit), `gamification` (missions once per day, badges once), `xp-backfill` (reruns), `student-access` (no client write path) |
 | 7 | Student cannot read another student's private data | `student-access`, `quiz` (other student's attempt → 404), `learning` |
-| 8 | Leaderboard exposes no private data | **Phase 7** (leaderboard not built yet) |
+| 8 | Leaderboard exposes no private data | `leaderboard` (exact public key list, no ids/usernames, inactive and admin never listed), `student-access` (secrets sweep incl. `/leaderboard`) |
 | 9 | Unauthorised API requests are rejected | `security-baseline` (401 sweep), `admin-access`, `student-access` (401/403 sweeps) |
 | 10 | Invalid / expired sessions handled correctly | `security-baseline`, `auth` |
 

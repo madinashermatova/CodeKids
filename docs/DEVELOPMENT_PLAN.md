@@ -18,7 +18,7 @@ the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 **Phase 6 — Gamification: ✅ done** (approved 2026-12-16 with decisions P6-1…P6-8; accepted by
 the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
 **Phase 7 — Leaderboard: 🔄 in progress** (approved 2026-12-16 with decisions P7-1…P7-6).
-Last completed task: 7.6 Dashboard preview, admin settings screen. Next task: 7.7 Privacy and anti-cheating tests, full checks, browser.
+Last completed task: 7.7 Privacy and anti-cheating tests, full checks, browser. Next task: 7.8 Docs, Phase 7 report.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -191,7 +191,7 @@ real `/leaderboard` (week/month/all time + course filter, podium, own row), dash
 - ✅ 7.4 Admin ranking settings API (validation, audit)
 - ✅ 7.5 Frontend: `/leaderboard` on the API; mock removed
 - ✅ 7.6 Frontend: dashboard preview, admin settings screen
-- ⬜ 7.7 Privacy and anti-cheating tests (spec §17.8), full checks, browser
+- ✅ 7.7 Privacy and anti-cheating tests (spec §17.8), full checks, browser
 - ⬜ 7.8 Docs, Phase 7 report
 
 ## Phase 8 — Coding games ⬜

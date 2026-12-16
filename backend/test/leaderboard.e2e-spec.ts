@@ -225,4 +225,58 @@ describe('Leaderboard API (e2e, test database)', () => {
       await prisma.rankingConfig.update({ where: { id: 1 }, data: { weightQuality: 40, weightProgress: 30, weightConsistency: 20, weightAchievements: 10 } });
     }
   });
+
+  describe('anti-cheating (7.7): only server-checked learning moves the ranking', () => {
+    it('XP totals do not change the score or the order', async () => {
+      await prisma.studentProfile.update({ where: { userId: ids['bek.t'] }, data: { totalXp: 99999 } });
+      const d = (await board(await login('bek.t')).expect(200)).body.data;
+      expect(d.entries.map((e: { publicDisplayName: string; score: number }) => [e.publicDisplayName, e.score])).toEqual([['Aziza K.', 684], ['Bek T.', 581]]);
+      expect(d.entries[1].xp).toBe(99999); // shown, but not ranked on
+    });
+
+    it('failed attempts never count; only the passing attempt of a lesson does', async () => {
+      const gil = await student('gil.p', 'Gil P.');
+      // Five failed attempts with high scores never reach the board on their own.
+      const q = await prisma.question.findFirstOrThrow({ where: { quizId: lessons[0].quizId } });
+      await prisma.lessonProgress.create({ data: { studentId: gil, lessonId: lessons[0].id, status: 'VIDEO_WATCHED', videoWatchedAt: day(15) } });
+      for (let n = 1; n <= 2; n++) {
+        await prisma.quizAttempt.create({
+          data: {
+            studentId: gil, lessonId: lessons[0].id, quizId: lessons[0].quizId, attemptSet: 1, attemptNumber: n, passingScore: 80, attemptsPerSet: 3,
+            questionOrder: [q.id], optionOrder: {}, status: 'SUBMITTED', startedAt: day(15), submittedAt: day(15), pointsEarned: 79, pointsTotal: 100, scorePercent: 79, passed: false,
+          },
+        });
+      }
+      const d = (await board(await login('gil.p')).expect(200)).body.data;
+      expect(d.you.eligible).toBe(false);
+      expect(d.entries.map((e: { publicDisplayName: string }) => e.publicDisplayName)).not.toContain('Gil P.');
+    });
+
+    it('lessons that are no longer published stop counting', async () => {
+      await prisma.lesson.update({ where: { id: lessons[2].id }, data: { status: 'ARCHIVED' } });
+      const d = (await board(await login('aziza.k')).expect(200)).body.data;
+      // Aziza keeps 2 perfect lessons: quality 1.0, progress 0.4; Bek loses one of his 8 (still capped at 1.0).
+      expect(d.you.breakdown).toMatchObject({ quality: 1, progress: 0.4, lessons: 2 });
+    });
+
+    it('more lessons than the weekly target do not raise the score (no reward for rushing)', async () => {
+      const bekBefore = (await board(await login('bek.t')).expect(200)).body.data.you.row.score;
+      const hal = await student('hal.v', 'Hal V.');
+      for (let i = 0; i < 5; i++) await passed(hal, lessons[i], day(14), 80, 3);
+      app.get(LeaderboardService).invalidate();
+      const d = (await board(await login('hal.v')).expect(200)).body.data;
+      // Hal: same quality as Bek (0.56), progress capped at 1.0 with 5 lessons; Bek did 8 — no extra credit.
+      expect(d.you.breakdown).toMatchObject({ progress: 1, lessons: 5 });
+      expect(d.you.breakdown.quality).toBeCloseTo(0.56, 3);
+      const bek = d.entries.find((e: { publicDisplayName: string }) => e.publicDisplayName === 'Bek T.');
+      expect(bek.score).toBe(bekBefore);
+    });
+
+    it('nothing the student sends can change the board: the API only reads', async () => {
+      const token = await login('aziza.k');
+      await http().post('/api/v1/leaderboard').set('Authorization', `Bearer ${token}`).send({ score: 1000 }).expect(404);
+      await http().put('/api/v1/leaderboard').set('Authorization', `Bearer ${token}`).send({ score: 1000 }).expect(404);
+      await board(token, '?score=1000').expect(400); // unknown query fields are refused
+    });
+  });
 });

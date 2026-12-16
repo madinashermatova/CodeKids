@@ -192,6 +192,8 @@ describe('Student access sweep (e2e, test database)', () => {
       await as(token).get(`/lessons/${first}/video/progress`).expect(200),
       await as(token).get('/me/dashboard').expect(200),
       await as(token).get('/me/progress').expect(200),
+      await as(token).get('/leaderboard').expect(200),
+      await as(token).get('/leaderboard?period=ALL_TIME').expect(200),
       await as(token).get('/me').expect(200),
       await http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send({ theme: 'cat' }).expect(200),
     ];

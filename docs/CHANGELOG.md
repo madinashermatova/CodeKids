@@ -554,3 +554,16 @@
 - Tests: frontend 147/147 (new admin `ranking.spec.ts`, 4 tests; dashboard spec covers the
   preview), build OK. Browser check of these two screens is deferred to 7.7 so the shared
   backend on port 3000 is not switched to the test DB while the PO is working.
+
+## 2026-12-16 — Phase 7 (task 7.7)
+- `leaderboard.e2e`: anti-cheating block (5 tests) — XP totals do not change the score,
+  failed attempts never count, unpublished lessons stop counting, lessons beyond the target add
+  nothing, the API is read-only and refuses unknown query fields. `student-access` secrets
+  sweep now includes `/leaderboard`.
+- ARCHITECTURE §5: Phase 7 threat rows; spec §17.8 mapped — all ten mandatory scenarios are now
+  covered by tests.
+- Tests: backend e2e 251/251 (28 suites), unit 105/105; frontend 147/147.
+- Browser check (test DB, PO told beforehand; dev backend restored afterwards): dashboard
+  "This week's top" (656 pts, own row), Ranking settings — 110 % flagged and save blocked,
+  valid change saved with the confirmation, audit log shows "Ranking settings updated";
+  test DB settings restored to the defaults.
