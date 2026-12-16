@@ -148,19 +148,22 @@ Rule (service, P5-5): when the last attempt of a set fails, the progress row bec
 `QUIZ_LOCKED` and `currentAttemptSet` + 1, which is also the next `VideoWatchCycle.cycle`;
 completing that cycle sets `VIDEO_WATCHED` and the new set opens.
 
-## Phase 6 — gamification
+## Phase 6 — gamification (migration `20261216100000_gamification`, task 6.1)
 
-**XpTransaction** — `id, studentId, amount, sourceType (LESSON|QUIZ|MODULE|COURSE|GAME|
-MISSION|ACHIEVEMENT|ADMIN), sourceId, createdAt`. **Unique `(studentId, sourceType, sourceId)`**
-→ the same event can never award XP twice. Total XP = `SUM(amount)` (cached on
-StudentProfile as `totalXp`, updated in the same transaction).
-**Level** — `level (PK), xpRequired (unique)`.
-**Achievement** — `id, code (unique), title, description, icon, criteria (jsonb), xpReward,
-tier (BRONZE|SILVER|GOLD)`.
-**StudentAchievement** — `studentId, achievementId (PK), earnedAt`.
-**Reward** — `id, code, type (BADGE|MEDAL|TROPHY|CARD|DECORATION|ACCESSORY), unlockRule (jsonb)`.
-**StudentReward** — `studentId, rewardId (PK), earnedAt, equipped`.
-**DailyMission / StudentMission** — defined in Phase 6.
+**XpTransaction** — append-only XP ledger: `id, studentId, source (LESSON | QUIZ_FIRST_TRY |
+MODULE | COURSE | MISSION | ACHIEVEMENT), sourceId (varchar 100), amount (1–1000), createdAt`.
+**Unique `(studentId, source, sourceId)`** → the same event can never award XP twice (spec
+§17.6). `sourceId` = lessonId / moduleId / courseId, `"YYYY-MM-DD:CODE"` for missions
+(Asia/Tashkent day), the achievement code for achievements. A trigger rejects UPDATE and
+DELETE (like `AuditLog`). Index `(studentId, createdAt)`.
+**StudentProfile.totalXp** (≥ 0) = `SUM(amount)`, updated in the same transaction as each award.
+**Level** — `level (smallint PK ≥ 1), xpRequired (unique ≥ 0)`; level 1 ⇔ 0 XP. Seeded by the
+migration (P6-3): 0/100/250/450/700/1000/1400/1900/2500/3200.
+**StudentAchievement** — PK `(studentId, code)`, `earnedAt`. Definitions (title, icon, tier,
+XP, rule) live in code; `code` must match `^[A-Z][A-Z0-9_]{1,39}$`.
+**StudentMission** — PK `(studentId, day (date), code)`, `completedAt`; a row only for a
+completed mission.
+All reference `User` with `ON DELETE RESTRICT`.
 
 ## Phase 7–8
 

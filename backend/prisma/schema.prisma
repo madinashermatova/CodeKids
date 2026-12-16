@@ -42,6 +42,9 @@ model User {
   auditLogs      AuditLog[]
   lessonProgress LessonProgress[]
   videoWatches   VideoWatchCycle[]
+  xpTransactions XpTransaction[]
+  achievements   StudentAchievement[]
+  missions       StudentMission[]
 
   @@index([role])
 }
@@ -56,6 +59,8 @@ model StudentProfile {
   publicDisplayName String   @unique @db.Citext
   birthYear         Int?     @db.SmallInt
   avatarConfig      Json     @default("{}")
+  /// Phase 6: SUM(XpTransaction.amount), updated in the same transaction as every award.
+  totalXp           Int      @default(0)
   locale            Locale   @default(uz)
   createdAt         DateTime @default(now()) @db.Timestamptz(3)
   updatedAt         DateTime @updatedAt @db.Timestamptz(3)
@@ -419,4 +424,69 @@ model QuizAnswer {
 
   @@id([attemptId, questionId])
   @@index([questionId])
+}
+
+// ── Phase 6 — gamification (decisions P6-1…P6-6) ───────────────────────────────────────
+// Written only by the gamification service, inside the transaction of the event that earns
+// it. Achievement and mission definitions live in code (src/gamification); rows store codes.
+
+enum XpSource {
+  /// sourceId = lessonId
+  LESSON
+  /// sourceId = lessonId (quiz passed on the first attempt of the first set)
+  QUIZ_FIRST_TRY
+  /// sourceId = moduleId
+  MODULE
+  /// sourceId = courseId
+  COURSE
+  /// sourceId = "YYYY-MM-DD:CODE" (Asia/Tashkent day)
+  MISSION
+  /// sourceId = achievement code
+  ACHIEVEMENT
+}
+
+/// Append-only XP ledger (DB trigger blocks UPDATE/DELETE). Unique per student, source and
+/// source id: the same event can never award XP twice (spec §17.6).
+model XpTransaction {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  studentId String   @db.Uuid
+  source    XpSource
+  sourceId  String   @db.VarChar(100)
+  amount    Int
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@unique([studentId, source, sourceId])
+  @@index([studentId, createdAt])
+}
+
+/// Level thresholds (P6-3). Level 1 starts at 0 XP.
+model Level {
+  level      Int @id @db.SmallInt
+  xpRequired Int @unique
+}
+
+/// An achievement a student earned; `code` is one of the definitions in code (P6-4).
+model StudentAchievement {
+  studentId String   @db.Uuid
+  code      String   @db.VarChar(40)
+  earnedAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, code])
+}
+
+/// A daily mission the student completed on `day` (Asia/Tashkent date, P6-5).
+/// Only completed missions have a row.
+model StudentMission {
+  studentId   String   @db.Uuid
+  day         DateTime @db.Date
+  code        String   @db.VarChar(40)
+  completedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, day, code])
 }

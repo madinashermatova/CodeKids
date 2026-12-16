@@ -15,7 +15,8 @@ the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 **Phase 5 — Quiz engine: ✅ done** (approved 2026-12-15 with decisions P5-1…P5-9; accepted by
 the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
-**Phase 6 — Gamification: ⏸ awaiting approval** (plan presented 2026-12-16).
+**Phase 6 — Gamification: 🔄 in progress** (approved 2026-12-16 with decisions P6-1…P6-8).
+Last completed task: 6.1 Gamification migration. Next task: 6.2 XP / level / achievement / mission rules.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -133,8 +134,34 @@ real "Quiz success" stat.
 - ✅ 5.7 Quiz success on dashboard/profile; course states; browser check
 - ✅ 5.8 Full scenario tests, docs, Phase 5 report
 
-## Phase 6 — Gamification ⬜
+## Phase 6 — Gamification 🔄
 XP ledger, levels, achievements, badges, rewards, daily missions, avatar customisation.
+
+Decisions (approved 2026-12-16):
+P6-1 one additive migration: append-only `XpTransaction` ledger, unique per (student, source,
+source id) so an event can never pay twice; `StudentProfile.totalXp` updated in the same
+transaction; `Level` threshold table; `StudentAchievement`; `StudentMission`; SQL shown to the
+PO before the dev DB; achievement definitions live in code · P6-2 XP: lesson completed = the
+lesson's `xpReward` (default 50); quiz passed on the first attempt +20; module completed +100;
+course completed +300; daily mission +10; achievement 25–100; no XP for repeats · P6-3 levels
+1–10 at 0/100/250/450/700/1000/1400/1900/2500/3200 XP, stored in the DB (no admin editor yet) ·
+P6-4 eight achievements (first lesson, first quiz, perfect score, first-try pass, 5 lessons,
+course completed, comeback after rewatch, 3-day streak) with Lucide icons and bronze/silver/
+gold tiers · P6-5 three fixed daily missions (finish a video, complete a lesson, pass a quiz),
++10 XP each; days and streaks in Asia/Tashkent · P6-6 one-off idempotent backfill for earlier
+completions, run on the dev DB with PO approval · P6-7 not in this phase: avatar accessories
+(need original art), leaderboard (Phase 7, formula needs approval; page stays labelled mock),
+manual admin XP · P6-8 UI: XP/level-up/new badges on the quiz result; dashboard level, XP
+progress, missions, recent achievements; Rewards page; profile level and badges; admin student
+XP and achievements, dashboard totals.
+- ✅ 6.1 Gamification migration (ledger, levels, achievements, missions); SQL approved by the PO
+- ⬜ 6.2 XP / level / achievement / mission rules (pure functions + unit tests)
+- ⬜ 6.3 Award XP when a quiz is passed (lesson, first try, module, course) in the same transaction
+- ⬜ 6.4 Achievements, daily missions, `GET /me/progress`
+- ⬜ 6.5 One-off backfill for earlier completions
+- ⬜ 6.6 Frontend: quiz result rewards, dashboard, Rewards page, profile
+- ⬜ 6.7 Admin: student XP and achievements, dashboard totals
+- ⬜ 6.8 Idempotency and access tests (spec §17.6), docs, Phase 6 report
 
 ## Phase 7 — Leaderboard ⬜
 Ranking formula proposal ⏸ → overall/weekly/monthly/course boards, tie-breakers, privacy.

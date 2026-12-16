@@ -410,3 +410,10 @@
 - ARCHITECTURE §5: Phase 5 threat rows and a spec §17 scenario → test map (6 and 8 belong to
   Phases 6–7). README and plan status.
 - Tests: backend e2e 202/202 (21 suites), unit 80/80; frontend 145/145, build OK.
+
+## 2026-12-16 — Phase 6 approved (P6-1…P6-8); task 6.1
+- Migration `20261216100000_gamification` (additive): append-only `XpTransaction` ledger
+  (unique per student/source/source id, trigger-protected), `StudentProfile.totalXp`, `Level`
+  (seeded 1–10), `StudentAchievement`, `StudentMission`. Applied to the dev DB with PO approval.
+- `test/gamification-constraints.e2e-spec.ts` (6 tests); test DB reset includes the new tables.
+- Tests: backend e2e 208/208 (22 suites), unit 80/80.
