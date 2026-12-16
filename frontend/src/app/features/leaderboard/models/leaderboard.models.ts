@@ -1,47 +1,43 @@
 import { CkAvatarTheme } from '../../../shared/ui';
 
-/**
- * Public leaderboard entry. Contains ONLY public fields (docs/PROJECT_SPEC.md §6):
- * never email, phone, real full name or any private account data.
- */
+// Shapes of GET /api/v1/leaderboard (docs/API.md "Student — leaderboard", Phase 7).
+// A row contains ONLY public fields (P7-4, spec §17.8): never ids, usernames, emails or phones.
+
+export type LeaderboardPeriod = 'WEEK' | 'MONTH' | 'ALL_TIME';
+
 export interface LeaderboardEntry {
   readonly rank: number;
-  readonly displayName: string;
+  readonly publicDisplayName: string;
   readonly avatarTheme: CkAvatarTheme;
   readonly level: number;
-  /** XP for the selected period (week / all time). */
   readonly xp: number;
-  readonly isCurrentStudent: boolean;
+  readonly badges: number;
+  /** Learning Score 0–1000 (P7-1). */
+  readonly score: number;
+  readonly isYou: boolean;
 }
 
-/** Ranking period (docs/PROJECT_SPEC.md §6: weekly · monthly · overall). */
-export type LeaderboardPeriod = 'weekly' | 'monthly' | 'overall';
-
-/** `null` = all courses; otherwise a public course code. */
-export type LeaderboardCourseFilter = string | null;
-
-export interface LeaderboardQuery {
-  readonly period: LeaderboardPeriod;
-  readonly courseCode: LeaderboardCourseFilter;
+export interface ScoreBreakdown {
+  readonly quality: number;
+  readonly progress: number;
+  readonly consistency: number;
+  /** null on course boards. */
+  readonly achievements: number | null;
+  readonly lessons: number;
+  readonly weights: { readonly quality: number; readonly progress: number; readonly consistency: number; readonly achievements: number | null };
 }
 
-/** A full leaderboard row: public entry plus a public achievement indicator. */
-export interface LeaderboardStanding extends LeaderboardEntry {
-  readonly achievementCount: number;
-}
-
-export interface LeaderboardCourseOption {
-  readonly code: string;
-  readonly title: string;
-}
-
-export interface LeaderboardResult {
-  readonly query: LeaderboardQuery;
-  /** Top of the ranking (limited page). */
-  readonly entries: readonly LeaderboardStanding[];
-  /** The signed-in student's own standing; `null` if they earned no XP in this period. */
-  readonly currentStudent: LeaderboardStanding | null;
-  /** The student ranked directly above the current student (for "XP to pass"), if any. */
-  readonly nextAbove: LeaderboardStanding | null;
-  readonly participantCount: number;
+export interface LeaderboardView {
+  readonly board: LeaderboardPeriod | 'COURSE';
+  readonly course: { readonly slug: string; readonly title: string } | null;
+  readonly from: string | null;
+  readonly totalRanked: number;
+  readonly entries: readonly LeaderboardEntry[];
+  readonly you: {
+    readonly eligible: boolean;
+    readonly row: LeaderboardEntry | null;
+    readonly breakdown: ScoreBreakdown | null;
+    readonly nextAbove: { readonly rank: number; readonly gap: number } | null;
+  };
+  readonly generatedAt: string;
 }

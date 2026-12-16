@@ -18,11 +18,11 @@ import { StudentDashboard, formatDuration } from './student-dashboard';
 
 // Test fixtures for the widgets kept for later phases (not shown on the page since 4.6).
 const TOP: LeaderboardEntry[] = [
-  { rank: 1, displayName: 'Timur R.', avatarTheme: 'astronaut', level: 9, xp: 820, isCurrentStudent: false },
-  { rank: 2, displayName: 'Malika S.', avatarTheme: 'coder-girl', level: 8, xp: 765, isCurrentStudent: false },
-  { rank: 3, displayName: 'Bekzod A.', avatarTheme: 'dragon', level: 8, xp: 710, isCurrentStudent: false },
+  { rank: 1, publicDisplayName: 'Timur R.', avatarTheme: 'astronaut', level: 9, xp: 820, badges: 6, score: 912, isYou: false },
+  { rank: 2, publicDisplayName: 'Malika S.', avatarTheme: 'coder-girl', level: 8, xp: 765, badges: 5, score: 870, isYou: false },
+  { rank: 3, publicDisplayName: 'Bekzod A.', avatarTheme: 'dragon', level: 8, xp: 710, badges: 5, score: 845, isYou: false },
 ];
-const ME: LeaderboardEntry = { rank: 6, displayName: 'Aziza K.', avatarTheme: 'fox', level: 7, xp: 540, isCurrentStudent: true };
+const ME: LeaderboardEntry = { rank: 6, publicDisplayName: 'Aziza K.', avatarTheme: 'fox', level: 7, xp: 540, badges: 3, score: 684, isYou: true };
 // GET /me/progress shape (docs/API.md), served by HttpTestingController — not UI sample data.
 const PROGRESS: StudentProgress = {
   level: { level: 2, totalXp: 180, levelStartXp: 100, nextLevelXp: 250, progress: 0.533 },

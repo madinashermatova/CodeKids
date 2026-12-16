@@ -1,53 +1,96 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { LucideDynamicIcon, LucideInfo, LucideTrendingUp, LucideTrophy, LucideUsers } from '@lucide/angular';
-import { CurrentIdentity } from '../../core/auth';
-import { Avatar, Button, Card } from '../../shared/ui';
+import { LucideCircleAlert, LucideDynamicIcon, LucideInfo, LucideRefreshCw, LucideTrendingUp, LucideTrophy, LucideUsers } from '@lucide/angular';
+import { Subscription } from 'rxjs';
+import { ApiError } from '../../core/api/api-error';
+import { Avatar, Button, Card, ProgressBar } from '../../shared/ui';
+import { LearningApi } from '../courses/learning-api';
 import { LeaderboardFilters, PERIOD_LABEL } from './components/leaderboard-filters/leaderboard-filters';
 import { LeaderboardPodium } from './components/leaderboard-podium/leaderboard-podium';
 import { LeaderboardRow } from './components/leaderboard-row/leaderboard-row';
-import { MOCK_LEADERBOARD_COURSES, mockLeaderboard } from './mock/leaderboard.mock';
-import { LeaderboardCourseFilter, LeaderboardPeriod } from './models/leaderboard.models';
+import { LeaderboardApi } from './leaderboard-api';
+import { LeaderboardPeriod, LeaderboardView } from './models/leaderboard.models';
 
-/** Screen 3 — Leaderboard (Phase 1 prototype). */
+/** Screen 3 — Leaderboard on GET /api/v1/leaderboard (Phase 7). Every number comes from the server. */
 @Component({
   selector: 'ck-leaderboard-page',
-  imports: [RouterLink, LucideDynamicIcon, Avatar, Button, Card, LeaderboardFilters, LeaderboardPodium, LeaderboardRow],
+  imports: [RouterLink, LucideDynamicIcon, Avatar, Button, Card, ProgressBar, LeaderboardFilters, LeaderboardPodium, LeaderboardRow],
   templateUrl: './leaderboard-page.html',
   styleUrl: './leaderboard-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LeaderboardPage {
-  protected readonly period = signal<LeaderboardPeriod>('weekly');
-  protected readonly courseCode = signal<LeaderboardCourseFilter>(null);
+  private readonly api = inject(LeaderboardApi);
+  protected readonly period = signal<LeaderboardPeriod>('WEEK');
+  protected readonly course = signal<string | null>(null);
+  protected readonly courses = signal<readonly { slug: string; title: string }[]>([]);
+  protected readonly data = signal<LeaderboardView | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly error = signal<string | null>(null);
 
-  // ⚠️ MOCK: Phase 7 loads this from GET /api/v1/leaderboard?period=&course=.
-  protected readonly courses = MOCK_LEADERBOARD_COURSES;
-  private readonly identity = inject(CurrentIdentity).identity;
-  protected readonly result = computed(() =>
-    mockLeaderboard({ period: this.period(), courseCode: this.courseCode() }, this.identity()),
-  );
-
-  protected readonly podium = computed(() => this.result().entries.slice(0, 3));
-  protected readonly rest = computed(() => this.result().entries.slice(3));
-  /** Current student is ranked but outside the visible top list. */
+  protected readonly podium = computed(() => this.data()?.entries.slice(0, 3) ?? []);
+  protected readonly rest = computed(() => this.data()?.entries.slice(3) ?? []);
+  /** The student is ranked but outside the listed rows. */
   protected readonly meOutsideList = computed(() => {
-    const me = this.result().currentStudent;
-    return me !== null && !this.result().entries.some((e) => e.isCurrentStudent) ? me : null;
-  });
-  protected readonly xpToPass = computed(() => {
-    const { currentStudent: me, nextAbove } = this.result();
-    return me && nextAbove ? nextAbove.xp - me.xp + 1 : null;
+    const d = this.data();
+    const me = d?.you.row;
+    return me && !d.entries.some((e) => e.isYou) ? me : null;
   });
   protected readonly scopeLabel = computed(() => {
-    const course = this.courses.find((c) => c.code === this.courseCode());
-    return `${PERIOD_LABEL[this.period()]} · ${course?.title ?? 'All courses'}`;
+    const d = this.data();
+    return d?.course ? `${d.course.title} · course board` : PERIOD_LABEL[this.period()];
+  });
+  /** "How is my score calculated?" rows: part, value 0–1, weight. */
+  protected readonly parts = computed(() => {
+    const b = this.data()?.you.breakdown;
+    if (!b) return [];
+    const rows = [
+      { label: 'Quiz quality', hint: 'Scores, and passing on the first try', value: b.quality, weight: b.weights.quality },
+      { label: 'Progress', hint: `${b.lessons} ${b.lessons === 1 ? 'lesson' : 'lessons'} completed`, value: b.progress, weight: b.weights.progress },
+      { label: 'Learning days', hint: 'Coming back regularly', value: b.consistency, weight: b.weights.consistency },
+    ];
+    if (b.achievements !== null && b.weights.achievements !== null) rows.push({ label: 'Badges', hint: 'Badges you earned', value: b.achievements, weight: b.weights.achievements });
+    return rows;
   });
 
-  protected readonly icons = {
-    trophy: LucideTrophy,
-    users: LucideUsers,
-    up: LucideTrendingUp,
-    info: LucideInfo,
-  };
+  protected readonly icons = { trophy: LucideTrophy, users: LucideUsers, up: LucideTrendingUp, info: LucideInfo, alert: LucideCircleAlert, retry: LucideRefreshCw };
+  private readonly subs = new Subscription();
+  private request: Subscription | null = null;
+
+  constructor() {
+    this.subs.add(inject(LearningApi).catalog().subscribe({ next: (c) => this.courses.set(c.map(({ slug, title }) => ({ slug, title }))), error: () => this.courses.set([]) }));
+    effect(() => {
+      const period = this.period();
+      const course = this.course();
+      untracked(() => this.load(period, course));
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.request?.unsubscribe();
+      this.subs.unsubscribe();
+    });
+  }
+
+  protected reload(): void {
+    this.load(this.period(), this.course());
+  }
+
+  protected percent(x: number): number {
+    return Math.round(x * 100);
+  }
+
+  private load(period: LeaderboardPeriod, course: string | null): void {
+    this.request?.unsubscribe();
+    this.loading.set(true);
+    this.error.set(null);
+    this.request = this.api.get(period, course).subscribe({
+      next: (d) => {
+        this.data.set(d);
+        this.loading.set(false);
+      },
+      error: (e: unknown) => {
+        this.error.set(e instanceof ApiError ? e.message : 'Could not load the leaderboard.');
+        this.loading.set(false);
+      },
+    });
+  }
 }

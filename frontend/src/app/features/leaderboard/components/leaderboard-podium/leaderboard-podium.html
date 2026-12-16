@@ -1,18 +1,18 @@
 <ol class="podium" aria-label="Top 3">
-  @for (e of top(); track e.displayName) {
-    <li class="place" [attr.data-rank]="e.rank" [class.me]="e.isCurrentStudent">
+  @for (e of top(); track e.rank) {
+    <li class="place" [attr.data-rank]="e.rank" [class.me]="e.isYou">
       <div class="who">
         @if (e.rank === 1) {
           <svg class="crown" [lucideIcon]="crown" [size]="24" aria-hidden="true" />
         }
-        <ck-avatar [size]="e.rank === 1 ? 'xl' : 'lg'" [name]="e.displayName" [theme]="e.avatarTheme" />
+        <ck-avatar [size]="e.rank === 1 ? 'xl' : 'lg'" [name]="e.publicDisplayName" [theme]="e.avatarTheme" />
         <span class="name">
-          {{ e.displayName }}
-          @if (e.isCurrentStudent) {
+          {{ e.publicDisplayName }}
+          @if (e.isYou) {
             <span class="you">(you)</span>
           }
         </span>
-        <span class="meta ck-num">Lv {{ e.level }} · {{ e.xp }} XP</span>
+        <span class="meta ck-num">{{ e.score }} pts · Lv {{ e.level }}</span>
       </div>
       <div class="step" aria-hidden="true">
         <span class="num ck-num">{{ e.rank }}</span>

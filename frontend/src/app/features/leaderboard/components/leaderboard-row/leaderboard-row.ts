@@ -10,33 +10,33 @@ import { LeaderboardEntry } from '../../models/leaderboard.models';
   template: `
     @let e = entry();
     <span class="rank ck-num">{{ e.rank }}</span>
-    <ck-avatar size="sm" [name]="e.displayName" [theme]="e.avatarTheme" />
+    <ck-avatar size="sm" [name]="e.publicDisplayName" [theme]="e.avatarTheme" />
     <span class="name">
-      <span class="nm">{{ e.displayName }}</span>
-      @if (e.isCurrentStudent) {
+      <span class="nm">{{ e.publicDisplayName }}</span>
+      @if (e.isYou) {
         <span class="you">(you)</span>
       }
     </span>
-    @if (achievementCount() !== null) {
-      <span class="ach ck-num" [attr.aria-label]="achievementCount() + ' achievements'">
-        <svg [lucideIcon]="awardIcon" [size]="14" aria-hidden="true" />{{ achievementCount() }}
+    @if (showBadges()) {
+      <span class="ach ck-num" [attr.aria-label]="e.badges + ' badges'">
+        <svg [lucideIcon]="awardIcon" [size]="14" aria-hidden="true" />{{ e.badges }}
       </span>
     }
     <span class="lvl ck-num">Lv {{ e.level }}</span>
-    <span class="xp ck-num">{{ e.xp }} XP</span>
+    <span class="xp ck-num">{{ e.score }} <span class="ck-visually-hidden">points</span><span aria-hidden="true">pts</span></span>
   `,
   styleUrl: './leaderboard-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    '[class.me]': 'entry().isCurrentStudent',
+    '[class.me]': 'entry().isYou',
     '[class.podium]': 'entry().rank <= 3',
     '[attr.data-rank]': 'entry().rank',
   },
 })
 export class LeaderboardRow {
   readonly entry = input.required<LeaderboardEntry>();
-  /** Optional public achievement indicator (full leaderboard only). */
-  readonly achievementCount = input<number | null>(null);
+  /** Show the public badge count (full leaderboard). */
+  readonly showBadges = input(false);
 
   protected readonly awardIcon = LucideAward;
 }

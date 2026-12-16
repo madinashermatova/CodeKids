@@ -1,4 +1,4 @@
-<fieldset class="periods">
+<fieldset class="periods" [disabled]="!!course()">
   <legend class="ck-visually-hidden">Period</legend>
   @for (p of periods; track p[0]) {
     <label class="seg" [class.on]="period() === p[0]">
@@ -16,10 +16,10 @@
 
 <label class="course">
   <span class="ck-visually-hidden">Course</span>
-  <select [value]="courseCode() ?? ''" (change)="onCourse($event)">
+  <select [value]="course() ?? ''" (change)="onCourse($event)">
     <option value="">All courses</option>
-    @for (c of courses(); track c.code) {
-      <option [value]="c.code" [selected]="courseCode() === c.code">{{ c.title }}</option>
+    @for (c of courses(); track c.slug) {
+      <option [value]="c.slug" [selected]="course() === c.slug">{{ c.title }}</option>
     }
   </select>
 </label>

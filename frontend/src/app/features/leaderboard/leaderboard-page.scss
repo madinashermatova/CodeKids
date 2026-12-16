@@ -151,3 +151,35 @@
   background: var(--ck-tint-reward);
   color: var(--ck-color-ink);
 }
+
+.breakdown {
+  h3 {
+    margin: 0 0 var(--ck-space-3);
+    font-size: var(--ck-text-md);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--ck-space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.part-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--ck-space-2);
+  margin-bottom: var(--ck-space-1);
+  font-size: var(--ck-text-sm);
+  font-weight: var(--ck-weight-semibold);
+}
+
+.part-hint {
+  font-size: var(--ck-text-xs);
+}
+
+.grow {
+  flex: 1;
+}

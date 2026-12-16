@@ -1,17 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
-import {
-  LeaderboardCourseFilter,
-  LeaderboardCourseOption,
-  LeaderboardPeriod,
-} from '../../models/leaderboard.models';
+import { LeaderboardPeriod } from '../../models/leaderboard.models';
 
 export const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
-  weekly: 'This week',
-  monthly: 'This month',
-  overall: 'All time',
+  WEEK: 'This week',
+  MONTH: 'This month',
+  ALL_TIME: 'All time',
 };
 
-/** Period segmented control (native radios) + course select. */
+/** Period segmented control (native radios) + course select (published courses). */
 @Component({
   selector: 'ck-leaderboard-filters',
   templateUrl: './leaderboard-filters.html',
@@ -20,13 +16,14 @@ export const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
 })
 export class LeaderboardFilters {
   readonly period = model.required<LeaderboardPeriod>();
-  readonly courseCode = model.required<LeaderboardCourseFilter>();
-  readonly courses = input.required<readonly LeaderboardCourseOption[]>();
+  /** null = all courses; otherwise a course slug. */
+  readonly course = model.required<string | null>();
+  readonly courses = input.required<readonly { readonly slug: string; readonly title: string }[]>();
 
   protected readonly periods = Object.entries(PERIOD_LABEL) as [LeaderboardPeriod, string][];
 
   protected onCourse(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;
-    this.courseCode.set(value === '' ? null : value);
+    this.course.set(value === '' ? null : value);
   }
 }

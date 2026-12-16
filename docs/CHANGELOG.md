@@ -533,3 +533,15 @@
 - `test/admin-ranking.e2e-spec.ts` (4 tests) and a unit test for `settingsProblems`; the route
   joined the admin access sweep automatically.
 - Tests: backend e2e 246/246 (28 suites), unit 105/105.
+
+## 2026-12-16 — Phase 7 (task 7.5)
+- `/leaderboard` on `GET /leaderboard`: `LeaderboardApi`, API models, period and course
+  filters (published courses), podium and rows with scores, own position with the gap to the
+  next place, "How is my score calculated?" breakdown, loading/error/empty states, plain
+  explanation of the ranking.
+- Removed the Phase 1 leaderboard mock (`leaderboard.mock.ts`) and the last cross-feature mock
+  (`src/app/mock/current-student.mock.ts`).
+- Tests: frontend 143/143 (new `leaderboard.spec.ts` with 4 API tests replaces 8 mock tests;
+  dashboard fixtures updated), build OK. Browser check (test DB): course completed through the
+  API → week board "656 pts", breakdown 93/40/33/100 % matching a hand calculation; course
+  board 773 pts without the badges part; 375 px without overflow.

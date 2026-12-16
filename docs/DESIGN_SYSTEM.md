@@ -203,22 +203,28 @@ lesson info, quiz card, previous/next; side: module outline). Below `xl` everyth
 - The theme list lives in `shared/ui/avatar/avatar-themes.ts` (plain data, so `core/auth` can
   use it without pulling UI components into the initial bundle).
 
-## Screen 3 — Leaderboard (prototype)
+## Screen 3 — Leaderboard (real API since task 7.5)
 
-Route `/leaderboard` (`features/leaderboard/leaderboard-page`).
+Route `/leaderboard` (`features/leaderboard/leaderboard-page`, `GET /leaderboard`).
 
 - **Filters** — period segmented control (native radios: This week · This month · All time) and
-  a course `<select>` (All courses + each course). A live "scope" line announces the result.
+  a course `<select>` (All courses + each published course from `GET /courses`). Choosing a
+  course shows that course's board and disables the period control. A live "scope" line
+  announces "This week · n students" or "<Course> · course board · n students".
 - **Podium** — top 3; DOM order 1·2·3, CSS order 2·1·3. Gold / silver / bronze steps with ink
-  text; crown on #1; the current student's step gets a primary inset ring.
-- **Rankings** — `li[ckLeaderboardRow]` from 4th place (top 10 shown). Optional achievement
-  indicator (hidden below `md`). If the current student is outside the top 10, a "···" gap and
-  their own row follow the list. "(you)" never truncates; the name does.
-- **Your position** — rank of N, XP, level, and "Earn N XP to pass <name>" (or a #1 message).
-- **Empty state** — when nobody has XP for the filter, with a "Start a lesson" action.
-- **Privacy** — rows carry only rank, display name, avatar theme, level, XP and achievement count.
-- **Ranking rule** — prototype orders by XP earned in the period (ties → level → name). This is a
-  placeholder and is labelled on the page; the final formula needs Product Owner approval.
+  text; crown on #1; "n pts · Lv n"; the current student's step gets a primary inset ring.
+- **Rankings** — `li[ckLeaderboardRow]` from 4th place: rank, avatar, name, badge count (hidden
+  below `md`), level, score in points. If the student is ranked outside the listed rows, a "···"
+  gap and their own row follow. "(you)" never truncates; the name does.
+- **Your position** — rank of N, points and level, "n more points to reach #k" (or a #1
+  message); not yet ranked → "Complete a lesson in this period/course to join the board!".
+- **How is my score calculated?** — one row per part (Quiz quality, Progress, Learning days,
+  Badges — no badges on course boards): label, "n% · weight w%", a small progress bar, a hint.
+- **How ranking works** note — plain-language summary of P7-1 (rushing does not help) and what
+  others can see.
+- **States** — loading text, error alert with retry, empty board with "Go to my courses".
+- **Privacy** — rows carry only rank, display name, avatar theme, level, XP, badges, score and
+  `isYou` (P7-4). The order and every number come from the server.
 
 ## Sign-in screen (task 2.7)
 
