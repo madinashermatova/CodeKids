@@ -116,10 +116,10 @@ describe('Achievements, missions and /me/progress (e2e, test database)', () => {
     await app.close();
   });
 
-  it('a new student: level 1, all eight achievements locked, three open missions for today', async () => {
+  it('a new student: level 1, all ten achievements locked, three open missions for today', async () => {
     const p = (await get('/me/progress').expect(200)).body.data;
     expect(p.level).toEqual({ level: 1, totalXp: 0, levelStartXp: 0, nextLevelXp: 100, progress: 0 });
-    expect(p.achievements).toHaveLength(8);
+    expect(p.achievements).toHaveLength(10);
     expect(p.achievements.every((a: { earnedAt: string | null }) => a.earnedAt === null)).toBe(true);
     expect(p.achievements[0]).toEqual({ code: 'FIRST_LESSON', title: 'First steps', description: 'Watch your first lesson video.', icon: 'footprints', tier: 'BRONZE', xp: 25, earnedAt: null });
     const today = new Date(clock.now().getTime() + 5 * 3600_000).toISOString().slice(0, 10);

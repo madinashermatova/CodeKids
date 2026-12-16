@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import type { XpSource } from '../generated/prisma/enums';
+import { MAZE_LEVELS } from '../games/maze-levels';
 import { ACHIEVEMENTS, AchievementTier, LearningEvent, LearningFacts, LevelThreshold, LevelView, MISSIONS, XP, levelFor, missionSourceId, missionsFor, newAchievements, tashkentDay } from './xp-rules';
 
 type Tx = Prisma.TransactionClient;
@@ -221,7 +222,7 @@ export class GamificationService {
 
   /** The records the achievement rules look at (P6-4). */
   async facts(db: Tx | PrismaService, studentId: string): Promise<LearningFacts> {
-    const [videosWatched, lessonsCompleted, perfect, firstTry, comeback, courses, cycles, submitted] = await Promise.all([
+    const [videosWatched, lessonsCompleted, perfect, firstTry, comeback, courses, cycles, submitted, gamesCompleted] = await Promise.all([
       db.lessonProgress.count({ where: { studentId, videoWatchedAt: { not: null } } }),
       db.lessonProgress.count({ where: { studentId, status: 'COMPLETED' } }),
       db.quizAttempt.count({ where: { studentId, status: 'SUBMITTED', scorePercent: 100 } }),
@@ -233,13 +234,14 @@ export class GamificationService {
       }),
       db.videoWatchCycle.findMany({ where: { studentId, completedAt: { not: null } }, select: { completedAt: true } }),
       db.quizAttempt.findMany({ where: { studentId, submittedAt: { not: null } }, select: { submittedAt: true } }),
+      db.gameLevelProgress.count({ where: { studentId, levelCode: { in: MAZE_LEVELS.map((l) => l.code) } } }),
     ]);
     const coursesCompleted = courses.filter((c) => {
       const lessons = c.modules.flatMap((m) => m.lessons);
       return lessons.length > 0 && lessons.every((l) => l.progress[0]?.status === 'COMPLETED');
     }).length;
     const activeDays = [...cycles.map((c) => c.completedAt!), ...submitted.map((a) => a.submittedAt!)].map(tashkentDay);
-    return { videosWatched, lessonsCompleted, coursesCompleted, perfectScore: perfect > 0, firstTryPass: firstTry > 0, comebackPass: comeback > 0, activeDays };
+    return { videosWatched, lessonsCompleted, coursesCompleted, perfectScore: perfect > 0, firstTryPass: firstTry > 0, comebackPass: comeback > 0, activeDays, gamesCompleted, gameLevels: MAZE_LEVELS.length };
   }
 
   /** Every lesson matching `where` exists and is COMPLETED by the student. */

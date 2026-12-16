@@ -201,15 +201,17 @@ describe('Student access sweep (e2e, test database)', () => {
   });
 
   it('no student route can write XP, badges or missions directly (6.8, spec §17.6)', async () => {
-    // Every write a student can make is a learning action; XP only follows from them on the server.
+    // Every write a student can make is a learning action (a game run is replayed by the server);
+    // XP only follows from them on the server.
     const writes = studentRoutes().filter((r) => r.method !== 'GET').map((r) => r.key).sort();
     expect(writes).toEqual([
       'POST /attempts/:id/submit',
+      'POST /games/maze/levels/:code/runs',
       'POST /lessons/:id/quiz/attempts',
       'POST /lessons/:id/video/heartbeat',
       'PUT /me/avatar',
     ]);
-    expect(studentRoutes().filter((r) => /xp|reward|achievement|mission|level/i.test(r.path)).map((r) => r.key)).toEqual([]);
+    expect(studentRoutes().filter((r) => /xp|reward|achievement|mission/i.test(r.path)).map((r) => r.key)).toEqual([]);
     // Extra fields claiming XP are refused, and nothing is paid.
     const token = await login(AZIZA);
     await http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send({ theme: 'cat', totalXp: 9999 }).expect(400);

@@ -9,6 +9,8 @@ export const XP = {
   MODULE: 100,
   COURSE: 300,
   MISSION: 10,
+  /** P8-5: first completion of a coding game level. */
+  GAME: 15,
 } as const;
 
 export interface LevelThreshold {
@@ -83,6 +85,10 @@ export interface LearningFacts {
   readonly comebackPass: boolean;
   /** Asia/Tashkent days with learning activity (video watched or quiz submitted). */
   readonly activeDays: readonly string[];
+  /** Coding game levels solved (Phase 8). */
+  readonly gamesCompleted: number;
+  /** Levels in the game, for "solve them all". */
+  readonly gameLevels: number;
 }
 
 export interface AchievementDef {
@@ -105,6 +111,9 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { code: 'COMEBACK', title: 'Never give up', description: 'Pass a quiz after rewatching the video.', icon: 'rotate-ccw', tier: 'SILVER', xp: 50, earned: (f) => f.comebackPass },
   { code: 'STREAK_3', title: 'Three in a row', description: 'Learn on 3 days in a row.', icon: 'flame', tier: 'GOLD', xp: 75, earned: (f) => longestStreak(f.activeDays) >= 3 },
   { code: 'COURSE_COMPLETE', title: 'Course champion', description: 'Complete a whole course.', icon: 'trophy', tier: 'GOLD', xp: 100, earned: (f) => f.coursesCompleted >= 1 },
+  // P8-5: coding games.
+  { code: 'FIRST_PROGRAM', title: 'First program', description: 'Solve your first Robo Maze level.', icon: 'puzzle', tier: 'BRONZE', xp: 25, earned: (f) => f.gamesCompleted >= 1 },
+  { code: 'MAZE_MASTER', title: 'Maze master', description: 'Solve every Robo Maze level.', icon: 'crown', tier: 'GOLD', xp: 100, earned: (f) => f.gameLevels > 0 && f.gamesCompleted >= f.gameLevels },
 ];
 
 /** Codes earned by the facts that the student does not have yet, in definition order. */

@@ -377,6 +377,26 @@ ids, usernames or account data (P7-4, spec §17.8). Ranked: active students with
 passed in the period (published content only); Learning Score and ties per P7-1…P7-3
 (docs/ARCHITECTURE.md §10). Boards are cached 60 s.
 
+### Student — coding games · `STUDENT` · since 8.3
+
+| Route | Response |
+|---|---|
+| `GET /games/maze/levels` | `{ data: { levels: [LevelView], completed, total } }` |
+| `GET /games/maze/levels/:code` | `{ data: LevelView }`; `403 LEVEL_LOCKED` until the previous level is solved; 404 unknown code |
+| `POST /games/maze/levels/:code/runs` | body `{ program: Instr[] }` → `200 { data: RunView }`; `400 VALIDATION_ERROR` (details: each problem of the program), `403 LEVEL_LOCKED` |
+
+`LevelView` = `{ code, number, title, concept (sequence | loops | conditions), grid (rows of
+'#', '.', 'S', 'G'), startDir, blocks (allowed: move, turn, repeat, while, if), optimalBlocks,
+goal, state (LOCKED | OPEN | COMPLETED), stars | null, bestBlocks | null }`.
+`Instr` = `{op:'move'}` · `{op:'turnLeft'}` · `{op:'turnRight'}` · `{op:'repeat', times 1–10,
+body}` · `{op:'whileNotGoal', body}` · `{op:'if', cond wallAhead|pathAhead|pathLeft|pathRight,
+then, else?}` — at most 50 blocks, nesting 5, only the level's blocks, no other fields.
+`RunView` = `{ outcome (goal | crash | stopped | limit), steps, blocks, stars | null,
+firstCompletion, best: { stars, bestBlocks } | null, rewards (RewardSummary) | null,
+nextLevel | null }`. The server replays the program with the shared engine (P8-2); only `goal`
+is recorded (best block count and stars kept) and the first completion pays 15 XP once; badges
+"First program" and "Maze master". Failed runs write nothing.
+
 ### Student — dashboard · `STUDENT` · since 4.6
 
 | Route | Response |

@@ -587,3 +587,16 @@
   optimal block count; crash / stopped / step limit; untrusted JSON refused (unknown blocks and
   fields, blocks not in the level, repeat counts, empty loops, nesting, size); stars.
 - Unit 130/130.
+
+## 2026-12-16 — Phase 8 (task 8.3)
+- `GamesModule`: `GET /games/maze/levels`, `GET /games/maze/levels/:code`,
+  `POST /games/maze/levels/:code/runs` (STUDENT) — server-side check and replay, best result
+  kept, 15 XP on the first completion, levels unlocked in order.
+- Gamification: `XP.GAME = 15`, badges `FIRST_PROGRAM` and `MAZE_MASTER` (10 in total),
+  facts include solved levels.
+- `test/games.e2e-spec.ts` (9 tests): level list and locks, record and pay once, failed runs
+  write nothing, invalid programs refused (incl. extra body fields such as `solved`), endless
+  loop stopped at 200 steps, best result kept, all 12 levels → "Maze master" with parallel runs
+  paying once and totalXp = ledger sum, per-student progress, students only. Updated
+  `student-access` (the run route is a learning write) and the badge counts in two suites.
+- Tests: backend e2e 262/262 (30 suites), unit 130/130; frontend 147/147.

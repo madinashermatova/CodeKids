@@ -372,6 +372,12 @@ the level definition.
   outcomes goal / crash / stopped / limit; frames for animation); `starsFor` (P8-5).
   `maze-levels.ts` holds the 12 levels. Both files have **identical copies** in
   `frontend/src/app/features/games/engine/`; `engine-copies.spec.ts` fails if they drift.
+- (8.3) `GamesService`: `checkProgram` → `runProgram` on the server for every submitted run;
+  inside one transaction (student profile lock) a `goal` run upserts `GameLevelProgress` (keeps
+  the best block count and stars) and calls `afterEvent` with a `GAME` XP item (paid once by the
+  ledger key) so badges follow. Levels unlock in order; failed runs write nothing.
+- Achievements are now 10 (`FIRST_PROGRAM`, `MAZE_MASTER` added, P8-5); the all-time
+  leaderboard's badge part divides by the number of definitions, so it is badges / 10.
 
 ## 12. Environments
 

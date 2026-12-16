@@ -5,6 +5,7 @@ import { AuditModule } from './audit/audit.module';
 import { AuthModule } from './auth/auth.module';
 import { validateEnv } from './config/env.validation';
 import { DatabaseModule } from './database/database.module';
+import { GamesModule } from './games/games.module';
 import { LeaderboardModule } from './leaderboard/leaderboard.module';
 import { LearningModule } from './learning/learning.module';
 import { HealthController } from './health/health.controller';
@@ -24,6 +25,7 @@ import { HealthController } from './health/health.controller';
     AdminModule,
     LearningModule,
     LeaderboardModule,
+    GamesModule,
   ],
   controllers: [HealthController],
 })

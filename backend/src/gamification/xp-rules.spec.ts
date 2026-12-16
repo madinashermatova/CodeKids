@@ -12,11 +12,11 @@ import {
 } from './xp-rules';
 
 const LEVELS = [0, 100, 250, 450, 700, 1000, 1400, 1900, 2500, 3200].map((xpRequired, i) => ({ level: i + 1, xpRequired }));
-const NONE: LearningFacts = { videosWatched: 0, lessonsCompleted: 0, coursesCompleted: 0, perfectScore: false, firstTryPass: false, comebackPass: false, activeDays: [] };
+const NONE: LearningFacts = { videosWatched: 0, lessonsCompleted: 0, coursesCompleted: 0, perfectScore: false, firstTryPass: false, comebackPass: false, activeDays: [], gamesCompleted: 0, gameLevels: 12 };
 
 describe('gamification rules — XP and levels (P6-2, P6-3)', () => {
   it('uses the approved amounts', () => {
-    expect(XP).toEqual({ QUIZ_FIRST_TRY: 20, MODULE: 100, COURSE: 300, MISSION: 10 });
+    expect(XP).toEqual({ QUIZ_FIRST_TRY: 20, MODULE: 100, COURSE: 300, MISSION: 10, GAME: 15 });
   });
 
   it('places XP in the right level, including exactly on a threshold', () => {
@@ -55,9 +55,9 @@ describe('gamification rules — days and streaks (P6-5)', () => {
 });
 
 describe('gamification rules — achievements (P6-4)', () => {
-  it('has eight unique codes with 25–100 XP each', () => {
-    expect(ACHIEVEMENTS).toHaveLength(8);
-    expect(new Set(ACHIEVEMENTS.map((a) => a.code)).size).toBe(8);
+  it('has ten unique codes with 25–100 XP each (8 learning + 2 coding games)', () => {
+    expect(ACHIEVEMENTS).toHaveLength(10);
+    expect(new Set(ACHIEVEMENTS.map((a) => a.code)).size).toBe(10);
     for (const a of ACHIEVEMENTS) {
       expect(a.code).toMatch(/^[A-Z][A-Z0-9_]{1,39}$/);
       expect(a.xp).toBeGreaterThanOrEqual(25);
@@ -79,6 +79,9 @@ describe('gamification rules — achievements (P6-4)', () => {
     expect(codes({ activeDays: ['2026-12-14', '2026-12-15'] })).toEqual([]);
     expect(codes({ activeDays: ['2026-12-14', '2026-12-15', '2026-12-16'] })).toEqual(['STREAK_3']);
     expect(codes({ coursesCompleted: 1 })).toEqual(['COURSE_COMPLETE']);
+    expect(codes({ gamesCompleted: 1 })).toEqual(['FIRST_PROGRAM']);
+    expect(codes({ gamesCompleted: 11 })).toEqual(['FIRST_PROGRAM']);
+    expect(codes({ gamesCompleted: 12 })).toEqual(['FIRST_PROGRAM', 'MAZE_MASTER']);
   });
 
   it('never returns an achievement the student already has', () => {
