@@ -577,3 +577,13 @@
   with PO approval.
 - `test/games-constraints.e2e-spec.ts` (2 tests); test DB reset includes the new table.
 - Tests: backend e2e 253/253 (29 suites), unit 105/105.
+
+## 2026-12-16 — Phase 8 (task 8.2)
+- `src/games/maze-engine.ts` (program checker, deterministic step interpreter, stars) and
+  `maze-levels.ts` (12 Robo Maze levels: sequence, loops, conditions) — pure, no imports.
+- Identical copies in `frontend/src/app/features/games/engine/`, guarded by
+  `engine-copies.spec.ts`.
+- `maze-engine.spec.ts` (23 tests): every level solved by its optimal program with exactly the
+  optimal block count; crash / stopped / step limit; untrusted JSON refused (unknown blocks and
+  fields, blocks not in the level, repeat counts, empty loops, nesting, size); stars.
+- Unit 130/130.

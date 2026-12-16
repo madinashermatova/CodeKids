@@ -357,12 +357,21 @@ count, score.
   updates the single row in a transaction with an audit entry listing only the changed fields,
   then calls `LeaderboardService.invalidate()`.
 
-## 11. Coding games **[decision, Phase 8]**
+## 11. Coding games (Phase 8, decisions P8-1…P8-7)
 
 Blockly (framework-agnostic, Apache-2.0) in the browser. Blocks compile to a small JSON
 instruction list executed by our own step interpreter (no `eval`, no generated JS), with step
 and loop limits. Server validates level completion by replaying the instruction list against
 the level definition.
+
+- (8.2) `backend/src/games/maze-engine.ts` — instructions `move`, `turnLeft`, `turnRight`,
+  `repeat {times 1–10, body}`, `whileNotGoal {body}`, `if {cond wallAhead|pathAhead|pathLeft|
+  pathRight, then, else?}`. `checkProgram(unknown, level)` validates untrusted JSON (known
+  blocks and fields only, blocks allowed by the level, ≤ 50 blocks, nesting ≤ 5, no empty
+  loops); `runProgram` runs it deterministically (every executed instruction = 1 step, ≤ 200;
+  outcomes goal / crash / stopped / limit; frames for animation); `starsFor` (P8-5).
+  `maze-levels.ts` holds the 12 levels. Both files have **identical copies** in
+  `frontend/src/app/features/games/engine/`; `engine-copies.spec.ts` fails if they drift.
 
 ## 12. Environments
 

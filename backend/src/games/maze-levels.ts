@@ -1,0 +1,133 @@
+import type { Level } from './maze-engine';
+
+/**
+ * Robo Maze levels (P8-3): sequence 1–4, loops 5–8, conditions 9–12, unlocked in order.
+ * Every level is solved by a known optimal program in maze-engine.spec.ts.
+ *
+ * ⚠️ Keep identical copies: backend/src/games/maze-levels.ts (canonical) and
+ * frontend/src/app/features/games/engine/maze-levels.ts. A backend test fails if they differ.
+ */
+export const MAZE_LEVELS: readonly Level[] = [
+  {
+    code: 'maze-01',
+    title: 'First steps',
+    concept: 'sequence',
+    grid: ['S..G'],
+    startDir: 'E',
+    blocks: ['move'],
+    optimalBlocks: 3,
+    goal: 'Help Robo reach the flag. Each "move" block takes one step forward.',
+  },
+  {
+    code: 'maze-02',
+    title: 'Round the corner',
+    concept: 'sequence',
+    grid: ['S..#', '##.#', '##.G'],
+    startDir: 'E',
+    blocks: ['move', 'turn'],
+    optimalBlocks: 7,
+    goal: 'Robo can turn left and right. Turn at the corner to reach the flag.',
+  },
+  {
+    code: 'maze-03',
+    title: 'Left, right, left',
+    concept: 'sequence',
+    grid: ['S.#', '#..', '##G'],
+    startDir: 'E',
+    blocks: ['move', 'turn'],
+    optimalBlocks: 7,
+    goal: 'Plan each turn before you run the program.',
+  },
+  {
+    code: 'maze-04',
+    title: 'Staircase',
+    concept: 'sequence',
+    grid: ['S.###', '#..##', '##..#', '###.G'],
+    startDir: 'E',
+    blocks: ['move', 'turn'],
+    optimalBlocks: 13,
+    goal: 'A long way down the stairs. Do you notice a pattern?',
+  },
+  {
+    code: 'maze-05',
+    title: 'Long corridor',
+    concept: 'loops',
+    grid: ['S......G'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'repeat'],
+    optimalBlocks: 2,
+    goal: 'Use "repeat" so you do not need seven "move" blocks.',
+  },
+  {
+    code: 'maze-06',
+    title: 'Corner loop',
+    concept: 'loops',
+    grid: ['S...', '###.', '###.', '###G'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'repeat'],
+    optimalBlocks: 5,
+    goal: 'Two straight lines and one turn — loops make it short.',
+  },
+  {
+    code: 'maze-07',
+    title: 'Stairs again',
+    concept: 'loops',
+    grid: ['S.###', '#..##', '##..#', '###.G'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'repeat'],
+    optimalBlocks: 6,
+    goal: 'The staircase from level 4 — now put the repeating steps inside a loop.',
+  },
+  {
+    code: 'maze-08',
+    title: 'There and back',
+    concept: 'loops',
+    grid: ['S....', '####.', 'G....'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'repeat'],
+    optimalBlocks: 8,
+    goal: 'Go along, down and all the way back.',
+  },
+  {
+    code: 'maze-09',
+    title: 'Until the flag',
+    concept: 'conditions',
+    grid: ['S..........G'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'while'],
+    optimalBlocks: 2,
+    goal: 'Too long to count! "Repeat until the flag" keeps going until Robo arrives.',
+  },
+  {
+    code: 'maze-10',
+    title: 'Turn at the wall',
+    concept: 'conditions',
+    grid: ['S...', '###.', 'G...'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'while', 'if'],
+    optimalBlocks: 4,
+    goal: 'If there is a wall ahead, turn. Otherwise, move.',
+  },
+  {
+    code: 'maze-11',
+    title: 'Look ahead',
+    concept: 'conditions',
+    grid: ['G...', '###.', 'S...'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'while', 'if'],
+    optimalBlocks: 4,
+    goal: 'This time the path bends to the left.',
+  },
+  {
+    code: 'maze-12',
+    title: 'Maze master',
+    concept: 'conditions',
+    grid: ['S.#..', '#.#.#', '#...#', '###.G'],
+    startDir: 'E',
+    blocks: ['move', 'turn', 'while', 'if'],
+    optimalBlocks: 7,
+    goal: 'Keep a hand on the right wall: if there is a path on the right, take it.',
+  },
+];
+
+export const levelByCode = (code: string): Level | undefined => MAZE_LEVELS.find((l) => l.code === code);
