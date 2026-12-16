@@ -10,6 +10,7 @@ import { AuthService, SessionUser, authInterceptor } from '../../core/auth';
 import '../../layout/student-layout/student-layout';
 import './lesson-page';
 import { COURSES_URL, CourseView } from '../courses/learning-api';
+import { QUIZ_URLS, QuizState } from '../quizzes/quiz-api';
 import { LESSON_URLS, LessonView, VideoProgress } from './lesson-api';
 import { HEARTBEAT_MS, HeartbeatReporter } from './player/heartbeat-reporter';
 import { youtubeIdFrom } from './player/youtube-api';
@@ -32,6 +33,10 @@ const LESSON: LessonView = {
   next: { id: 'l-3', title: 'Images', state: 'LOCKED' },
 };
 const PROGRESS: VideoProgress = { cycle: 1, segmentCount: 10, coveredSegments: 3, requiredSegments: 9, coverage: 0.3, watched: false, resumeAt: 31, lessonState: 'VIDEO_IN_PROGRESS' };
+const QUIZ_STATE: QuizState = {
+  lessonState: 'VIDEO_IN_PROGRESS', questionCount: 5, passingScore: 80, attemptsPerSet: 3, attemptSet: 1, attemptsUsed: 0, attemptsLeft: 3,
+  canStart: false, blockedReason: 'VIDEO_NOT_WATCHED', openAttemptId: null, lastAttempt: null, passedAttemptId: null,
+};
 const COURSE: CourseView = {
   id: 'c-1',
   slug: 'html-basics',
@@ -89,6 +94,8 @@ describe('Student lesson page', () => {
     t.http.expectOne(LESSON_URLS.progress('l-2')).flush({ data: PROGRESS });
     t.http.expectOne(`${COURSES_URL}/html-basics`).flush({ data: COURSE });
     await t.settle();
+    t.http.expectOne(QUIZ_URLS.state('l-2')).flush({ data: QUIZ_STATE });
+    await t.settle();
     return t;
   }
 
@@ -98,7 +105,8 @@ describe('Student lesson page', () => {
     expect(el().querySelector('video')?.getAttribute('src')).toBe('https://cdn.example.org/links.mp4');
     expect(el().querySelector('.watch')?.textContent).toContain('Watch 90% of the video to unlock the quiz');
     expect(el().querySelector('.watch .pct')?.textContent).toBe('30%');
-    expect(el().querySelector('.quiz')?.textContent).toContain('5 questions · pass with 80% · 3 tries');
+    expect(el().querySelector('ck-quiz-panel')?.textContent).toContain('5 questions · pass with 80% · 3 attempts per round');
+    expect(el().querySelector('ck-quiz-panel')?.textContent).toContain('Finish the video to unlock the quiz');
     expect(el().querySelector('.crumbs')?.textContent).toContain('Lesson 2');
     expect(el().querySelector('.next-locked')?.textContent).toContain('Next: Images (finish this lesson first)');
     const outline = [...el().querySelectorAll('.outline li')];
@@ -117,7 +125,10 @@ describe('Student lesson page', () => {
     http.expectOne(`${COURSES_URL}/html-basics`).flush({ data: COURSE });
     await settle();
     expect(el().querySelector('.watch')?.textContent).toContain('Video watched');
-    expect(el().querySelector('.quiz')?.textContent).toContain('The quiz is coming in the next CodeKids update.');
+    // The server unlocked the quiz: the panel asks for its state again.
+    http.expectOne(QUIZ_URLS.state('l-2')).flush({ data: { ...QUIZ_STATE, lessonState: 'VIDEO_WATCHED', canStart: true, blockedReason: null } });
+    await settle();
+    expect(el().querySelector('ck-quiz-panel')?.textContent).toContain('Start attempt 1 of 3');
   });
 
   it('tells the student when progress is not being saved', async () => {

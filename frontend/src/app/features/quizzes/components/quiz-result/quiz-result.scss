@@ -48,18 +48,6 @@
   }
 }
 
-.xp {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ck-space-1);
-  align-self: flex-start;
-  margin-top: var(--ck-space-1);
-  padding: 2px var(--ck-space-2);
-  border-radius: var(--ck-radius-pill);
-  background: var(--ck-color-reward);
-  color: var(--ck-color-ink);
-  font-weight: var(--ck-weight-bold);
-}
 
 .review-title {
   margin-top: var(--ck-space-2);
@@ -120,4 +108,8 @@
 .actions {
   display: flex;
   justify-content: flex-end;
+}
+
+.answer {
+  font-size: var(--ck-text-sm);
 }

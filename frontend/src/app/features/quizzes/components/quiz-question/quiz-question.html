@@ -1,9 +1,9 @@
 @let s = session();
-@let st = s.status();
+@let a = s.attempt();
 @if (s.current(); as q) {
   <div class="top">
     <span class="count ck-num">Question {{ s.index() + 1 }} of {{ s.questions().length }}</span>
-    <ck-badge tone="neutral" class="ck-num">Attempt {{ attemptNumber() }} of {{ st.attemptsPerSet }}</ck-badge>
+    <ck-badge tone="neutral" class="ck-num">Attempt {{ a?.attemptNumber }} of {{ a?.attemptsPerSet }}</ck-badge>
   </div>
   <ck-progress-bar
     size="sm"
@@ -32,22 +32,25 @@
       <span class="prompt">{{ q.prompt }}</span>
     </legend>
 
-    @if (q.code) {
-      <pre class="code"><code>{{ q.code }}</code></pre>
+    @if (q.codeSnippet) {
+      <pre class="code"><code>{{ q.codeSnippet }}</code></pre>
+    }
+    @if (q.imageUrl) {
+      <img class="q-image" [src]="q.imageUrl" [alt]="q.imageAlt ?? ''" loading="lazy" />
     }
 
-    <div class="options" [class.multi]="q.multiSelect">
+    <div class="options" [class.multi]="q.multiple">
       @for (o of q.options; track o.id; let i = $index) {
         <label class="option" [class.selected]="s.isSelected(q.id, o.id)">
           <input
-            [type]="q.multiSelect ? 'checkbox' : 'radio'"
+            [type]="q.multiple ? 'checkbox' : 'radio'"
             [name]="q.id"
             [value]="o.id"
             [checked]="s.isSelected(q.id, o.id)"
             (change)="s.select(q, o.id)"
           />
-          <span class="key" aria-hidden="true">{{ 'ABCD'[i] }}</span>
-          <span class="text" [class.mono]="q.type === 'logic' || q.type === 'output-prediction'">{{ o.text }}</span>
+          <span class="key" aria-hidden="true">{{ 'ABCDEF'[i] }}</span>
+          <span class="text" [class.mono]="q.type === 'OUTPUT_PREDICTION' || q.type === 'CODE_READING'">{{ o.text }}</span>
         </label>
       }
     </div>
@@ -59,7 +62,7 @@
     </button>
     <span class="answered ck-num">{{ s.answeredCount() }}/{{ s.questions().length }} answered</span>
     @if (s.isLast()) {
-      <button ckButton type="button" [disabled]="!s.allAnswered()" (click)="s.submit()">
+      <button ckButton type="button" [disabled]="!s.allAnswered() || s.busy()" (click)="submitted.emit()">
         Submit answers <svg [lucideIcon]="icons.send" [size]="16" />
       </button>
     } @else {

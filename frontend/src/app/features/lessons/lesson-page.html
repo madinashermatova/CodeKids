@@ -34,6 +34,7 @@
   <div class="layout">
     <div class="main">
       @if (l.video; as v) {
+        <span id="lesson-player"></span>
         @if (!ready()) {
           <div class="player-wait" role="status">Loading video…</div>
         } @else if (v.playback.kind === 'embed') {
@@ -79,16 +80,16 @@
         }
       </ck-card>
 
-      @if (l.quiz; as q) {
-        <ck-card padding="lg" class="quiz">
-          <h3><svg [lucideIcon]="icons.quiz" [size]="20" aria-hidden="true" /> Lesson quiz</h3>
-          <p class="ck-muted">{{ q.questionCount }} {{ q.questionCount === 1 ? 'question' : 'questions' }} · pass with {{ q.passingScore }}% · {{ q.attemptsPerSet }} tries</p>
-          @switch (state()) {
-            @case ('COMPLETED') { <p>You passed this quiz — lesson completed!</p> }
-            @case ('VIDEO_WATCHED') { <p>Great watching! The quiz is coming in the next CodeKids update.</p> }
-            @default { <p>Watch the video first — the quiz unlocks when you have seen {{ requiredPercent() }}% of it.</p> }
-          }
-        </ck-card>
+      @if (l.quiz) {
+        <ck-quiz-panel
+          id="lesson-quiz"
+          [lessonId]="l.id"
+          [lessonState]="state()"
+          [nextLessonId]="l.next?.id ?? null"
+          (lessonChanged)="onQuizResult()"
+          (rewatch)="rewatch()"
+          (nextLesson)="goNext()"
+        />
       }
 
       <nav class="pager" aria-label="Lessons">

@@ -375,3 +375,19 @@
 - Browser check (test DB): 3 real failed attempts via the student API → dashboard, frozen quiz
   editor and progress row verified at 614 px and 1440 px.
 - Tests: backend e2e 201/201 (21 suites), unit 80/80; frontend 146/146, build OK.
+
+## 2026-12-16 — Phase 5 (task 5.6)
+- Lesson page: the real quiz panel replaces the "coming soon" quiz card. `QuizApi`
+  (`features/quizzes/quiz-api.ts`) and an API-backed `QuizSession`; panel, question and result
+  components moved onto the server shapes. After a pass or a lock the page reloads the lesson,
+  video progress and outline; Rewatch scrolls to the player.
+- Removed the Phase 1 quiz mock (`quizzes/mock/mock-quiz-server.ts`, `models/quiz.models.ts`,
+  `quiz-prototype.spec.ts`).
+- `features/quizzes/quiz.spec.ts` (5 tests): answers sent once, failed result without the key,
+  pass reveals answers and reloads the lesson, last failure asks for a rewatch (progress 0 %),
+  locked / open / passed states, server error shown. Lesson spec updated.
+- Tests: frontend 145/145, build OK. Browser check (test DB, 800 px and 375 px): fail → "2
+  attempts left", no answer key; retry → pass → lesson Completed, next lesson opened; no
+  console errors, no horizontal overflow.
+- Dev setup note: the dev database had no accounts because `db:seed` had never succeeded
+  (`SEED_ADMIN_PASSWORD` shorter than 12 characters); fixed by the PO in `.env`, seed run.

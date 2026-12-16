@@ -148,16 +148,24 @@ lesson info, quiz card, previous/next; side: module outline). Below `xl` everyth
 - **Lesson info** — lesson number, minutes, state badge (text), description, watch box
   ("Watch 90% of the video to unlock the quiz" / "Video watched", server coverage %, "Skipping
   ahead doesn't count"), objectives.
-- **Quiz card** — questions · pass score · tries; text by state: watch first / "The quiz is
-  coming in the next CodeKids update" (until Phase 5) / passed.
+- **Quiz panel** (real API since 5.6, `features/quizzes`) — header: questions · pass score ·
+  attempts per round, Passed / Locked badge. Overview: "Round N · attempts" dots (used / next /
+  left) and one state — watch first; ready ("Start attempt n of 3"); open attempt ("Continue
+  attempt n"); locked ("Quiz locked — rewatch the video" + Rewatch, which scrolls to the
+  player); passed ("Quiz passed · n%" + See answers). Taking: question n of N, attempt badge,
+  progress bar, jump dots, radio (one answer) or checkbox (multiple-choice) options, code block,
+  image with alt text, Back / Next / Submit (enabled when every question is answered). Result:
+  score ring, message, review list "Your answer"; P5-4: a failed attempt never shows the right
+  answers or explanations ("unlock once you pass"); a passed one adds "Right answer" and the
+  explanation. Actions: Try again / Rewatch video / Next lesson + Back to quiz.
 - **Pager** — previous lesson button; next lesson button, or "Next: … (finish this lesson
   first)" with a lock icon when it is locked.
 - **Outline** — module lessons with state icons; open lessons are links, locked ones are not;
   `aria-current="page"` on the current lesson; state text for screen readers.
 - After two failed heartbeats in a row: alert "Your watching progress is not being saved right
   now…" (clears on the next success).
-- Quiz panel design (attempt dots, question view, result, rewatch lock, answer reveal rule)
-  stays in `features/quizzes` for Phase 5; it is not shown on the real lesson page.
+- After a pass or a lock the page reloads the lesson, video progress (a lock starts a new watch
+  cycle at 0 %) and outline, so the next lesson opens without a page refresh.
 
 ## Screen — My Profile (real API since task 4.7)
 

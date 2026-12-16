@@ -1,72 +1,71 @@
-import { WritableSignal, computed, signal } from '@angular/core';
-import { QuizAnswers, QuizAttemptResult, QuizQuestion, QuizStatus } from './models/quiz.models';
-
-/**
- * What the quiz UI needs from the backend. Phase 5 implements this over HTTP; the Phase 1
- * prototype uses MockQuizServer. All rules (grading, attempt limits, rewatch) live behind it.
- */
-export interface QuizGateway {
-  status(): QuizStatus;
-  questions(): readonly QuizQuestion[];
-  submit(answers: QuizAnswers): QuizAttemptResult;
-}
+import { computed, signal } from '@angular/core';
+import { firstValueFrom } from 'rxjs';
+import { ApiError } from '../../core/api/api-error';
+import { AttemptResult, OpenAttempt, QuizApi, QuizQuestion, QuizState } from './quiz-api';
 
 export type QuizView = 'overview' | 'taking' | 'result';
 
-/** UI state for one quiz: which screen is shown and the answers being edited. No grading here. */
+/**
+ * UI state for one lesson's quiz over the real API: which screen is shown and the answers
+ * being edited. It never grades, counts attempts or decides locks — every number shown comes
+ * from the server's last answer.
+ */
 export class QuizSession {
   readonly view = signal<QuizView>('overview');
-  readonly status: WritableSignal<QuizStatus>;
-  readonly questions = signal<readonly QuizQuestion[]>([]);
+  readonly state = signal<QuizState | null>(null);
+  readonly loadError = signal<string | null>(null);
+  readonly attempt = signal<OpenAttempt | null>(null);
   readonly index = signal(0);
-  readonly answers = signal<QuizAnswers>({});
-  readonly result = signal<QuizAttemptResult | null>(null);
+  readonly answers = signal<Readonly<Record<string, readonly string[]>>>({});
+  readonly result = signal<AttemptResult | null>(null);
+  readonly busy = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly questions = computed<readonly QuizQuestion[]>(() => this.attempt()?.questions ?? []);
   readonly current = computed(() => this.questions()[this.index()] ?? null);
   readonly isLast = computed(() => this.index() === this.questions().length - 1);
-  readonly answeredCount = computed(
-    () => this.questions().filter((q) => (this.answers()[q.id]?.length ?? 0) > 0).length,
-  );
-  readonly allAnswered = computed(
-    () => this.questions().length > 0 && this.answeredCount() === this.questions().length,
-  );
-  readonly attemptsRemaining = computed(() => {
-    const s = this.status();
-    return Math.max(0, s.attemptsPerSet - s.attemptsUsedInSet);
-  });
-  /** Whether the server currently allows a new attempt. */
-  readonly canStart = computed(() => {
-    const s = this.status();
-    return !s.passed && !s.videoRequired && !s.lockedForRewatch && this.attemptsRemaining() > 0;
-  });
+  readonly answeredCount = computed(() => this.questions().filter((q) => (this.answers()[q.id]?.length ?? 0) > 0).length);
+  readonly allAnswered = computed(() => this.questions().length > 0 && this.answeredCount() === this.questions().length);
 
-  constructor(private readonly gateway: QuizGateway) {
-    this.status = signal(gateway.status());
+  constructor(
+    private readonly api: QuizApi,
+    private readonly lessonId: string,
+  ) {}
+
+  async refresh(): Promise<void> {
+    try {
+      this.state.set(await firstValueFrom(this.api.state(this.lessonId)));
+      this.loadError.set(null);
+    } catch (e) {
+      this.loadError.set(message(e, 'Could not load the quiz.'));
+    }
   }
 
-  refreshStatus(): void {
-    this.status.set(this.gateway.status());
-  }
-
-  start(): void {
-    if (!this.canStart()) return;
-    this.questions.set(this.gateway.questions());
-    this.answers.set({});
-    this.index.set(0);
-    this.result.set(null);
+  /** Starts the next attempt, or continues the open one with the same questions. */
+  async start(): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
     this.error.set(null);
-    this.view.set('taking');
+    try {
+      const attempt = await firstValueFrom(this.api.start(this.lessonId));
+      this.attempt.set(attempt);
+      this.answers.set({});
+      this.index.set(0);
+      this.result.set(null);
+      this.view.set('taking');
+      await this.refresh();
+    } catch (e) {
+      this.error.set(message(e, 'Could not start the quiz.'));
+      await this.refresh();
+    } finally {
+      this.busy.set(false);
+    }
   }
 
   select(question: QuizQuestion, optionId: string): void {
     this.answers.update((all) => {
       const prev = all[question.id] ?? [];
-      const next = question.multiSelect
-        ? prev.includes(optionId)
-          ? prev.filter((id) => id !== optionId)
-          : [...prev, optionId]
-        : [optionId];
+      const next = question.multiple ? (prev.includes(optionId) ? prev.filter((id) => id !== optionId) : [...prev, optionId]) : [optionId];
       return { ...all, [question.id]: next };
     });
   }
@@ -87,21 +86,61 @@ export class QuizSession {
     this.goTo(this.index() - 1);
   }
 
-  submit(): void {
-    if (!this.allAnswered()) return;
+  /** Sends every answer at once; the server grades and updates the lesson. */
+  async submit(): Promise<AttemptResult | null> {
+    const attempt = this.attempt();
+    if (!attempt || !this.allAnswered() || this.busy()) return null;
+    this.busy.set(true);
+    this.error.set(null);
     try {
-      const result = this.gateway.submit(this.answers());
-      this.result.set(result);
-      this.status.set(result.status);
-      this.view.set('result');
+      const answers = this.questions().map((q) => ({ questionId: q.id, optionIds: this.answers()[q.id] ?? [] }));
+      const result = await firstValueFrom(this.api.submit(attempt.id, answers));
+      this.showResultView(result);
+      await this.refresh();
+      return result;
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'SUBMIT_FAILED');
-      this.refreshStatus();
-      this.view.set('overview');
+      // Already graded (another tab, a retried request): show the stored result instead.
+      if (e instanceof ApiError && e.code === 'ATTEMPT_SUBMITTED') {
+        const stored = await firstValueFrom(this.api.attempt(attempt.id)).catch(() => null);
+        if (stored?.status === 'SUBMITTED') {
+          this.showResultView(stored);
+          await this.refresh();
+          return stored;
+        }
+      }
+      this.error.set(message(e, 'Could not submit your answers.'));
+      return null;
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  /** Shows a submitted attempt (e.g. the passed one) again. */
+  async openResult(attemptId: string): Promise<void> {
+    this.busy.set(true);
+    this.error.set(null);
+    try {
+      const a = await firstValueFrom(this.api.attempt(attemptId));
+      if (a.status === 'SUBMITTED') this.showResultView(a);
+    } catch (e) {
+      this.error.set(message(e, 'Could not load that attempt.'));
+    } finally {
+      this.busy.set(false);
     }
   }
 
   backToOverview(): void {
     this.view.set('overview');
+    this.error.set(null);
   }
+
+  private showResultView(result: AttemptResult): void {
+    this.attempt.set(null);
+    this.result.set(result);
+    this.view.set('result');
+  }
+}
+
+function message(e: unknown, fallback: string): string {
+  return e instanceof ApiError ? e.message : fallback;
 }

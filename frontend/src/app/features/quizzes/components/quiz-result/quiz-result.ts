@@ -1,17 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import {
+  LucideArrowLeft,
   LucideArrowRight,
   LucideCircleCheckBig,
   LucideCircleX,
   LucideDynamicIcon,
   LucideRefreshCw,
   LucideRotateCcw,
-  LucideZap,
 } from '@lucide/angular';
 import { Button } from '../../../../shared/ui';
-import { QuizAttemptResult, QuizQuestion } from '../../models/quiz.models';
+import { AttemptResult, ResultQuestion } from '../../quiz-api';
 
-/** Score, pass/fail message and per-question feedback for a submitted attempt. */
+/**
+ * A submitted attempt as the server graded it. P5-4: after a failed attempt only the score and
+ * which questions were wrong; the correct answers and explanations appear only once passed.
+ */
 @Component({
   selector: 'ck-quiz-result',
   imports: [LucideDynamicIcon, Button],
@@ -20,37 +23,34 @@ import { QuizAttemptResult, QuizQuestion } from '../../models/quiz.models';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuizResult {
-  readonly result = input.required<QuizAttemptResult>();
-  readonly questions = input.required<readonly QuizQuestion[]>();
+  readonly result = input.required<AttemptResult>();
+  readonly busy = input(false);
+  readonly hasNext = input(false);
 
   readonly retry = output<void>();
   readonly rewatch = output<void>();
   readonly nextLesson = output<void>();
+  readonly close = output<void>();
 
   protected readonly icons = {
     ok: LucideCircleCheckBig,
     bad: LucideCircleX,
-    xp: LucideZap,
     retry: LucideRefreshCw,
     rewatch: LucideRotateCcw,
     next: LucideArrowRight,
+    back: LucideArrowLeft,
   };
 
-  protected readonly attemptsLeft = computed(() => {
-    const s = this.result().status;
-    return Math.max(0, s.attemptsPerSet - s.attemptsUsedInSet);
-  });
-  protected readonly locked = computed(() => this.result().status.lockedForRewatch);
+  protected readonly correctCount = computed(() => this.result().questions.filter((q) => q.answeredCorrectly).length);
+  protected readonly locked = computed(() => this.result().lessonState === 'QUIZ_LOCKED');
+  /** The attempt the student just made is not the latest state (e.g. re-opened passed result). */
+  protected readonly canRetry = computed(() => !this.result().passed && this.result().lessonState === 'VIDEO_WATCHED' && this.result().attemptsLeft > 0);
 
-  protected questionFor(id: string): QuizQuestion | undefined {
-    return this.questions().find((q) => q.id === id);
+  protected chosen(q: ResultQuestion): string {
+    return q.options.filter((o) => q.selectedOptionIds.includes(o.id)).map((o) => o.text).join(', ');
   }
 
-  protected optionText(q: QuizQuestion | undefined, ids: readonly string[]): string {
-    if (!q) return '';
-    return q.options
-      .filter((o) => ids.includes(o.id))
-      .map((o) => o.text)
-      .join(', ');
+  protected correctAnswer(q: ResultQuestion): string {
+    return q.options.filter((o) => o.correct).map((o) => o.text).join(', ');
   }
 }

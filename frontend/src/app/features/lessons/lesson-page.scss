@@ -123,19 +123,6 @@
   }
 }
 
-.quiz {
-  h3 {
-    display: flex;
-    align-items: center;
-    gap: var(--ck-space-2);
-    margin: 0;
-  }
-
-  p {
-    margin: var(--ck-space-2) 0 0;
-  }
-}
-
 .pager {
   display: flex;
   flex-wrap: wrap;

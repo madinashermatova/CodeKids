@@ -1,13 +1,12 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   LucideArrowLeft,
   LucideArrowRight,
   LucideChevronRight,
   LucideCircleAlert,
   LucideCircleCheckBig,
-  LucideClipboardCheck,
   LucideClock3,
   LucideDynamicIcon,
   LucideEye,
@@ -18,6 +17,7 @@ import { Subscription, map } from 'rxjs';
 import { ApiError, ApiErrorDetail } from '../../core/api/api-error';
 import { Badge, Button, Card, ProgressBar } from '../../shared/ui';
 import { CourseView, LESSON_STATE, LearningApi } from '../courses/learning-api';
+import { QuizPanel } from '../quizzes/components/quiz-panel/quiz-panel';
 import { LessonApi, LessonView, VideoProgress } from './lesson-api';
 import { FilePlayer } from './player/file-player';
 import { HeartbeatReporter } from './player/heartbeat-reporter';
@@ -33,7 +33,7 @@ const FAILS_BEFORE_NOTICE = 2;
  */
 @Component({
   selector: 'ck-lesson-page',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, Card, ProgressBar, FilePlayer, YoutubePlayer],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, Card, ProgressBar, FilePlayer, YoutubePlayer, QuizPanel],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,6 +41,7 @@ const FAILS_BEFORE_NOTICE = 2;
 export class LessonPage {
   private readonly api = inject(LessonApi);
   private readonly learning = inject(LearningApi);
+  private readonly router = inject(Router);
 
   protected readonly icons = {
     crumb: LucideChevronRight,
@@ -49,7 +50,6 @@ export class LessonPage {
     clock: LucideClock3,
     eye: LucideEye,
     check: LucideCircleCheckBig,
-    quiz: LucideClipboardCheck,
     lock: LucideLock,
     alert: LucideCircleAlert,
     retry: LucideRefreshCw,
@@ -99,6 +99,28 @@ export class LessonPage {
 
   protected reload(): void {
     this.load(this.id());
+  }
+
+  /**
+   * A quiz attempt completed or locked the lesson: reload the lesson (next lesson, outline) and,
+   * after a lock, the video progress — the server opened a new watch cycle at 0 %.
+   */
+  protected onQuizResult(): void {
+    const lesson = this.lesson();
+    if (!lesson) return;
+    this.subs.add(this.api.lesson(lesson.id).subscribe({ next: (l) => this.lesson.set(l), error: () => undefined }));
+    if (lesson.video) this.subs.add(this.api.progress(lesson.id).subscribe({ next: (p) => this.progress.set(p), error: () => undefined }));
+    this.loadCourse(lesson.course.slug);
+  }
+
+  /** P5-5: the quiz is locked until the video is watched again; bring the player into view. */
+  protected rewatch(): void {
+    document.getElementById('lesson-player')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  protected goNext(): void {
+    const next = this.lesson()?.next;
+    if (next) void this.router.navigate(['/lessons', next.id]);
   }
 
   protected onPlayer(e: PlayerEvent): void {

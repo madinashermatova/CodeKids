@@ -161,3 +161,9 @@ legend {
 .need-all {
   text-align: right;
 }
+
+.q-image {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--ck-radius-sm);
+}
