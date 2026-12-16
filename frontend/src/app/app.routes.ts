@@ -53,6 +53,7 @@ export const routes: Routes = [
       { path: 'courses/:slug', loadComponent: () => import('./features/courses/course-page').then((m) => m.CoursePage), data: { title: 'Course' }, title: 'Course · CodeKids Academy' },
       { path: 'lessons', pathMatch: 'full', redirectTo: 'courses' },
       { path: 'lessons/:id', loadComponent: () => import('./features/lessons/lesson-page').then((m) => m.LessonPage), data: { title: 'Lesson' }, title: 'Lesson · CodeKids Academy' },
+      { path: 'games/maze/:code', loadComponent: () => import('./features/games/maze/maze-level-page').then((m) => m.MazeLevelPage), data: { title: 'Robo Maze' }, title: 'Robo Maze · CodeKids Academy' },
       { path: 'games', loadComponent: comingSoon, data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
       { path: 'leaderboard', loadComponent: () => import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage), data: { title: 'Leaderboard' }, title: 'Leaderboard · CodeKids Academy' },
       { path: 'rewards', loadComponent: () => import('./features/rewards/rewards-page').then((m) => m.RewardsPage), data: { title: 'Rewards' }, title: 'Rewards · CodeKids Academy' },

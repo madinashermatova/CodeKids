@@ -292,6 +292,26 @@ Admin student progress (since 6.7): the stats list adds "Level n · X XP" and "M
 n/3", and a "Badges" row shows earned medals (36px) with titles, or "None yet". The admin
 dashboard's "Learning statistics" card adds "XP earned" and "Badges earned".
 
+## Screen — Robo Maze level (task 8.5)
+
+Route `/games/maze/:code` (lazy chunk with Blockly, ~757 kB / 163 kB gzipped; the initial
+bundle is unchanged). Header: "Robo Maze · Level n of 12 · <concept>", title, goal sentence,
+"All levels" link. ≥ lg two columns: the Blockly editor card (480 px high; flyout with the
+level's blocks; token colours: start = success, motion = primary, loops = magic, logic = info;
+`thrasos` renderer, not a Scratch look) and a side column with the maze, controls and feedback.
+- **Maze** — CSS grid of 36–60 px cells (wall = slate-300, start tinted primary, goal tinted
+  success with a flag); Robo = Lucide bot + a small arrow for the facing; moves/turns animate
+  with a transform transition (none with reduced motion); `role="img"` with a live description
+  ("Robo is in column 3, row 1, facing down").
+- **Controls** — Run (whole program, animated by speed slow/normal/fast; instant with reduced
+  motion), Step (one frame per press), Reset; block count "n blocks · best possible n · your
+  best n".
+- **Feedback** — the engine's problems as an error list; a plain-language hint after each run
+  (yellow), green "Robo reached the flag!"; a solved run is sent to the server ("Checking your
+  solution…") and the result card shows 1–3 stars, "Level solved!", "+n XP", new badges, Next
+  level / All levels and Try again. "Clear all blocks" resets the editor.
+- Locked level → card "This level is still locked" with "Back to levels".
+
 ## Admin ranking settings (task 7.6)
 
 Route `/admin/ranking`, nav item "Ranking" (trophy icon). Four cards (fieldsets): board weights

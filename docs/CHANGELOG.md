@@ -610,3 +610,18 @@
   if/else (the converted program solves level 10 with the engine), loose blocks ignored, level
   toolbox.
 - Tests: frontend 152/152, build OK (Blockly is not in any bundle until the games route uses it).
+
+## 2026-12-16 — Phase 8 (task 8.5)
+- Robo Maze level page (`/games/maze/:code`): `GamesApi`, `MazeView` (grid, Robo, flag,
+  animation, reduced motion), Run / Step / Reset with speeds, local engine run for the
+  animation, server replay of solved programs, result card with stars, XP and badges, hints
+  (`maze/hints.ts`), locked state.
+- Tests: frontend 157/157 (new `games.spec.ts`: hints, step-through and submit, no server call
+  for a failed run, engine problems shown, locked level; the Blockly editor is stubbed there),
+  build OK — Blockly only in the lazy `maze-level-page` chunk (756 kB / 163 kB gzip), initial
+  bundle unchanged.
+- Browser check (test DB; dev backend restored afterwards): three "move forward" blocks dragged
+  under the start block → Run → Robo at the flag → server confirmed: 3 stars, +40 XP, "First
+  program"; level 2 unlocked with the turn block; 375 px without horizontal overflow.
+- Fixed during the check: the speed list showed "slow" instead of the selected "normal"; the
+  level kicker now reads "Steps in order / Loops / Conditions".
