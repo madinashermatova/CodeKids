@@ -13,7 +13,9 @@ import { resetTestDatabase } from './support/test-db';
 
 /**
  * Phase 6 task 6.3: XP when a quiz is passed (P6-2) — lesson XP, first-try bonus, module and
- * course completion — written in the quiz transaction, never twice (spec §17.6).
+ * course completion — written in the quiz transaction, never twice (spec §17.6). Missions and
+ * achievements (6.4) also pay XP on the same submissions; these tests look at the learning
+ * sources only (`learning()`), and at the whole ledger where totals are compared.
  * Course: module A (lessons a1 50 XP, a2 40 XP, a draft lesson), module B (b1 60 XP).
  */
 const STUDENT = { username: 'aziza.k', password: 'river-blue-42' };
@@ -27,6 +29,9 @@ describe('XP awards (e2e, test database)', () => {
   let studentId: string;
   let ids: { a1: string; a2: string; b1: string; moduleA: string; moduleB: string; course: string };
   const post = (path: string, body: object = {}) => http().post('/api/v1' + path).set('Authorization', `Bearer ${token}`).send(body);
+  const LEARNING = ['LESSON', 'QUIZ_FIRST_TRY', 'MODULE', 'COURSE'];
+  const learning = (rewards: { items: { source: string; amount: number }[] }) => rewards.items.filter((i) => LEARNING.includes(i.source));
+  const learningLedger = async () => (await ledger()).filter((r) => LEARNING.includes(r.source));
   const ledger = () => prisma.xpTransaction.findMany({ where: { studentId }, orderBy: { createdAt: 'asc' }, select: { source: true, sourceId: true, amount: true } });
   const totalXp = async () => (await prisma.studentProfile.findUniqueOrThrow({ where: { userId: studentId } })).totalXp;
 
@@ -104,40 +109,36 @@ describe('XP awards (e2e, test database)', () => {
 
   it('a first-try pass pays the lesson XP plus the +20 bonus, in the same response', async () => {
     const r = await attempt(ids.a1, true);
-    expect(r.rewards).toEqual({
-      xpAwarded: 70,
-      items: [{ source: 'LESSON', amount: 50 }, { source: 'QUIZ_FIRST_TRY', amount: 20 }],
-      levelBefore: 1,
-      level: { level: 1, totalXp: 70, levelStartXp: 0, nextLevelXp: 100, progress: 0.7 },
-    });
-    expect(await totalXp()).toBe(70);
-    expect(await ledger()).toEqual([
+    expect(learning(r.rewards)).toEqual([{ source: 'LESSON', amount: 50 }, { source: 'QUIZ_FIRST_TRY', amount: 20 }]);
+    expect(r.rewards.xpAwarded).toBe(r.rewards.items.reduce((s: number, i: { amount: number }) => s + i.amount, 0));
+    expect(r.rewards.level.totalXp).toBe(await totalXp());
+    expect(await learningLedger()).toEqual([
       { source: 'LESSON', sourceId: ids.a1, amount: 50 },
       { source: 'QUIZ_FIRST_TRY', sourceId: ids.a1, amount: 20 },
     ]);
   });
 
   it('a failed attempt pays nothing; passing later pays the lesson XP without the bonus', async () => {
-    expect((await attempt(ids.a1, false)).rewards).toBeNull();
-    expect(await totalXp()).toBe(0);
+    expect(learning((await attempt(ids.a1, false)).rewards)).toEqual([]);
+    expect(await learningLedger()).toEqual([]);
     const r = await attempt(ids.a1, true);
-    expect(r.rewards.items).toEqual([{ source: 'LESSON', amount: 50 }]);
-    expect(await totalXp()).toBe(50);
+    expect(learning(r.rewards)).toEqual([{ source: 'LESSON', amount: 50 }]);
+    expect(await learningLedger()).toEqual([{ source: 'LESSON', sourceId: ids.a1, amount: 50 }]);
   });
 
   it('module and course completion pay +100 and +300 once, with a level-up', async () => {
-    await attempt(ids.a1, true); // 70
+    await attempt(ids.a1, true);
     const a2 = await attempt(ids.a2, true); // 40 + 20 + module A 100
-    expect(a2.rewards.items).toEqual([{ source: 'LESSON', amount: 40 }, { source: 'QUIZ_FIRST_TRY', amount: 20 }, { source: 'MODULE', amount: 100 }]);
-    expect(a2.rewards).toMatchObject({ xpAwarded: 160, levelBefore: 1, level: { level: 2, totalXp: 230 } });
+    expect(learning(a2.rewards)).toEqual([{ source: 'LESSON', amount: 40 }, { source: 'QUIZ_FIRST_TRY', amount: 20 }, { source: 'MODULE', amount: 100 }]);
     const b1 = await attempt(ids.b1, true); // 60 + 20 + module B 100 + course 300
-    expect(b1.rewards.items).toEqual([
+    expect(learning(b1.rewards)).toEqual([
       { source: 'LESSON', amount: 60 },
       { source: 'QUIZ_FIRST_TRY', amount: 20 },
       { source: 'MODULE', amount: 100 },
       { source: 'COURSE', amount: 300 },
     ]);
-    expect(b1.rewards).toMatchObject({ xpAwarded: 480, levelBefore: 2, level: { level: 5, totalXp: 710 } });
+    expect(b1.rewards.levelBefore).toBeLessThan(b1.rewards.level.level); // level-up
+    expect(b1.rewards.level.totalXp).toBe(await totalXp());
     const rows = await ledger();
     expect(rows.filter((r) => r.source === 'MODULE').map((r) => r.sourceId).sort()).toEqual([ids.moduleA, ids.moduleB].sort());
     expect(rows.filter((r) => r.source === 'COURSE')).toEqual([{ source: 'COURSE', sourceId: ids.course, amount: 300 }]);
@@ -167,8 +168,8 @@ describe('XP awards (e2e, test database)', () => {
     expect(await prisma.xpTransaction.count()).toBe(1);
     // A later real pass of that lesson adds only the bonus that was not paid yet.
     const r = await attempt(ids.a1, true);
-    expect(r.rewards.items).toEqual([{ source: 'QUIZ_FIRST_TRY', amount: 20 }]);
-    expect(await totalXp()).toBe(70);
+    expect(learning(r.rewards)).toEqual([{ source: 'QUIZ_FIRST_TRY', amount: 20 }]);
+    expect(await learningLedger()).toHaveLength(2);
   });
 
   it('parallel double submit of a passing attempt pays once', async () => {
@@ -178,14 +179,17 @@ describe('XP awards (e2e, test database)', () => {
     const body = { answers: [{ questionId: q.id, optionIds: [q.options.find((o) => o.isCorrect)!.id] }] };
     const results = await Promise.all(Array.from({ length: 4 }, () => post(`/attempts/${a.id}/submit`, body)));
     expect(results.map((r) => r.status).sort()).toEqual([200, 409, 409, 409]);
-    expect(await totalXp()).toBe(70);
-    expect(await prisma.xpTransaction.count()).toBe(2);
+    expect(await learningLedger()).toHaveLength(2);
+    const sum = (await ledger()).reduce((s, r) => s + r.amount, 0);
+    expect(await totalXp()).toBe(sum);
+    // Missions and achievements of that one submission are paid once too.
+    expect((await ledger()).filter((r) => r.source === 'MISSION')).toHaveLength(2);
   });
 
   it('a lesson worth 0 XP pays no lesson row; re-reading an attempt shows no rewards', async () => {
     await prisma.lesson.update({ where: { id: ids.a1 }, data: { xpReward: 0 } });
     const r = await attempt(ids.a1, true);
-    expect(r.rewards.items).toEqual([{ source: 'QUIZ_FIRST_TRY', amount: 20 }]);
+    expect(learning(r.rewards)).toEqual([{ source: 'QUIZ_FIRST_TRY', amount: 20 }]);
     const reread = await http().get(`/api/v1/attempts/${r.id}`).set('Authorization', `Bearer ${token}`).expect(200);
     expect(reread.body.data.rewards).toBeNull();
   });

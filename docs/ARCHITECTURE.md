@@ -315,6 +315,13 @@ with the production web server in the deployment phase, with these hosts allowed
   student means a completion that finishes a module or course always sees the other
   completions; the unique ledger key is the backstop. Quiz submit awards lesson / first-try /
   module / course XP in its own transaction and returns the `RewardSummary`.
+- (6.4) `afterEvent(tx, …, events, items, now)` is the single entry point: it completes the
+  day's missions for the events (`StudentMission`, Tashkent day), evaluates the achievement
+  rules over `facts()` (videos watched, lessons/courses completed, perfect / first-try /
+  comeback passes, active days from finished watch cycles and submitted attempts), then pays
+  items + missions + achievements through `award`. Called by quiz submit (QUIZ_SUBMITTED,
+  LESSON_COMPLETED) and by the heartbeat that finishes a watch cycle (VIDEO_WATCHED).
+  `GET /me/progress` reads level, achievements, today's missions and recent XP.
 
 ## 10. Leaderboard **[decision, Phase 7]**
 

@@ -330,6 +330,27 @@ the lesson VIDEO_IN_PROGRESS → VIDEO_WATCHED. It never completes the lesson (P
 Admin side effect: `DELETE /admin/lessons/:id/video` returns `409 VIDEO_IN_USE` once any
 student has a watch cycle for it (replace it instead).
 
+### Student — XP, achievements, missions · `STUDENT` · since 6.4
+
+| Route | Response |
+|---|---|
+| `GET /me/progress` | `{ data: StudentProgressView }`; never writes |
+
+`StudentProgressView` = `{ level: { level, totalXp, levelStartXp, nextLevelXp | null, progress
+(0–1) }, achievements: [{ code, title, description, icon (Lucide name), tier (BRONZE | SILVER |
+GOLD), xp, earnedAt | null }] (all 8, earned or not), missions: { day (Asia/Tashkent
+YYYY-MM-DD), items: [{ code, title, icon, xp, completed }] }, recentXp: [{ source, sourceId,
+amount, createdAt }] (latest 10) }`.
+
+Rewards are paid by the events themselves, in their own transaction, and returned as a
+`RewardSummary` = `{ xpAwarded, items: [{ source, amount }], levelBefore, level, achievements:
+[{ code, title, description, icon, tier, xp }], missions: [{ code, title }] }`:
+- `POST /attempts/:id/submit` → `rewards` (always on submit): TAKE_QUIZ mission; on a pass also
+  lesson / first-try / module / course XP and the COMPLETE_LESSON mission; achievements.
+- `POST /lessons/:id/video/heartbeat` → `rewards` only on the heartbeat that finishes a watch
+  cycle (first watch or rewatch): WATCH_VIDEO mission and achievements; otherwise `null`.
+Each mission pays once per Tashkent day; each achievement once; XP is never paid twice.
+
 ### Student — dashboard · `STUDENT` · since 4.6
 
 | Route | Response |

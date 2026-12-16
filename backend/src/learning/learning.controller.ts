@@ -3,7 +3,9 @@ import type { Response } from 'express';
 import { uuidParam } from '../admin/admin-common';
 import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
+import { GamificationService } from '../gamification/gamification.service';
 import { Roles } from '../auth/roles.decorator';
+import { Clock } from './clock';
 import { HeartbeatDto } from './heartbeat.dto';
 import { LearningService } from './learning.service';
 import { SubmitAttemptDto } from './quiz.dto';
@@ -18,7 +20,15 @@ export class LearningController {
     private readonly learning: LearningService,
     private readonly progress: VideoProgressService,
     private readonly quizzes: QuizService,
+    private readonly gamification: GamificationService,
+    private readonly clock: Clock,
   ) {}
+
+  /** Level, achievements, today's missions and recent XP (Phase 6, task 6.4). */
+  @Get('me/progress')
+  async myProgress(@CurrentUser() user: AuthUser) {
+    return { data: await this.gamification.progress(user.id, this.clock.now()) };
+  }
 
   @Get('me/dashboard')
   async dashboard(@CurrentUser() user: AuthUser) {

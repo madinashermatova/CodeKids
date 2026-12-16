@@ -2,6 +2,7 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException } from '../common/app-exception';
 import { PrismaService } from '../database/prisma.service';
 import type { LessonState } from './lock-rules';
+import { GamificationService, RewardSummary } from '../gamification/gamification.service';
 import { Clock } from './clock';
 import { LearningService } from './learning.service';
 import { CycleState, applyHeartbeat, emptyBitmap, requiredSegments, segmentCountOf } from './watch-rules';
@@ -21,6 +22,11 @@ export interface VideoProgressView {
   readonly lessonState: LessonState;
 }
 
+/** POST heartbeat answer: the progress plus what a finished watch earned (6.4), else null. */
+export interface HeartbeatView extends VideoProgressView {
+  readonly rewards: RewardSummary | null;
+}
+
 interface VideoRow {
   id: string;
   durationSeconds: number;
@@ -35,6 +41,7 @@ export class VideoProgressService {
     private readonly prisma: PrismaService,
     private readonly learning: LearningService,
     private readonly clock: Clock,
+    private readonly gamification: GamificationService,
   ) {}
 
   /** Read-only: never creates rows. */
@@ -49,7 +56,7 @@ export class VideoProgressService {
   }
 
   /** One heartbeat from the player. Lesson must be open (not LOCKED) and have a video. */
-  async heartbeat(studentId: string, lessonId: string, position: number): Promise<VideoProgressView> {
+  async heartbeat(studentId: string, lessonId: string, position: number): Promise<HeartbeatView> {
     const { video } = await this.open(studentId, lessonId);
     const segmentCount = segmentCountOf(video.durationSeconds, video.segmentSeconds);
     const needed = requiredSegments(segmentCount, video.requiredCoverage.toNumber());
@@ -105,7 +112,14 @@ export class VideoProgressService {
         });
       }
       const lessonState: LessonState = promote ? 'VIDEO_WATCHED' : progress.status;
-      return this.view(video, cycleNo, state.covered, watchedNow || !!completedAt, state.lastPosition, lessonState);
+      // P6-5: finishing a watch cycle (first watch or a rewatch) completes today's WATCH_VIDEO
+      // mission and may earn achievements; nothing else in a heartbeat pays XP.
+      let rewards: RewardSummary | null = null;
+      if (watchedNow) {
+        const before = await this.gamification.lockStudent(tx, studentId);
+        rewards = await this.gamification.afterEvent(tx, studentId, before, ['VIDEO_WATCHED'], [], now);
+      }
+      return { ...this.view(video, cycleNo, state.covered, watchedNow || !!completedAt, state.lastPosition, lessonState), rewards };
     });
   }
 

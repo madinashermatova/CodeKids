@@ -90,7 +90,7 @@ export interface AttemptResultView extends AttemptBase {
   readonly lessonState: LessonState;
   readonly attemptsLeft: number;
   readonly questions: ResultQuestion[];
-  /** XP this submission earned (6.3). Only on the submit response; null when re-read. */
+  /** XP, missions and achievements this submission earned (6.3–6.4). Only on the submit response; null when re-read. */
   readonly rewards: RewardSummary | null;
 }
 
@@ -246,7 +246,7 @@ export class QuizService {
     }
     if (problems.length) throw new AppException('VALIDATION_ERROR', 'Some answers are invalid.', HttpStatus.BAD_REQUEST, problems);
 
-    const rewards = await this.prisma.$transaction(async (tx): Promise<RewardSummary | null> => {
+    const rewards = await this.prisma.$transaction(async (tx): Promise<RewardSummary> => {
       await this.lockProgress(tx, studentId, head.lessonId);
       const attempt = await tx.quizAttempt.findFirst({ where: { id: attemptId, studentId } });
       if (!attempt) throw attemptNotFound();
@@ -275,17 +275,19 @@ export class QuizService {
       });
       const effect = submitEffect(r.passed, attempt.attemptNumber, attempt.attemptsPerSet);
       if (effect === 'LOCK_QUIZ') await this.lockQuiz(tx, studentId, attempt.lessonId);
-      if (effect !== 'COMPLETE_LESSON') return null;
+      if (effect === 'COMPLETE_LESSON') {
+        await tx.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: attempt.lessonId } }, data: { status: 'COMPLETED', completedAt: now } });
+      }
 
-      await tx.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: attempt.lessonId } }, data: { status: 'COMPLETED', completedAt: now } });
-      // P6-2: XP in the same transaction; the profile lock serialises this student's awards.
+      // Phase 6: XP, missions and achievements in the same transaction; the profile lock
+      // serialises this student's awards (taken after the LessonProgress lock, always).
       const before = await this.gamification.lockStudent(tx, studentId);
-      const items = await this.gamification.lessonCompletedItems(tx, studentId, {
-        lessonId: attempt.lessonId,
-        firstTry: attempt.attemptSet === 1 && attempt.attemptNumber === 1,
-      });
-      const paid = await this.gamification.award(tx, studentId, items);
-      return this.gamification.summary(before, paid, await this.gamification.levels(tx));
+      const items =
+        effect === 'COMPLETE_LESSON'
+          ? await this.gamification.lessonCompletedItems(tx, studentId, { lessonId: attempt.lessonId, firstTry: attempt.attemptSet === 1 && attempt.attemptNumber === 1 })
+          : [];
+      const events = effect === 'COMPLETE_LESSON' ? (['QUIZ_SUBMITTED', 'LESSON_COMPLETED'] as const) : (['QUIZ_SUBMITTED'] as const);
+      return this.gamification.afterEvent(tx, studentId, before, events, items, now);
     });
     const result = (await this.view(studentId, attemptId)) as AttemptResultView;
     return { ...result, rewards };

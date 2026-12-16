@@ -436,3 +436,15 @@
   with level-up, totalXp = ledger sum, parallel awards and parallel double submit pay once,
   draft lessons ignored, 0-XP lessons.
 - Tests: backend e2e 215/215 (23 suites), unit 92/92.
+
+## 2026-12-16 — Phase 6 (task 6.4)
+- `GamificationService.afterEvent`: daily missions (Tashkent day), achievement rules over the
+  student's records, one idempotent payout; `progress()`; `facts()`.
+- Quiz submit always returns `rewards` (TAKE_QUIZ mission at least); the heartbeat that
+  finishes a watch cycle returns `rewards` (WATCH_VIDEO + achievements).
+- `GET /me/progress` (STUDENT): level, 8 achievements, today's missions, recent XP.
+- `test/gamification.e2e-spec.ts` (8 tests, real heartbeats, test clock): new student, first
+  video, perfect first-try pass (215 XP), once per day / next day, Tashkent midnight, 3-day
+  streak and comeback, course champion with totalXp = ledger sum, admin 403 and no account
+  data. `xp.e2e` now checks the learning sources only.
+- Tests: backend e2e 223/223 (24 suites), unit 92/92.
