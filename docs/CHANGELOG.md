@@ -570,3 +570,10 @@
 
 ## 2026-12-16 — Phase 7 (task 7.8) — Phase 7 complete
 - PROJECT_SPEC §6 records the approved ranking formula; README and plan status.
+
+## 2026-12-16 — Phase 8 approved (P8-1…P8-7); task 8.1
+- Migration `20261216300000_coding_games` (additive): `XpSource.GAME`, `GameLevelProgress`
+  (one row per student and level; code format, 1–50 blocks, 1–3 stars). Applied to the dev DB
+  with PO approval.
+- `test/games-constraints.e2e-spec.ts` (2 tests); test DB reset includes the new table.
+- Tests: backend e2e 253/253 (29 suites), unit 105/105.

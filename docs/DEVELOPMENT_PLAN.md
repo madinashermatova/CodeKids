@@ -19,7 +19,8 @@ the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
 **Phase 7 — Leaderboard: ✅ done** (approved 2026-12-16 with decisions P7-1…P7-6; accepted by
 the Product Owner 2026-12-16). All tasks 7.1–7.8 done.
-**Phase 8 — Coding games: ⏸ awaiting approval** (plan presented 2026-12-16).
+**Phase 8 — Coding games: 🔄 in progress** (approved 2026-12-16 with decisions P8-1…P8-7).
+Last completed task: 8.1 Game progress migration. Next task: 8.2 Shared interpreter + 12 levels.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -195,8 +196,34 @@ real `/leaderboard` (week/month/all time + course filter, podium, own row), dash
 - ✅ 7.7 Privacy and anti-cheating tests (spec §17.8), full checks, browser
 - ✅ 7.8 Docs, Phase 7 report
 
-## Phase 8 — Coding games ⬜
+## Phase 8 — Coding games 🔄
 First Blockly-based game prototype with constrained client-side interpreter ⏸.
+
+Decisions (approved 2026-12-16):
+P8-1 new frontend dependency `blockly` (Apache-2.0, 13.x), loaded only on `/games`; original
+theme from our tokens (no Scratch look) · P8-2 blocks compile to a small JSON instruction list
+(move, turn, repeat n, while not at goal, if wall ahead) run by our own step interpreter — no
+`eval`, no generated JS; limits 200 steps, nesting 5, 50 blocks; the same pure TypeScript
+interpreter runs in the browser (animation) and on the server (replays the submitted program
+against the level, so only verified solutions pay) · P8-3 first game "Robo Maze" with our robot
+mascot, 12 levels (sequence 1–4, loops 5–8, conditions 9–12), unlocked in order, independent of
+courses; level definitions in code; admin level editor later · P8-4 one additive migration:
+`GameLevelProgress` (student, level code, first completion, best block count, stars 1–3) and
+`XpSource.GAME`; individual runs are not stored; SQL shown to the PO · P8-5 first completion
+of a level +15 XP (ledger-idempotent); stars 3/2/1 by block count, cosmetic; no effect on the
+leaderboard; badges "First program" and "Maze master" (10 badges total) · P8-6 UI: `/games`
+level map (locks, stars), level page (Blockly workspace + maze, Run / Step / Reset, speed,
+reduced-motion without animation, plain-language hints), result with stars, XP and "Next
+level"; dashboard card replaces "Coming soon" · P8-7 known limits: dragging blocks needs a
+pointer (Run etc. work by keyboard); designed for tablet/desktop, zoom on phones.
+- ✅ 8.1 Game progress migration (`GameLevelProgress`, `XpSource.GAME`); SQL approved by the PO
+- ⬜ 8.2 Shared interpreter + 12 level definitions (pure functions + unit tests)
+- ⬜ 8.3 Games API (levels and state, submit → server replay → XP, badges, mission) + anti-cheat tests
+- ⬜ 8.4 Frontend: `blockly` dependency, lazy-loaded, original theme and blocks
+- ⬜ 8.5 Frontend: maze view, animation, Run / Step / Reset, hints
+- ⬜ 8.6 Frontend: level map, result screen, dashboard card
+- ⬜ 8.7 Tests, bundle size check, browser check
+- ⬜ 8.8 Docs, Phase 8 report
 
 ## Phase 9 — Analytics & polish ⬜
 ## Phase 10 — Security, testing & deployment ⬜

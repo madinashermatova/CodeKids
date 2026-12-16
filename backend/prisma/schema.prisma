@@ -45,6 +45,7 @@ model User {
   xpTransactions XpTransaction[]
   achievements   StudentAchievement[]
   missions       StudentMission[]
+  gameLevels     GameLevelProgress[]
 
   @@index([role])
 }
@@ -443,6 +444,8 @@ enum XpSource {
   MISSION
   /// sourceId = achievement code
   ACHIEVEMENT
+  /// sourceId = game level code (first completion, Phase 8)
+  GAME
 }
 
 /// Append-only XP ledger (DB trigger blocks UPDATE/DELETE). Unique per student, source and
@@ -515,4 +518,25 @@ model RankingConfig {
   factorLaterAttempt      Int      @default(70) @db.SmallInt
   factorAfterRewatch      Int      @default(60) @db.SmallInt
   updatedAt               DateTime @updatedAt @db.Timestamptz(3)
+}
+
+// ── Phase 8 — coding games (decisions P8-2…P8-5) ────────────────────────────────────────
+
+/// A game level the student has solved, with their best result. Level definitions live in
+/// code (src/games). Written only after the server replayed the submitted program (P8-2).
+model GameLevelProgress {
+  studentId   String   @db.Uuid
+  /// e.g. "maze-01"
+  levelCode   String   @db.VarChar(40)
+  /// First successful run; never changes afterwards.
+  completedAt DateTime @db.Timestamptz(3)
+  /// Fewest blocks in a successful program so far.
+  bestBlocks  Int      @db.SmallInt
+  /// 1–3, from the best block count (cosmetic, P8-5).
+  stars       Int      @db.SmallInt
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  student User @relation(fields: [studentId], references: [id], onDelete: Restrict)
+
+  @@id([studentId, levelCode])
 }

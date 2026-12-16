@@ -175,12 +175,14 @@ All reference `User` with `ON DELETE RESTRICT`.
 Seeded by the migration; changed only through the admin API (7.4, audited). The test DB reset
 keeps it. Leaderboards are computed from existing tables (P7-5) — no snapshot table.
 
-## Phase 7–8
+## Phase 8 — coding games (migration `20261216300000_coding_games`, task 8.1)
 
-**LeaderboardSnapshot** — `period (WEEK|MONTH|ALL), periodStart, scope (GLOBAL|COURSE),
-courseId?, studentId, rank, score, computedAt`. Justified as a cache: ranking is expensive and
-must be stable within a period.
-**CodingGame / CodingGameLevel / CodingGameAttempt** — defined in Phase 8.
+**GameLevelProgress** — PK `(studentId, levelCode)`; `completedAt` (first successful run, never
+changes), `bestBlocks` (1–50, fewest blocks in a successful program), `stars` (1–3, cosmetic),
+`updatedAt`. `levelCode` like `maze-01` (check); level definitions live in code. Written only
+after the server replays the submitted program (P8-2); individual runs are not stored.
+`XpSource` gains `GAME` (sourceId = level code): the first completion pays once (ledger key).
+References `User` with `ON DELETE RESTRICT`.
 
 ## Integrity principles
 
