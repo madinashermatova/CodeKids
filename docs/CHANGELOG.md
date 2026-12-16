@@ -505,3 +505,10 @@
   factors that never reward more attempts. Applied to the dev DB with PO approval.
 - `test/ranking-constraints.e2e-spec.ts` (5 tests).
 - Tests: backend e2e 234/234 (26 suites), unit 92/92.
+
+## 2026-12-16 — Phase 7 (task 7.2)
+- `src/leaderboard/ranking-rules.ts`: attempt factors, normalised parts, Learning Score,
+  deterministic ranking with the P7-3 tie-breakers, Tashkent period windows — pure functions.
+- `ranking-rules.spec.ts` (12 tests), including the approved examples (Aziza 684, Bek 581).
+  Scores are rounded down, which matches the presented example values.
+- Unit 104/104.

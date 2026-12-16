@@ -18,7 +18,7 @@ the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 **Phase 6 — Gamification: ✅ done** (approved 2026-12-16 with decisions P6-1…P6-8; accepted by
 the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
 **Phase 7 — Leaderboard: 🔄 in progress** (approved 2026-12-16 with decisions P7-1…P7-6).
-Last completed task: 7.1 Ranking settings migration. Next task: 7.2 Score, normalisation, tie-breakers.
+Last completed task: 7.2 Score, normalisation, tie-breakers. Next task: 7.3 Leaderboard API.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -186,7 +186,7 @@ P7-5 computed on request with SQL aggregates, cached 60 s; no snapshot table yet
 real `/leaderboard` (week/month/all time + course filter, podium, own row), dashboard preview
 (top 3 + own place), admin "Ranking settings" screen.
 - ✅ 7.1 Ranking settings migration (`RankingConfig` with defaults); SQL approved by the PO
-- ⬜ 7.2 Score, normalisation, tie-breakers (pure functions + unit tests, incl. the worked examples)
+- ✅ 7.2 Score, normalisation, tie-breakers (pure functions + unit tests, incl. the worked examples)
 - ⬜ 7.3 Leaderboard API (periods, course boards, own row and breakdown, cache)
 - ⬜ 7.4 Admin ranking settings API (validation, audit)
 - ⬜ 7.5 Frontend: `/leaderboard` on the API; mock removed

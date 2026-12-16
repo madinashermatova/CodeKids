@@ -332,10 +332,18 @@ with the production web server in the deployment phase, with these hosts allowed
   missions — in one transaction; dry run rolls back. Script `npm run xp:backfill` (dry run by
   default, `-- --apply` to write; prints counts only). Idempotent through the ledger.
 
-## 10. Leaderboard **[decision, Phase 7]**
+## 10. Leaderboard (Phase 7, decisions P7-1…P7-6)
 
-Ranking formula proposed and approved before implementation. Public leaderboard DTO contains
-only: rank, publicDisplayName, avatar config, level, XP, badge indicators.
+Public leaderboard DTO contains only: rank, publicDisplayName, avatar theme, level, XP, badge
+count, score.
+
+- (7.2) "Learning Score" rules are pure functions in `backend/src/leaderboard/ranking-rules.ts`:
+  `attemptFactor` (1st / 2nd / later / after rewatch), `scoreParts` (quality, progress capped at
+  the target, consistency, achievements — each 0–1; course boards have no achievements part),
+  `learningScore` (0–1000, rounded down, weights from `RankingConfig`), `rankStudents`
+  (ties: quality, lessons, reached earlier, display name, key — a total order) and
+  `periodWindow` (Tashkent week from Monday, month from the 1st, all time = completions ever +
+  consistency over the last 28 days; consistency counts only the days elapsed so far).
 
 ## 11. Coding games **[decision, Phase 8]**
 
