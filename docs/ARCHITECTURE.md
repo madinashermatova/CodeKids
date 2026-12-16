@@ -304,6 +304,11 @@ with the production web server in the deployment phase, with these hosts allowed
   idempotent awards.
 - Level derived from total XP and a configurable `Level` threshold table.
 - Achievements evaluated by rule handlers after domain events (lesson completed, quiz passed…).
+- (6.2) Rules are pure functions in `backend/src/gamification/xp-rules.ts`: `XP` amounts
+  (P6-2; lesson XP = the lesson's `xpReward`), `levelFor` (level, progress to the next),
+  `tashkentDay` (UTC+5, no DST) and `longestStreak`, `ACHIEVEMENTS` (8 definitions: code,
+  title, Lucide icon name, tier, XP, rule over `LearningFacts`) with `newAchievements`, and
+  `MISSIONS` (WATCH_VIDEO, TAKE_QUIZ, COMPLETE_LESSON; +10 XP; ledger key `day:CODE`).
 
 ## 10. Leaderboard **[decision, Phase 7]**
 

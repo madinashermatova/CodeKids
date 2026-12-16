@@ -16,7 +16,7 @@ by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 **Phase 5 — Quiz engine: ✅ done** (approved 2026-12-15 with decisions P5-1…P5-9; accepted by
 the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 **Phase 6 — Gamification: 🔄 in progress** (approved 2026-12-16 with decisions P6-1…P6-8).
-Last completed task: 6.1 Gamification migration. Next task: 6.2 XP / level / achievement / mission rules.
+Last completed task: 6.2 XP / level / achievement / mission rules. Next task: 6.3 Award XP when a quiz is passed.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -155,7 +155,7 @@ manual admin XP · P6-8 UI: XP/level-up/new badges on the quiz result; dashboard
 progress, missions, recent achievements; Rewards page; profile level and badges; admin student
 XP and achievements, dashboard totals.
 - ✅ 6.1 Gamification migration (ledger, levels, achievements, missions); SQL approved by the PO
-- ⬜ 6.2 XP / level / achievement / mission rules (pure functions + unit tests)
+- ✅ 6.2 XP / level / achievement / mission rules (pure functions + unit tests)
 - ⬜ 6.3 Award XP when a quiz is passed (lesson, first try, module, course) in the same transaction
 - ⬜ 6.4 Achievements, daily missions, `GET /me/progress`
 - ⬜ 6.5 One-off backfill for earlier completions

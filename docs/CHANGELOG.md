@@ -417,3 +417,12 @@
   (seeded 1–10), `StudentAchievement`, `StudentMission`. Applied to the dev DB with PO approval.
 - `test/gamification-constraints.e2e-spec.ts` (6 tests); test DB reset includes the new tables.
 - Tests: backend e2e 208/208 (22 suites), unit 80/80.
+
+## 2026-12-16 — Phase 6 (task 6.2)
+- `src/gamification/xp-rules.ts`: XP amounts, levels, Tashkent day and streaks, 8 achievement
+  definitions with rules, 3 daily missions — pure functions, no DB.
+- `xp-rules.spec.ts` (12 tests). Unit 92/92.
+- Two definitions differ from the literal P6-4/P6-5 wording to avoid paying twice for one act
+  (passing a quiz is what completes a lesson): `FIRST_LESSON` = first video watched,
+  `FIRST_QUIZ` = first quiz passed; mission `TAKE_QUIZ` = submit any attempt (instead of "pass
+  a quiz"). Confirmed by the PO 2026-12-16.
