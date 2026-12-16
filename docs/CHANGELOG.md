@@ -403,3 +403,10 @@
 - Tests: backend e2e 201/201, unit 80/80; frontend 145/145, build OK. Browser check (test DB):
   course completed through the real quiz API (fail, pass, pass) → dashboard/profile "2 · avg
   66.7% · 3 attempts", course "Completed", 2/2; 375 px and 1440 px without overflow.
+
+## 2026-12-16 — Phase 5 (task 5.8) — Phase 5 complete
+- `student-access`: new sweep — quiz state, open attempt, resumed attempt, failed submit and
+  re-read never contain `isCorrect`, `correct`, explanations or other secrets.
+- ARCHITECTURE §5: Phase 5 threat rows and a spec §17 scenario → test map (6 and 8 belong to
+  Phases 6–7). README and plan status.
+- Tests: backend e2e 202/202 (21 suites), unit 80/80; frontend 145/145, build OK.

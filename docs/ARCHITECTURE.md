@@ -210,8 +210,30 @@ student catalogue, course outline, lesson; every controller `@Roles('STUDENT')`;
 | (4.2–4.9) Answers, provider refs or secrets in student responses | every student response checked for `isCorrect`, `providerRef`, hashes, tokens, email/phone (`student-access`, `learning`) |
 | (4.3) Faking "watched" (seek to end, one big jump, fast-forward, replay) | server-side segment credit with rate/gap limits, injectable clock (`video-progress`, `watch-rules.spec`) |
 | (3.10) Audit tampering through the API | audit API is read-only; DB trigger blocks UPDATE/DELETE (`db-constraints`) |
+| (5.3) A 4th attempt in a 3-attempt set; parallel starts | gate in `quiz-engine`, row lock on `LessonProgress`, DB checks `QuizAttempt_number_in_set` and one-OPEN partial index (`quiz`, `quiz-constraints`) |
+| (5.3) A failed attempt stored or shown as passed; client-sent score | server grading only, unknown body fields rejected, DB check `passed = earned×100 ≥ pass×total` (`quiz`, `quiz-constraints`, `quiz-engine.spec`) |
+| (5.3) Double submit grading twice | row lock + status check → 409 `ATTEMPT_SUBMITTED`, answers written once (`quiz`) |
+| (5.3–5.8) Answer key before a pass (`isCorrect`, `correct`, explanations) | student views built without them; sweep over state, open, failed and re-read attempts (`quiz`, `student-access`) |
+| (5.3) Another student's attempt | attempts looked up by id **and** student → 404 (`quiz`) |
+| (5.4) New attempts without a real rewatch | next set opens only when the new watch cycle is credited by the server; seeking does not count (`quiz-rewatch`) |
+| (5.5) Editing questions students already answered | `QUIZ_IN_USE` on every question write, `ON DELETE RESTRICT` on answered questions (`admin-quizzes`, `quiz-constraints`) |
 
 Frontend guards are UX only; every rule above is enforced and tested on the API.
+
+### Spec §17 mandatory scenarios → tests (status after Phase 5)
+
+| # | Scenario | Covered by |
+|---|---|---|
+| 1 | Student cannot access admin routes | `admin-access` (every `/admin` route), `access-control` |
+| 2 | No public account creation | `security-baseline` "only the agreed routes are public" (no sign-up route) |
+| 3 | No more than 3 attempts before rewatch | `quiz` (lock after 3, 4th refused), `quiz-rewatch`, `quiz-constraints`, `quiz-engine.spec` |
+| 4 | A failed test cannot be marked as passed | `quiz` (next lesson stays locked), `quiz-constraints` (DB check), `quiz-engine.spec` |
+| 5 | Rewatch condition before a new attempt set | `quiz-rewatch` (real heartbeats, seeking refused, every set needs its own cycle) |
+| 6 | XP cannot be awarded twice | **Phase 6** (no XP is awarded yet, P5-6) |
+| 7 | Student cannot read another student's private data | `student-access`, `quiz` (other student's attempt → 404), `learning` |
+| 8 | Leaderboard exposes no private data | **Phase 7** (leaderboard not built yet) |
+| 9 | Unauthorised API requests are rejected | `security-baseline` (401 sweep), `admin-access`, `student-access` (401/403 sweeps) |
+| 10 | Invalid / expired sessions handled correctly | `security-baseline`, `auth` |
 
 ## 6. Video progress (server-validated)
 

@@ -3,7 +3,7 @@
 A gamified programming-education platform for children and teenagers: video lessons,
 mandatory quizzes, coding games, XP, levels, rewards and leaderboards.
 
-> Status: **Phase 4 — Student platform** (done, accepted 2026-12-15); next: Phase 5 — Quiz engine. See
+> Status: **Phase 5 — Quiz engine** (done, accepted 2026-12-16); next: Phase 6 — Gamification. See
 > [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Repository layout

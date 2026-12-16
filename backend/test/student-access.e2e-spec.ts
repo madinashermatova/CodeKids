@@ -196,4 +196,25 @@ describe('Student access sweep (e2e, test database)', () => {
     ];
     for (const res of bodies) expect(JSON.stringify(res.body)).not.toMatch(SECRET);
   });
+
+  it('quiz responses never carry the answer key before a pass (5.8, P5-4)', async () => {
+    const [first] = await course('html', [{ title: 'one' }]);
+    const token = await login(AZIZA);
+    await as(token).post(`/lessons/${first}/video/heartbeat`, { position: 0 }).expect(200);
+    await prisma.lessonProgress.updateMany({ data: { status: 'VIDEO_WATCHED', videoWatchedAt: new Date() } });
+    const KEY = /isCorrect|"correct"|explanation/;
+
+    const state = await as(token).get(`/lessons/${first}/quiz`).expect(200);
+    const open = await as(token).post(`/lessons/${first}/quiz/attempts`, {}).expect(201);
+    const attempt = open.body.data;
+    const resumed = await as(token).get(`/attempts/${attempt.id}`).expect(200);
+    const wrong = await prisma.answerOption.findFirstOrThrow({ where: { isCorrect: false } });
+    const failed = await as(token).post(`/attempts/${attempt.id}/submit`, { answers: [{ questionId: attempt.questions[0].id, optionIds: [wrong.id] }] }).expect(200);
+    expect(failed.body.data.passed).toBe(false);
+    const reread = await as(token).get(`/attempts/${attempt.id}`).expect(200);
+    for (const res of [state, open, resumed, failed, reread]) {
+      expect(JSON.stringify(res.body)).not.toMatch(SECRET);
+      expect(JSON.stringify(res.body)).not.toMatch(KEY);
+    }
+  });
 });

@@ -13,8 +13,9 @@ P2-4 dev-only demo student). All tasks 2.1–2.8 done.
 the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 **Phase 4 — Student platform: ✅ done** (approved 2026-12-15 with decisions P4-1…P4-7; accepted
 by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
-**Phase 5 — Quiz engine: 🔄 in progress** (approved 2026-12-15 with decisions P5-1…P5-9).
-Last completed task: 5.7 Quiz success on dashboard/profile. Next task: 5.8 Full scenario tests, docs, Phase 5 report.
+**Phase 5 — Quiz engine: ✅ done** (approved 2026-12-15 with decisions P5-1…P5-9; accepted by
+the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
+**Phase 6 — Gamification: ⏸ awaiting approval** (plan presented 2026-12-16).
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -98,7 +99,7 @@ achievements become "coming soon" cards (no mock data).
 - ✅ 4.8 Admin: student progress on the student page (`GET /admin/students/:id/progress`)
 - ✅ 4.9 Student access tests (every student route swept), docs, Phase 4 report
 
-## Phase 5 — Quiz engine 🔄
+## Phase 5 — Quiz engine ✅
 Quiz delivery, server grading, 3-attempt sets, 80% pass, rewatch unlock, results and
 explanations, full scenario tests.
 
@@ -130,7 +131,7 @@ real "Quiz success" stat.
 - ✅ 5.5 Admin: QUIZ_IN_USE guard, quiz results in student progress, average score
 - ✅ 5.6 Quiz panel on the lesson page (real API)
 - ✅ 5.7 Quiz success on dashboard/profile; course states; browser check
-- ⬜ 5.8 Full scenario tests, docs, Phase 5 report
+- ✅ 5.8 Full scenario tests, docs, Phase 5 report
 
 ## Phase 6 — Gamification ⬜
 XP ledger, levels, achievements, badges, rewards, daily missions, avatar customisation.
