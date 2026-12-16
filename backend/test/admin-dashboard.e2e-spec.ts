@@ -64,7 +64,7 @@ describe('Admin — dashboard (e2e, test database)', () => {
       courses: { draft: 0, published: 0, archived: 0 }, modules: 0, lessons: { total: 0, published: 0 },
       lessonsWithVideo: 0, lessonsWithQuiz: 0, questions: 0,
     });
-    expect(empty.learning).toEqual({ lessonsCompleted: 0, quizAttempts: 0, quizAttemptsPassed: 0, averageQuizScore: null, quizzesLocked: 0 });
+    expect(empty.learning).toEqual({ lessonsCompleted: 0, quizAttempts: 0, quizAttemptsPassed: 0, averageQuizScore: null, quizzesLocked: 0, xpAwarded: 0, achievementsEarned: 0 });
 
     // A student signs in, another is created and deactivated, some content exists.
     await token(STUDENT);
@@ -96,7 +96,11 @@ describe('Admin — dashboard (e2e, test database)', () => {
     await prisma.quizAttempt.create({ data: { ...attempt, attemptNumber: 1, ...done(1) } });
     await prisma.quizAttempt.create({ data: { ...attempt, attemptNumber: 2, ...done(2) } });
     await prisma.quizAttempt.create({ data: { ...attempt, attemptSet: 2, attemptNumber: 1 } });
-    expect((await get()).learning).toEqual({ lessonsCompleted: 0, quizAttempts: 2, quizAttemptsPassed: 0, averageQuizScore: 49.5, quizzesLocked: 1 });
+    expect((await get()).learning).toEqual({ lessonsCompleted: 0, quizAttempts: 2, quizAttemptsPassed: 0, averageQuizScore: 49.5, quizzesLocked: 1, xpAwarded: 0, achievementsEarned: 0 });
+    // XP totals follow the ledger (Phase 6).
+    await prisma.xpTransaction.createMany({ data: [{ studentId: kid.id, source: 'MISSION', sourceId: '2026-12-16:TAKE_QUIZ', amount: 10 }, { studentId: kid.id, source: 'ACHIEVEMENT', sourceId: 'FIRST_LESSON', amount: 25 }] });
+    await prisma.studentAchievement.create({ data: { studentId: kid.id, code: 'FIRST_LESSON' } });
+    expect((await get()).learning).toMatchObject({ xpAwarded: 35, achievementsEarned: 1 });
   });
 
   it('recent activity names students by public display name only, newest first', async () => {

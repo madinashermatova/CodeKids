@@ -280,6 +280,10 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
   (iframes only for `https://www.youtube-nocookie.com/embed/`), length as min + s,
   must-watch %, check interval. A published lesson's video is shown locked.
 
+Admin student progress (since 6.7): the stats list adds "Level n · X XP" and "Missions today
+n/3", and a "Badges" row shows earned medals (36px) with titles, or "None yet". The admin
+dashboard's "Learning statistics" card adds "XP earned" and "Badges earned".
+
 ## Admin quiz editor (task 3.9)
 
 - Full-width Quiz card under the lesson's Details and Video. No quiz yet → one "Create quiz"

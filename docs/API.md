@@ -125,7 +125,7 @@ isActive, lastLoginAt, createdAt }` · `StudentDetail` adds `{ birthYear, locale
 | `POST /admin/students/:id/deactivate` | — | `{ data: StudentDetail }`; deletes all sessions (signed out at once); idempotent |
 | `POST /admin/students/:id/activate` | — | `{ data: StudentDetail }`; idempotent |
 | `POST /admin/students/:id/reset-password` | optional `password` | `{ data: { temporaryPassword } }`; deletes all sessions |
-| `GET /admin/students/:id/progress` | — | `{ data: StudentProgressReport }` (since 4.8); read-only, never audited. Since 5.5 each lesson has `quiz: { attempts, attemptSet, bestScore, lastScore, passed, lastAttemptAt } \| null`; `lastActivityAt` includes quiz attempts |
+| `GET /admin/students/:id/progress` | — | `{ data: StudentProgressReport }` (since 4.8); read-only, never audited. Since 5.5 each lesson has `quiz: { attempts, attemptSet, bestScore, lastScore, passed, lastAttemptAt } \| null`; `lastActivityAt` includes quiz attempts. Since 6.7 `xp` = the student's `StudentProgressView` (level, all badges with `earnedAt`, today's missions, recent XP) |
 
 `StudentProgressReport` = `{ stats, lastActivityAt, courses }`: `stats` as in `DashboardView`;
 `lastActivityAt` = latest lesson-progress change or `null`; `courses` = every published course
@@ -159,7 +159,8 @@ Audit actions: `STUDENT_CREATED` / `STUDENT_PASSWORD_RESET` (`metadata.passwordG
   "generatedAt": "…" } }
 ```
 Since 5.5 also `learning: { lessonsCompleted, quizAttempts (submitted), quizAttemptsPassed,
-averageQuizScore (0–100, one decimal, null without attempts), quizzesLocked }`.
+averageQuizScore (0–100, one decimal, null without attempts), quizzesLocked }`; since 6.7 plus
+`xpAwarded` (ledger sum over all students) and `achievementsEarned`.
 Real counts only. `recentActivity`: last 8 of `LOGIN_SUCCEEDED` and `STUDENT_*` audit
 entries; students are named by public display name only (`null` = the admin). Failed logins,
 IPs and metadata are not included. Learning, quiz and reward statistics arrive with Phases 4–6.

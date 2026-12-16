@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import type { LessonState } from '../../courses/learning-api';
 import { API_BASE, ApiResponse } from '../../../core/api/api';
+import type { StudentProgress as XpProgress } from '../../rewards/rewards-api';
 
 // Shapes of /api/v1/admin/students (docs/API.md "Admin — students").
 export type StudentLocale = 'uz' | 'ru' | 'en';
@@ -74,6 +75,8 @@ export interface StudentProgress {
     readonly averageQuizScore: number | null;
   };
   readonly lastActivityAt: string | null;
+  /** XP, level, badges and today's missions — the student's own /me/progress view (6.7). */
+  readonly xp: XpProgress;
   readonly courses: readonly {
     readonly id: string;
     readonly slug: string;

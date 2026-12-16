@@ -93,3 +93,22 @@ tbody th {
   display: block;
   white-space: nowrap;
 }
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-3);
+  margin: 0 0 var(--ck-space-5);
+  font-size: var(--ck-text-sm);
+}
+
+.badges-label {
+  color: var(--ck-color-text-muted);
+}
+
+.badge-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+}

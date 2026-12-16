@@ -5,6 +5,7 @@ import type { AuthUser } from '../../auth/auth.types';
 import { CurrentUser } from '../../auth/current-user.decorator';
 import { Roles } from '../../auth/roles.decorator';
 import { AppException } from '../../common/app-exception';
+import { GamificationService } from '../../gamification/gamification.service';
 import { LearningService } from '../../learning/learning.service';
 import { CreateStudentDto, ListStudentsQuery, ResetPasswordDto, UpdateStudentDto } from './dto/student.dto';
 import { Actor, AdminStudentsService } from './admin-students.service';
@@ -25,6 +26,7 @@ export class AdminStudentsController {
   constructor(
     private readonly students: AdminStudentsService,
     private readonly learning: LearningService,
+    private readonly gamification: GamificationService,
   ) {}
 
   @Get()
@@ -37,11 +39,15 @@ export class AdminStudentsController {
     return { data: await this.students.get(id) };
   }
 
-  /** Learning progress (task 4.8). Read-only; 404 unless the id is a student. */
+  /**
+   * Learning progress (task 4.8) plus XP, level, badges and today's missions (6.7) — the same
+   * view the student sees on /me/progress. Read-only; 404 unless the id is a student.
+   */
   @Get(':id/progress')
   async progress(@Param('id', StudentId) id: string) {
     await this.students.get(id);
-    return { data: await this.learning.progressReport(id) };
+    const [report, xp] = await Promise.all([this.learning.progressReport(id), this.gamification.progress(id, new Date())]);
+    return { data: { ...report, xp } };
   }
 
   /** The response may contain a one-time password: never cache it. */

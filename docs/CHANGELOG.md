@@ -476,3 +476,17 @@
   with no budget warning. Browser check (test DB): first-try pass → +240 XP, Level up to 2,
   4 badges; dashboard, Rewards and profile show the same data; 800 px and 1440 px, no
   horizontal overflow.
+
+## 2026-12-16 — Phase 6 (task 6.7)
+- `GET /admin/students/:id/progress` adds `xp` (the student's progress view);
+  `GET /admin/dashboard` `learning` adds `xpAwarded`, `achievementsEarned`. AdminModule imports
+  GamificationModule.
+- Admin UI: level, XP, missions today and earned badges on the student page; "XP earned" and
+  "Badges earned" on the dashboard.
+- Test isolation fix: the four `*-constraints` suites now reset the test DB in `beforeAll`.
+  They relied on an empty database and failed (fixed slugs colliding with fixtures other suites
+  leave behind) whenever another suite or a browser check ran first — the cause of the earlier
+  one-off `content-constraints` failure.
+- Tests: backend e2e 228/228 (25 suites, run twice), unit 92/92; frontend 147/147, build OK.
+  Browser check (test DB): course completed through the API (790 XP) → admin dashboard "XP
+  earned 790, Badges earned 5"; student page "Level 5 · 790 XP", 5 badges; no overflow.

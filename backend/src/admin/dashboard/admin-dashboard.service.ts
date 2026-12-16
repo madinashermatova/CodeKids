@@ -48,12 +48,15 @@ export interface AdminDashboard {
     readonly averageQuizScore: number | null;
     /** Students currently locked out of a quiz until they rewatch. */
     readonly quizzesLocked: number;
+    /** Phase 6: XP paid to all students (ledger sum) and badges earned. */
+    readonly xpAwarded: number;
+    readonly achievementsEarned: number;
   };
   readonly recentActivity: readonly ActivityItem[];
   readonly generatedAt: string;
 }
 
-/** Real counts only. Reward statistics are added with Phase 6. */
+/** Real counts only. */
 @Injectable()
 export class AdminDashboardService {
   constructor(private readonly prisma: PrismaService) {}
@@ -64,7 +67,7 @@ export class AdminDashboardService {
     const since30 = new Date(now.getTime() - 30 * DAY_MS);
     const student = { role: 'STUDENT' } as const;
 
-    const [total, active, signedIn7, created30, courseGroups, modules, lessons, publishedLessons, videos, quizzes, questions, audit, completed, attempts, passedAttempts, locked] =
+    const [total, active, signedIn7, created30, courseGroups, modules, lessons, publishedLessons, videos, quizzes, questions, audit, completed, attempts, passedAttempts, locked, xp, badges] =
       await db.$transaction([
         db.user.count({ where: student }),
         db.user.count({ where: { ...student, isActive: true } }),
@@ -87,6 +90,8 @@ export class AdminDashboardService {
         db.quizAttempt.aggregate({ where: { status: 'SUBMITTED' }, _count: { _all: true }, _avg: { scorePercent: true } }),
         db.quizAttempt.count({ where: { passed: true } }),
         db.lessonProgress.count({ where: { status: 'QUIZ_LOCKED' } }),
+        db.xpTransaction.aggregate({ _sum: { amount: true } }),
+        db.studentAchievement.count(),
       ]);
 
     const byStatus = (s: string) => {
@@ -116,6 +121,8 @@ export class AdminDashboardService {
         quizAttemptsPassed: passedAttempts,
         averageQuizScore: attempts._avg.scorePercent === null ? null : Math.round(attempts._avg.scorePercent * 10) / 10,
         quizzesLocked: locked,
+        xpAwarded: xp._sum.amount ?? 0,
+        achievementsEarned: badges,
       },
       recentActivity: audit.map((a) => {
         const name = a.entityId ? nameOf.get(a.entityId) : undefined;

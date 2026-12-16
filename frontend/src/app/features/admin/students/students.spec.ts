@@ -236,6 +236,15 @@ describe('Admin students', () => {
         data: {
           stats: { lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0, quizAttempts: 4, quizzesPassed: 1, averageQuizScore: 70 },
           lastActivityAt: at,
+          xp: {
+            level: { level: 2, totalXp: 180, levelStartXp: 100, nextLevelXp: 250, progress: 0.53 },
+            achievements: [
+              { code: 'FIRST_LESSON', title: 'First steps', description: 'Watch your first lesson video.', icon: 'footprints', tier: 'BRONZE', xp: 25, earnedAt: at },
+              { code: 'COURSE_COMPLETE', title: 'Course champion', description: 'Complete a whole course.', icon: 'trophy', tier: 'GOLD', xp: 100, earnedAt: null },
+            ],
+            missions: { day: '2026-12-16', items: [{ code: 'TAKE_QUIZ', title: 'Take a quiz', icon: 'list-checks', xp: 10, completed: true }, { code: 'WATCH_VIDEO', title: 'Watch', icon: 'circle-play', xp: 10, completed: false }] },
+            recentXp: [],
+          },
           courses: [
             {
               id: 'c-1', slug: 'html', title: 'HTML Basics', lessonCount: 2, completedLessons: 1, started: true, completed: false, locked: false,
@@ -252,6 +261,10 @@ describe('Admin students', () => {
       const panel = el().querySelector('ck-student-progress')!;
       expect(panel.querySelector('.stats')?.textContent).toContain('2 min');
       expect(panel.querySelector('.stats')?.textContent).toContain('avg 70%');
+      expect(panel.querySelector('.stats')?.textContent?.replace(/\s+/g, ' ')).toContain('Level2 · 180 XP');
+      expect(panel.querySelector('.stats')?.textContent).toContain('1/2');
+      // Only earned badges are listed.
+      expect([...panel.querySelectorAll('.badge-item > span')].map((b) => b.textContent?.trim())).toEqual(['First steps']);
       expect(panel.querySelector('.stats')?.textContent).toContain('2 hours ago');
       const rows = [...panel.querySelectorAll('tbody tr')].map((r) => r.textContent?.replace(/\s+/g, ' ').trim());
       expect(rows).toHaveLength(2);

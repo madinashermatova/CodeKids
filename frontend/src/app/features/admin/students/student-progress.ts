@@ -3,8 +3,9 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { ApiError } from '../../../core/api/api-error';
 import { Badge, Card, ProgressBar } from '../../../shared/ui';
+import { AchievementMedal } from '../../rewards/achievement-medal';
 import { LESSON_STATE } from '../../courses/learning-api';
-import { timeAgo } from '../dashboard/admin-dashboard';
+import { timeAgo } from '../../../shared/format/time-ago';
 import { StudentProgress, StudentsApi } from './students-api';
 
 type Load = { state: 'loading' } | { state: 'ready'; report: StudentProgress } | { state: 'error'; message: string };
@@ -18,7 +19,7 @@ export function clock(seconds: number): string {
 /** Admin → one student → learning progress (GET /admin/students/:id/progress, task 4.8). Read-only. */
 @Component({
   selector: 'ck-student-progress',
-  imports: [Badge, Card, ProgressBar],
+  imports: [Badge, Card, ProgressBar, AchievementMedal],
   templateUrl: './student-progress.html',
   styleUrl: './student-progress.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +30,12 @@ export class StudentProgressPanel {
 
   protected readonly stateOf = LESSON_STATE;
   protected readonly clock = clock;
+  protected earnedBadges(r: StudentProgress) {
+    return r.xp.achievements.filter((a) => a.earnedAt);
+  }
+  protected missionsDone(r: StudentProgress): number {
+    return r.xp.missions.items.filter((m) => m.completed).length;
+  }
   protected readonly ago = (iso: string | null) => (iso ? timeAgo(iso) : '—');
   protected readonly date = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : '—');
 

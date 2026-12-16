@@ -351,11 +351,26 @@ describe('Admin — students (e2e, test database)', () => {
       expect(new Date(d.lastActivityAt).getTime()).toBeGreaterThanOrEqual(t(40).getTime());
     });
 
+    it("shows the student's XP, level and badges (6.7), with no account secrets", async () => {
+      await prisma.xpTransaction.createMany({ data: [{ studentId, source: 'LESSON', sourceId: 'l-1', amount: 50 }, { studentId, source: 'ACHIEVEMENT', sourceId: 'FIRST_LESSON', amount: 25 }, { studentId, source: 'ACHIEVEMENT', sourceId: 'FIRST_QUIZ', amount: 25 }] });
+      await prisma.studentProfile.update({ where: { userId: studentId }, data: { totalXp: 100 } });
+      await prisma.studentAchievement.createMany({ data: [{ studentId, code: 'FIRST_LESSON' }, { studentId, code: 'FIRST_QUIZ' }] });
+      const res = await as(admin).get(`${BASE}/${studentId}/progress`).expect(200);
+      const xp = res.body.data.xp;
+      expect(xp.level).toMatchObject({ level: 2, totalXp: 100 });
+      expect(xp.achievements.filter((a: { earnedAt: string | null }) => a.earnedAt).map((a: { code: string }) => a.code)).toEqual(['FIRST_LESSON', 'FIRST_QUIZ']);
+      expect(xp.recentXp).toHaveLength(3);
+      expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|tokenHash|\$argon2/);
+    });
+
     it('is empty for a student who has not started, and 404 for unknown ids', async () => {
       await course('css', ['c']);
       const d = (await as(admin).get(`${BASE}/${studentId}/progress`).expect(200)).body.data;
       expect(d).toMatchObject({ lastActivityAt: null, stats: { lessonsCompleted: 0, coursesStarted: 0 } });
       expect(d.courses[0].lessons[0].state).toBe('AVAILABLE');
+      expect(d.xp.level).toEqual({ level: 1, totalXp: 0, levelStartXp: 0, nextLevelXp: 100, progress: 0 });
+      expect(d.xp.achievements.every((a: { earnedAt: string | null }) => a.earnedAt === null)).toBe(true);
+      expect(d.xp.recentXp).toEqual([]);
       await as(admin).get(`${BASE}/019b0000-0000-7000-8000-000000000000/progress`).expect(404);
       await as(admin).get(`${BASE}/nope/progress`).expect(400);
     });

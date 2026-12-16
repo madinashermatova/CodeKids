@@ -16,7 +16,7 @@ by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 **Phase 5 — Quiz engine: ✅ done** (approved 2026-12-15 with decisions P5-1…P5-9; accepted by
 the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 **Phase 6 — Gamification: 🔄 in progress** (approved 2026-12-16 with decisions P6-1…P6-8).
-Last completed task: 6.6 Frontend: quiz result rewards, dashboard, Rewards page, profile. Next task: 6.7 Admin: student XP and achievements, dashboard totals.
+Last completed task: 6.7 Admin: student XP and achievements, dashboard totals. Next task: 6.8 Idempotency and access tests, docs, Phase 6 report.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -160,7 +160,7 @@ XP and achievements, dashboard totals.
 - ✅ 6.4 Achievements, daily missions, `GET /me/progress`
 - ✅ 6.5 One-off backfill for earlier completions
 - ✅ 6.6 Frontend: quiz result rewards, dashboard, Rewards page, profile
-- ⬜ 6.7 Admin: student XP and achievements, dashboard totals
+- ✅ 6.7 Admin: student XP and achievements, dashboard totals
 - ⬜ 6.8 Idempotency and access tests (spec §17.6), docs, Phase 6 report
 
 ## Phase 7 — Leaderboard ⬜

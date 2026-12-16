@@ -28,6 +28,9 @@ export interface AdminDashboard {
     /** 0–100, one decimal; null without submitted attempts. */
     readonly averageQuizScore: number | null;
     readonly quizzesLocked: number;
+    /** Phase 6: XP paid to all students and badges earned. */
+    readonly xpAwarded: number;
+    readonly achievementsEarned: number;
   };
   readonly recentActivity: readonly AdminActivity[];
   readonly generatedAt: string;

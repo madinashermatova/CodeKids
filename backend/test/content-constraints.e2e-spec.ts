@@ -1,5 +1,5 @@
 import { Prisma, PrismaClient } from '../src/generated/prisma/client';
-import { createTestPrisma, inRollback } from './support/test-db';
+import { createTestPrisma, inRollback, resetTestDatabase } from './support/test-db';
 
 // Phase 3 content schema: the database is the last line of defence behind the services.
 // Every case runs in a rolled-back transaction against the _test database.
@@ -22,8 +22,11 @@ describe('content schema constraints (test DB)', () => {
   const rejects = (fn: (tx: Tx) => Promise<unknown>, pattern: RegExp) =>
     expect(inRollback(prisma, async (tx) => void (await fn(tx)))).rejects.toThrow(pattern);
 
-  beforeAll(() => {
+  beforeAll(async () => {
     prisma = createTestPrisma();
+    // Start from an empty test DB: other suites leave their last fixtures behind, and fixed
+    // slugs/usernames here would collide with them.
+    await resetTestDatabase(prisma);
   });
 
   afterAll(async () => {

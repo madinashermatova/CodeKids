@@ -11,7 +11,18 @@
         <div><dt>Quizzes passed</dt><dd class="ck-num">{{ r.stats.quizzesPassed }}@if (r.stats.averageQuizScore !== null) { <span class="ck-muted">· avg {{ r.stats.averageQuizScore }}%</span> }</dd></div>
         <div><dt>Courses</dt><dd class="ck-num">{{ r.stats.coursesCompleted }} done · {{ r.stats.coursesStarted }} started</dd></div>
         <div><dt>Last activity</dt><dd>{{ ago(r.lastActivityAt) }}</dd></div>
+        <div><dt>Level</dt><dd class="ck-num">{{ r.xp.level.level }} <span class="ck-muted">· {{ r.xp.level.totalXp }} XP</span></dd></div>
+        <div><dt>Missions today</dt><dd class="ck-num">{{ missionsDone(r) }}/{{ r.xp.missions.items.length }}</dd></div>
       </dl>
+
+      <div class="badges">
+        <span class="badges-label">Badges</span>
+        @for (a of earnedBadges(r); track a.code) {
+          <span class="badge-item" [title]="a.title + ' — ' + a.description"><ck-achievement-medal [achievement]="a" [size]="36" /><span>{{ a.title }}</span></span>
+        } @empty {
+          <span class="ck-muted">None yet</span>
+        }
+      </div>
 
       @for (c of started(); track c.id) {
         <details class="course" [open]="$first">
