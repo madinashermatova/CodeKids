@@ -24,6 +24,12 @@ export interface DashboardView {
     readonly watchMinutes: number;
     readonly coursesStarted: number;
     readonly coursesCompleted: number;
+    /** Submitted quiz attempts (task 5.7). */
+    readonly quizAttempts: number;
+    /** Lessons whose quiz was passed. */
+    readonly quizzesPassed: number;
+    /** 0–100, one decimal; null without attempts. */
+    readonly averageQuizScore: number | null;
   };
 }
 

@@ -391,3 +391,15 @@
   console errors, no horizontal overflow.
 - Dev setup note: the dev database had no accounts because `db:seed` had never succeeded
   (`SEED_ADMIN_PASSWORD` shorter than 12 characters); fixed by the PO in `.env`, seed run.
+
+## 2026-12-16 — Phase 5 (task 5.7)
+- `GET /me/dashboard` (and the admin progress report) `stats` gain `quizAttempts`,
+  `quizzesPassed`, `averageQuizScore`.
+- Student dashboard and My Profile: a fifth "Quizzes passed" tile ("avg n% · n attempts" or
+  "No quiz attempts yet"); stat grids use auto-fit columns so five tiles share one row on
+  wide screens. Admin student progress shows "Quizzes passed · avg n%".
+- Course page already showed Completed lessons and the course Completed badge (4.4); verified
+  with a fully completed course.
+- Tests: backend e2e 201/201, unit 80/80; frontend 145/145, build OK. Browser check (test DB):
+  course completed through the real quiz API (fail, pass, pass) → dashboard/profile "2 · avg
+  66.7% · 3 attempts", course "Completed", 2/2; 375 px and 1440 px without overflow.

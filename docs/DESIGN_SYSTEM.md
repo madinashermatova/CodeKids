@@ -124,7 +124,7 @@ Global helpers (`_base.scss`): `.ck-icon-btn` (44px square icon button, needs `a
 (greeting with the real first name + one line chosen from the data, mascot); main column
 (continue-learning card — "Start learning"/"Continue learning", lesson n · title, course
 progress, Start/Continue button to `/lessons/:id`; or an "All caught up!" / "No lessons yet"
-card; stats row: lessons completed, videos watched, watch time, courses started + completed)
+card; stats row: lessons completed, videos watched, watch time, courses started + completed, quizzes passed with average score — 5.7)
 + side column "Coming soon" (dashed card: XP & levels, daily missions, leaderboard,
 achievements). Below 1280px everything stacks. Loading text and an error alert with retry.
 No sample data on the page (P4-7). The prototype widgets (weekly activity, daily missions,
@@ -177,7 +177,7 @@ lesson info, quiz card, previous/next; side: module outline). Below `xl` everyth
   the selected one, `aria-checked`). Choosing saves at once (`PUT /me/avatar`); the choice
   shows immediately, rolls back with an alert if the server refuses; "Avatar saved!" in a
   status line. The top-bar avatar updates too (CurrentIdentity).
-- **My learning** — four stat tiles (from `GET /me/dashboard`) and the started courses with
+- **My learning** — five stat tiles (incl. "Quizzes passed", 5.7) (from `GET /me/dashboard`) and the started courses with
   progress bars linking to the course page (from `GET /courses`); "Levels, badges and
   certificates are coming soon."
 - The theme list lives in `shared/ui/avatar/avatar-themes.ts` (plain data, so `core/auth` can

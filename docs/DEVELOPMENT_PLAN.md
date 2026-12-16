@@ -14,7 +14,7 @@ the Product Owner 2026-12-15). All tasks 3.1–3.11 done.
 **Phase 4 — Student platform: ✅ done** (approved 2026-12-15 with decisions P4-1…P4-7; accepted
 by the Product Owner 2026-12-15). All tasks 4.1–4.9 done.
 **Phase 5 — Quiz engine: 🔄 in progress** (approved 2026-12-15 with decisions P5-1…P5-9).
-Last completed task: 5.6 Quiz panel on the lesson page. Next task: 5.7 Quiz success on dashboard/profile.
+Last completed task: 5.7 Quiz success on dashboard/profile. Next task: 5.8 Full scenario tests, docs, Phase 5 report.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -129,7 +129,7 @@ real "Quiz success" stat.
 - ✅ 5.4 Rewatch unlock (new watch cycle → new attempt set) + full-cycle test
 - ✅ 5.5 Admin: QUIZ_IN_USE guard, quiz results in student progress, average score
 - ✅ 5.6 Quiz panel on the lesson page (real API)
-- ⬜ 5.7 Quiz success on dashboard/profile; course states; browser check
+- ✅ 5.7 Quiz success on dashboard/profile; course states; browser check
 - ⬜ 5.8 Full scenario tests, docs, Phase 5 report
 
 ## Phase 6 — Gamification ⬜

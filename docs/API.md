@@ -343,9 +343,12 @@ streak, missions or ranks yet).
   or `null` when nothing open is left. The course is the open (not locked, not completed) one
   the student touched most recently, else the first open course in catalogue order; the lesson
   is its first lesson that is neither COMPLETED nor LOCKED.
-- `stats` = `{ lessonsCompleted, videosWatched, watchMinutes, coursesStarted, coursesCompleted }`
-  over published lessons/courses only; `watchMinutes` = video time credited by heartbeats
-  (whole minutes), not wall-clock time.
+- `stats` = `{ lessonsCompleted, videosWatched, watchMinutes, coursesStarted, coursesCompleted,
+  quizAttempts, quizzesPassed, averageQuizScore }` over published lessons/courses only;
+  `watchMinutes` = video time credited by heartbeats (whole minutes), not wall-clock time.
+  Since 5.7: `quizAttempts` = submitted attempts, `quizzesPassed` = lessons whose quiz was
+  passed, `averageQuizScore` = mean `scorePercent` (one decimal, null without attempts). The
+  admin progress report (`GET /admin/students/:id/progress`) uses the same `stats`.
 
 ### Student — quiz attempts · `STUDENT` · since 5.3
 

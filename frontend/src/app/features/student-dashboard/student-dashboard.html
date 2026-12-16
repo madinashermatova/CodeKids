@@ -32,6 +32,7 @@
           [hint]="d.stats.coursesCompleted + ' completed'"
           tone="reward"
         />
+        <ck-stat-tile [icon]="icons.quizzes" label="Quizzes passed" [value]="d.stats.quizzesPassed" [hint]="quizHint(d.stats)" tone="magic" />
       </section>
     } @else {
       <p class="ck-muted" role="status">Loading your dashboard…</p>

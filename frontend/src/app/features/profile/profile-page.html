@@ -49,6 +49,7 @@
         <ck-stat-tile [icon]="icons.videos" label="Videos watched" [value]="s.videosWatched" tone="info" />
         <ck-stat-tile [icon]="icons.time" label="Watch time" [value]="watchTime()" tone="success" />
         <ck-stat-tile [icon]="icons.courses" label="Courses completed" [value]="s.coursesCompleted" tone="reward" />
+        <ck-stat-tile [icon]="icons.quizzes" label="Quizzes passed" [value]="s.quizzesPassed" [hint]="quizHint(s)" tone="magic" />
       </div>
     } @else {
       <p class="ck-muted" role="status">Loading…</p>

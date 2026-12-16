@@ -7,6 +7,7 @@ import {
   LucideClock3,
   LucideDynamicIcon,
   LucideFlag,
+  LucideListChecks,
   LucideInfo,
   LucidePlay,
 } from '@lucide/angular';
@@ -16,7 +17,7 @@ import { AuthApi, CurrentIdentity } from '../../core/auth';
 import { Avatar, CK_AVATAR_THEMES, Card, CkAvatarTheme, ProgressBar, StatTile } from '../../shared/ui';
 import { CourseCard, LearningApi } from '../courses/learning-api';
 import { DashboardApi, DashboardView } from '../student-dashboard/dashboard-api';
-import { formatDuration } from '../student-dashboard/student-dashboard';
+import { formatDuration, quizHint } from '../student-dashboard/student-dashboard';
 
 /**
  * Student → My Profile (task 4.7, P4-6). Real data: GET /me, GET /me/dashboard, GET /courses.
@@ -41,6 +42,7 @@ export class ProfilePage {
     videos: LucidePlay,
     time: LucideClock3,
     courses: LucideFlag,
+    quizzes: LucideListChecks,
     info: LucideInfo,
     check: LucideCheck,
     alert: LucideCircleAlert,
@@ -64,6 +66,7 @@ export class ProfilePage {
   });
   protected readonly started = computed(() => (this.courses() ?? []).filter((c) => c.started));
   protected readonly watchTime = computed(() => formatDuration(this.stats()?.watchMinutes ?? 0));
+  protected readonly quizHint = quizHint;
 
   private readonly subs = new Subscription();
 

@@ -52,7 +52,7 @@ describe('Student profile page', () => {
     await new Promise((r) => setTimeout(r));
     const fixture = TestBed.createComponent(ProfilePage);
     await fixture.whenStable();
-    http.expectOne(DASHBOARD_URL).flush({ data: { continueLearning: null, stats: { lessonsCompleted: 1, videosWatched: 2, watchMinutes: 30, coursesStarted: 1, coursesCompleted: 0 } } });
+    http.expectOne(DASHBOARD_URL).flush({ data: { continueLearning: null, stats: { lessonsCompleted: 1, videosWatched: 2, watchMinutes: 30, coursesStarted: 1, coursesCompleted: 0, quizAttempts: 0, quizzesPassed: 0, averageQuizScore: null } } });
     http.expectOne(COURSES_URL).flush({ data: [card({}), card({ id: 'c-2', slug: 'css', title: 'CSS', started: false })] });
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
@@ -65,7 +65,8 @@ describe('Student profile page', () => {
     expect(el.querySelector('.who')?.textContent).toContain('Aziza Karimova');
     expect(el.querySelector('.who')?.textContent).toContain('@aziza.k');
     expect(el.querySelector('.hint')?.textContent).toContain('Ask your teacher');
-    expect(el.querySelectorAll('.stats ck-stat-tile')).toHaveLength(4);
+    expect(el.querySelectorAll('.stats ck-stat-tile')).toHaveLength(5);
+    expect(el.querySelector('.stats')?.textContent).toContain('No quiz attempts yet');
     const courses = [...el.querySelectorAll('.courses li a')].map((a) => a.textContent);
     expect(courses).toEqual(['HTML Basics']);
     // No editable name or password fields (P4-6).

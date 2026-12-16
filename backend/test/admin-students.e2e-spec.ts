@@ -320,7 +320,7 @@ describe('Admin — students (e2e, test database)', () => {
 
       const res = await as(admin).get(`${BASE}/${studentId}/progress`).expect(200);
       const d = res.body.data;
-      expect(d.stats).toEqual({ lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0 });
+      expect(d.stats).toEqual({ lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0, quizAttempts: 0, quizzesPassed: 0, averageQuizScore: null });
       expect(d.lastActivityAt).not.toBeNull();
       expect(d.courses).toHaveLength(1); // drafts are not listed
       expect(d.courses[0]).toMatchObject({ slug: 'html', lessonCount: 3, completedLessons: 1, started: true, completed: false, locked: false });

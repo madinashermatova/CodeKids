@@ -108,7 +108,7 @@ h3 {
   background: var(--ck-color-surface);
 
   @include bp.up(md) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
   }
 }
 

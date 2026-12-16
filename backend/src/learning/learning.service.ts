@@ -92,6 +92,12 @@ export interface DashboardView {
     readonly watchMinutes: number;
     readonly coursesStarted: number;
     readonly coursesCompleted: number;
+    /** Submitted quiz attempts on published lessons (5.7). */
+    readonly quizAttempts: number;
+    /** Published lessons whose quiz the student passed. */
+    readonly quizzesPassed: number;
+    /** Mean score of those attempts, 0–100, one decimal; null without attempts. */
+    readonly averageQuizScore: number | null;
   };
 }
 
@@ -218,14 +224,17 @@ export class LearningService {
    * lessons and courses, like the catalogue.
    */
   async dashboard(studentId: string): Promise<DashboardView> {
-    const [{ rows, progress, done }, activity] = await Promise.all([
+    const [{ rows, progress, done }, activity, attempts] = await Promise.all([
       this.load(studentId),
       this.prisma.lessonProgress.findMany({
         where: { studentId },
         select: { lessonId: true, timeSpentSeconds: true, videoWatchedAt: true, updatedAt: true },
       }),
+      this.prisma.quizAttempt.findMany({ where: { studentId, status: 'SUBMITTED' }, select: { lessonId: true, scorePercent: true, passed: true } }),
     ]);
     const published = new Set(rows.flatMap((c) => c.modules.flatMap((m) => m.lessons.map((l) => l.id))));
+    const graded = attempts.filter((a) => published.has(a.lessonId));
+    const scoreSum = graded.reduce((sum, a) => sum + (a.scorePercent ?? 0), 0);
     const seen = activity.filter((a) => published.has(a.lessonId));
     const touchedAt = new Map(seen.map((a) => [a.lessonId, a.updatedAt.getTime()]));
     const cards = rows.map((c) => ({ row: c, card: this.card(c, progress, done) }));
@@ -259,6 +268,9 @@ export class LearningService {
         watchMinutes: Math.floor(seen.reduce((sum, a) => sum + a.timeSpentSeconds, 0) / 60),
         coursesStarted: cards.filter((x) => x.card.started).length,
         coursesCompleted: cards.filter((x) => x.card.completed).length,
+        quizAttempts: graded.length,
+        quizzesPassed: new Set(graded.filter((a) => a.passed).map((a) => a.lessonId)).size,
+        averageQuizScore: graded.length ? Math.round((scoreSum / graded.length) * 10) / 10 : null,
       },
     };
   }

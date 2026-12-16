@@ -6,6 +6,7 @@ import {
   LucideClock3,
   LucideDynamicIcon,
   LucideFlag,
+  LucideListChecks,
   LucideMedal,
   LucidePlay,
   LucideRefreshCw,
@@ -22,6 +23,12 @@ import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
 import { DashboardApi, DashboardView } from './dashboard-api';
 
 /** Formats minutes as "18h 50m" / "45m". */
+/** Hint under the "Quizzes passed" tile: average score and attempts, or none yet. */
+export function quizHint(stats: DashboardView['stats']): string {
+  if (stats.averageQuizScore === null) return 'No quiz attempts yet';
+  return `avg ${stats.averageQuizScore}% · ${stats.quizAttempts} ${stats.quizAttempts === 1 ? 'attempt' : 'attempts'}`;
+}
+
 export function formatDuration(totalMinutes: number): string {
   const m = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(m / 60);
@@ -53,6 +60,7 @@ export class StudentDashboard {
     videos: LucidePlay,
     time: LucideClock3,
     courses: LucideFlag,
+    quizzes: LucideListChecks,
     alert: LucideCircleAlert,
     retry: LucideRefreshCw,
   };
@@ -65,6 +73,7 @@ export class StudentDashboard {
   ] as const;
 
   protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
+  protected readonly quizHint = quizHint;
   protected readonly message = computed(() => {
     const d = this.data();
     if (!d) return 'Let’s see where you left off.';

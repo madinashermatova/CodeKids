@@ -69,6 +69,9 @@ export interface StudentProgress {
     readonly watchMinutes: number;
     readonly coursesStarted: number;
     readonly coursesCompleted: number;
+    readonly quizAttempts: number;
+    readonly quizzesPassed: number;
+    readonly averageQuizScore: number | null;
   };
   readonly lastActivityAt: string | null;
   readonly courses: readonly {

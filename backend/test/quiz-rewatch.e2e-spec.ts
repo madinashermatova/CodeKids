@@ -188,8 +188,8 @@ describe('Quiz lock and rewatch cycle (e2e, test database)', () => {
     const [first] = lessons;
     await watchAll(first);
     await attempt(first, false);
-    expect((await get('/me/dashboard').expect(200)).body.data.stats).toMatchObject({ lessonsCompleted: 0, videosWatched: 1 });
+    expect((await get('/me/dashboard').expect(200)).body.data.stats).toMatchObject({ lessonsCompleted: 0, videosWatched: 1, quizAttempts: 1, quizzesPassed: 0, averageQuizScore: 0 });
     await attempt(first, true);
-    expect((await get('/me/dashboard').expect(200)).body.data.stats).toMatchObject({ lessonsCompleted: 1, videosWatched: 1 });
+    expect((await get('/me/dashboard').expect(200)).body.data.stats).toMatchObject({ lessonsCompleted: 1, videosWatched: 1, quizAttempts: 2, quizzesPassed: 1, averageQuizScore: 50 });
   });
 });

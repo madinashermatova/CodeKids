@@ -234,7 +234,7 @@ describe('Admin students', () => {
       const at = new Date(Date.now() - 2 * 3600_000).toISOString();
       http.expectOne(`${STUDENTS_URL}/${ID}/progress`).flush({
         data: {
-          stats: { lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0 },
+          stats: { lessonsCompleted: 1, videosWatched: 1, watchMinutes: 2, coursesStarted: 1, coursesCompleted: 0, quizAttempts: 4, quizzesPassed: 1, averageQuizScore: 70 },
           lastActivityAt: at,
           courses: [
             {
@@ -251,6 +251,7 @@ describe('Admin students', () => {
       await settle();
       const panel = el().querySelector('ck-student-progress')!;
       expect(panel.querySelector('.stats')?.textContent).toContain('2 min');
+      expect(panel.querySelector('.stats')?.textContent).toContain('avg 70%');
       expect(panel.querySelector('.stats')?.textContent).toContain('2 hours ago');
       const rows = [...panel.querySelectorAll('tbody tr')].map((r) => r.textContent?.replace(/\s+/g, ' ').trim());
       expect(rows).toHaveLength(2);

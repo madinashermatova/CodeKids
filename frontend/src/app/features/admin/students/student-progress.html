@@ -8,6 +8,7 @@
         <div><dt>Lessons completed</dt><dd class="ck-num">{{ r.stats.lessonsCompleted }}</dd></div>
         <div><dt>Videos watched</dt><dd class="ck-num">{{ r.stats.videosWatched }}</dd></div>
         <div><dt>Watch time</dt><dd class="ck-num">{{ r.stats.watchMinutes }} min</dd></div>
+        <div><dt>Quizzes passed</dt><dd class="ck-num">{{ r.stats.quizzesPassed }}@if (r.stats.averageQuizScore !== null) { <span class="ck-muted">· avg {{ r.stats.averageQuizScore }}%</span> }</dd></div>
         <div><dt>Courses</dt><dd class="ck-num">{{ r.stats.coursesCompleted }} done · {{ r.stats.coursesStarted }} started</dd></div>
         <div><dt>Last activity</dt><dd>{{ ago(r.lastActivityAt) }}</dd></div>
       </dl>

@@ -214,7 +214,7 @@ describe('Student learning API (e2e, test database)', () => {
       lessonsCompleted: 0,
       courseStarted: false,
     });
-    expect(d.stats).toEqual({ lessonsCompleted: 0, videosWatched: 0, watchMinutes: 0, coursesStarted: 0, coursesCompleted: 0 });
+    expect(d.stats).toEqual({ lessonsCompleted: 0, videosWatched: 0, watchMinutes: 0, coursesStarted: 0, coursesCompleted: 0, quizAttempts: 0, quizzesPassed: 0, averageQuizScore: null });
     expect(JSON.stringify(d)).not.toMatch(SECRET);
   });
 
@@ -231,7 +231,7 @@ describe('Student learning API (e2e, test database)', () => {
 
     let d = (await get('/me/dashboard').expect(200)).body.data;
     expect(d.continueLearning).toMatchObject({ course: { slug: 'bbb' }, lesson: { id: b.lessons[0], state: 'VIDEO_WATCHED' }, lessonNumber: 1, lessonsInCourse: 1, courseStarted: true });
-    expect(d.stats).toEqual({ lessonsCompleted: 2, videosWatched: 3, watchMinutes: 3, coursesStarted: 3, coursesCompleted: 1 });
+    expect(d.stats).toEqual({ lessonsCompleted: 2, videosWatched: 3, watchMinutes: 3, coursesStarted: 3, coursesCompleted: 1, quizAttempts: 0, quizzesPassed: 0, averageQuizScore: null });
 
     // Touching course aaa again makes it the one to continue.
     await prisma.lessonProgress.create({ data: { studentId, lessonId: a.lessons[1], status: 'VIDEO_IN_PROGRESS' } });

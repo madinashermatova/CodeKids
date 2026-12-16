@@ -171,7 +171,7 @@ describe('Student access sweep (e2e, test database)', () => {
     await prisma.lessonProgress.updateMany({ data: { status: 'COMPLETED', videoWatchedAt: new Date(), completedAt: new Date(), timeSpentSeconds: 120 } });
 
     const bekView = (await as(bek).get('/me/dashboard').expect(200)).body.data;
-    expect(bekView.stats).toEqual({ lessonsCompleted: 0, videosWatched: 0, watchMinutes: 0, coursesStarted: 0, coursesCompleted: 0 });
+    expect(bekView.stats).toEqual({ lessonsCompleted: 0, videosWatched: 0, watchMinutes: 0, coursesStarted: 0, coursesCompleted: 0, quizAttempts: 0, quizzesPassed: 0, averageQuizScore: null });
     expect((await as(bek).get(`/lessons/${first}/video/progress`).expect(200)).body.data).toMatchObject({ coveredSegments: 0, lessonState: 'AVAILABLE' });
     expect((await as(bek).get('/courses/html').expect(200)).body.data.modules[0].lessons.map((l: { state: string }) => l.state)).toEqual(['AVAILABLE', 'LOCKED']);
     expect((await as(aziza).get('/courses/html').expect(200)).body.data.modules[0].lessons.map((l: { state: string }) => l.state)).toEqual(['COMPLETED', 'AVAILABLE']);

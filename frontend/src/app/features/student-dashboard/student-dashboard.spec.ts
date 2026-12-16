@@ -57,7 +57,7 @@ describe('StudentDashboard page', () => {
       lessonsCompleted: 1,
       courseStarted: true,
     },
-    stats: { lessonsCompleted: 1, videosWatched: 2, watchMinutes: 75, coursesStarted: 1, coursesCompleted: 0 },
+    stats: { lessonsCompleted: 1, videosWatched: 2, watchMinutes: 75, coursesStarted: 1, coursesCompleted: 0, quizAttempts: 3, quizzesPassed: 1, averageQuizScore: 66.7 },
   };
 
   async function open() {
@@ -83,8 +83,10 @@ describe('StudentDashboard page', () => {
     expect(el.querySelector('ck-continue-learning a[ckButton]')?.getAttribute('href')).toBe('/lessons/l-2');
     expect(el.querySelector('ck-continue-learning')?.textContent).toContain('Lesson 2 · Links');
     const stats = [...el.querySelectorAll('.stats ck-stat-tile')].map((t) => t.textContent?.replace(/\s+/g, ' ').trim());
-    expect(stats).toHaveLength(4);
+    expect(stats).toHaveLength(5);
     expect(stats[2]).toContain('1h 15m');
+    expect(stats[4]).toContain('Quizzes passed');
+    expect(stats[4]).toContain('avg 66.7% · 3 attempts');
     expect(el.querySelector('.soon')?.textContent).toContain('XP & levels');
     expect(el.textContent).not.toMatch(/sample data|Level \d/);
   });
