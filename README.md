@@ -28,8 +28,9 @@ npm workspaces manage all apps from the repository root.
 npm install            # installs all workspaces
 cp backend/.env.example backend/.env   # then edit; never commit .env
 npm run prisma:migrate --workspace backend   # create/update the local database schema
-npm run db:seed --workspace backend          # create the SUPER_ADMIN (SEED_* values in backend/.env)
+npm run db:seed --workspace backend          # create the SUPER_ADMIN (SEED_* values in backend/.env; passwords ≥ 12 characters)
 # then sign in at http://localhost:4200/login with the SEED_* username/password
+npm run xp:backfill --workspace backend        # Phase 6 one-off XP backfill: dry run; add -- --apply to write
 
 npm run start:backend  # API on http://localhost:3000/api/v1 (watch mode)
 npm run start:frontend # http://localhost:4200 — proxies /api to the backend

@@ -448,3 +448,15 @@
   streak and comeback, course champion with totalXp = ledger sum, admin 403 and no account
   data. `xp.e2e` now checks the learning sources only.
 - Tests: backend e2e 223/223 (24 suites), unit 92/92.
+
+## 2026-12-16 — Phase 6 (task 6.5)
+- `GamificationService.backfillStudent` and `src/scripts/backfill-xp.ts` (`npm run xp:backfill`,
+  dry run by default, `-- --apply` to write, counts only): XP and achievements for learning
+  done before Phase 6; no past missions; idempotent.
+- `test/xp-backfill.e2e-spec.ts` (4 tests): dry run writes nothing; apply pays 885 XP for the
+  fixture (lessons, first try, module, course, 7 achievements); a second run pays nothing; XP
+  already paid live is not paid again.
+- Dev DB dry run: 0 students with earlier learning — nothing to backfill now; not applied.
+- Fix while testing: the script loads `reflect-metadata` first (as `main.ts` does), otherwise
+  env validation cannot convert `PORT` to a number.
+- Tests: backend e2e 227/227 (25 suites), unit 92/92.

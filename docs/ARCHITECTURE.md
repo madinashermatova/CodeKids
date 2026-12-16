@@ -322,6 +322,10 @@ with the production web server in the deployment phase, with these hosts allowed
   items + missions + achievements through `award`. Called by quiz submit (QUIZ_SUBMITTED,
   LESSON_COMPLETED) and by the heartbeat that finishes a watch cycle (VIDEO_WATCHED).
   `GET /me/progress` reads level, achievements, today's missions and recent XP.
+- (6.5) `backfillStudent(studentId, now, dryRun)` pays XP for lessons completed before Phase 6
+  (lesson, first-try, modules, courses) and the achievements the records earn — never past
+  missions — in one transaction; dry run rolls back. Script `npm run xp:backfill` (dry run by
+  default, `-- --apply` to write; prints counts only). Idempotent through the ledger.
 
 ## 10. Leaderboard **[decision, Phase 7]**
 

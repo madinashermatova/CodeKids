@@ -164,6 +164,36 @@ export class GamificationService {
     };
   }
 
+  /**
+   * P6-6 one-off backfill for one student: pays XP for every lesson completed before Phase 6
+   * (lesson, first-try bonus, finished modules and courses) and grants the achievements the
+   * records already earn. Past days' missions are not paid (they were never offered). Safe to
+   * run again: the ledger skips what was paid. `dryRun` rolls back and only reports.
+   */
+  async backfillStudent(studentId: string, now: Date, dryRun = false): Promise<RewardSummary> {
+    const DRY = Symbol('dry-run');
+    let summary: RewardSummary | null = null;
+    try {
+      await this.prisma.$transaction(
+        async (tx) => {
+          const before = await this.lockStudent(tx, studentId);
+          const completed = await tx.lessonProgress.findMany({ where: { studentId, status: 'COMPLETED' }, select: { lessonId: true }, orderBy: { completedAt: 'asc' } });
+          const firstTry = new Set(
+            (await tx.quizAttempt.findMany({ where: { studentId, passed: true, attemptSet: 1, attemptNumber: 1 }, select: { lessonId: true } })).map((a) => a.lessonId),
+          );
+          const items: XpItem[] = [];
+          for (const c of completed) items.push(...(await this.lessonCompletedItems(tx, studentId, { lessonId: c.lessonId, firstTry: firstTry.has(c.lessonId) })));
+          summary = await this.afterEvent(tx, studentId, before, [], items, now);
+          if (dryRun) throw DRY;
+        },
+        { timeout: 60_000 },
+      );
+    } catch (e) {
+      if (e !== DRY) throw e;
+    }
+    return summary!;
+  }
+
   /** GET /me/progress: level, all achievements, today's missions, recent XP. Read-only. */
   async progress(studentId: string, now: Date): Promise<StudentProgressView> {
     const day = tashkentDay(now);
