@@ -378,6 +378,11 @@ so parallel starts / submits never duplicate (P5-8).
   + { selectedOptionIds, answeredCorrectly, pointsAwarded } ] }`. P5-4: only a **passed**
   attempt adds `options[].correct` and `explanation`; a failed one shows only which questions
   were wrong.
+- Since 6.3 `AttemptResultView.rewards` = `{ xpAwarded, items: [{ source (LESSON |
+  QUIZ_FIRST_TRY | MODULE | COURSE), amount }], levelBefore, level: { level, totalXp,
+  levelStartXp, nextLevelXp, progress } }` on the submit response of a passing attempt
+  (P6-2: lesson `xpReward`, +20 first try, +100 module, +300 course — each paid once); `null`
+  for a failed attempt and whenever an attempt is re-read with `GET /attempts/:id`.
 - Rules: pass ⇔ `pointsEarned × 100 ≥ passingScore × pointsTotal` (settings copied when the
   attempt starts); all-or-nothing per question. A pass sets the lesson COMPLETED (next lesson
   opens). The last failure of a set sets `QUIZ_LOCKED` and `attemptSet + 1`; the video progress

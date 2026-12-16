@@ -426,3 +426,13 @@
   (passing a quiz is what completes a lesson): `FIRST_LESSON` = first video watched,
   `FIRST_QUIZ` = first quiz passed; mission `TAKE_QUIZ` = submit any attempt (instead of "pass
   a quiz"). Confirmed by the PO 2026-12-16.
+
+## 2026-12-16 — Phase 6 (task 6.3)
+- `GamificationModule` / `GamificationService`: per-student profile lock, idempotent ledger
+  awards, `totalXp` in the same transaction, lesson / first-try / module / course items,
+  level summary.
+- Quiz submit: a passing attempt pays XP in its transaction; `AttemptResultView.rewards`.
+- `test/xp.e2e-spec.ts` (7 tests): amounts, no bonus after a failure, module and course once
+  with level-up, totalXp = ledger sum, parallel awards and parallel double submit pay once,
+  draft lessons ignored, 0-XP lessons.
+- Tests: backend e2e 215/215 (23 suites), unit 92/92.

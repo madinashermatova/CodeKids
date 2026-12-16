@@ -309,6 +309,12 @@ with the production web server in the deployment phase, with these hosts allowed
   `tashkentDay` (UTC+5, no DST) and `longestStreak`, `ACHIEVEMENTS` (8 definitions: code,
   title, Lucide icon name, tier, XP, rule over `LearningFacts`) with `newAchievements`, and
   `MISSIONS` (WATCH_VIDEO, TAKE_QUIZ, COMPLETE_LESSON; +10 XP; ledger key `day:CODE`).
+- (6.3) `GamificationService` writes awards inside the caller's transaction: lock the
+  student's `StudentProfile` row (`FOR UPDATE`, always after the `LessonProgress` lock), skip
+  items already in the ledger, insert the rest and add them to `totalXp`. Serialising per
+  student means a completion that finishes a module or course always sees the other
+  completions; the unique ledger key is the backstop. Quiz submit awards lesson / first-try /
+  module / course XP in its own transaction and returns the `RewardSummary`.
 
 ## 10. Leaderboard **[decision, Phase 7]**
 

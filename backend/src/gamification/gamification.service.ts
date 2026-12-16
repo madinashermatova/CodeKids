@@ -1,0 +1,116 @@
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../database/prisma.service';
+import type { Prisma } from '../generated/prisma/client';
+import type { XpSource } from '../generated/prisma/enums';
+import { LevelThreshold, LevelView, XP, levelFor } from './xp-rules';
+
+type Tx = Prisma.TransactionClient;
+
+export interface XpItem {
+  readonly source: XpSource;
+  readonly sourceId: string;
+  readonly amount: number;
+}
+
+/** What one learning event earned; returned to the client so it can celebrate (P6-8). */
+export interface RewardSummary {
+  /** Total XP added by this event (0 when everything was already paid). */
+  readonly xpAwarded: number;
+  readonly items: readonly { readonly source: XpSource; readonly amount: number }[];
+  readonly levelBefore: number;
+  readonly level: LevelView;
+}
+
+/** A lesson the student just completed, as the quiz service knows it. */
+export interface CompletedLesson {
+  readonly lessonId: string;
+  /** The passing attempt was attempt 1 of set 1. */
+  readonly firstTry: boolean;
+}
+
+const PUBLISHED = 'PUBLISHED' as const;
+
+/**
+ * XP ledger writes (P6-1, P6-2). Every award runs inside the caller's transaction after it
+ * locks the student's profile row, so all XP work of one student is serialised: a concurrent
+ * completion in the same module sees the other one's committed result, and the unique ledger
+ * key backs up "never pay twice" (spec §17.6).
+ */
+@Injectable()
+export class GamificationService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async levels(db: Tx | PrismaService = this.prisma): Promise<LevelThreshold[]> {
+    return db.level.findMany({ select: { level: true, xpRequired: true }, orderBy: { level: 'asc' } });
+  }
+
+  /** Locks the profile row and returns the student's current XP. Call first in the transaction. */
+  async lockStudent(tx: Tx, studentId: string): Promise<number> {
+    const rows = await tx.$queryRaw<{ totalXp: number }[]>`SELECT "totalXp" FROM "StudentProfile" WHERE "userId" = ${studentId}::uuid FOR UPDATE`;
+    return rows[0]?.totalXp ?? 0;
+  }
+
+  /**
+   * Writes the items that were not paid yet and adds them to `totalXp`. Items already in the
+   * ledger (same source and source id) and non-positive amounts are skipped.
+   */
+  async award(tx: Tx, studentId: string, items: readonly XpItem[]): Promise<XpItem[]> {
+    const wanted = items.filter((i) => i.amount > 0);
+    if (wanted.length === 0) return [];
+    const existing = await tx.xpTransaction.findMany({
+      where: { studentId, OR: wanted.map((i) => ({ source: i.source, sourceId: i.sourceId })) },
+      select: { source: true, sourceId: true },
+    });
+    const paid = new Set(existing.map((e) => `${e.source}|${e.sourceId}`));
+    const seen = new Set<string>();
+    const fresh = wanted.filter((i) => {
+      const key = `${i.source}|${i.sourceId}`;
+      if (paid.has(key) || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    if (fresh.length === 0) return [];
+    await tx.xpTransaction.createMany({ data: fresh.map((i) => ({ studentId, source: i.source, sourceId: i.sourceId, amount: i.amount })) });
+    await tx.studentProfile.update({ where: { userId: studentId }, data: { totalXp: { increment: fresh.reduce((s, i) => s + i.amount, 0) } } });
+    return fresh;
+  }
+
+  /**
+   * P6-2: XP for a completed lesson — the lesson's `xpReward`, +20 for a first-try pass, +100
+   * when this completes its module and +300 when it completes its course (published content
+   * only, like everything the student sees). Must run after the lesson is marked COMPLETED.
+   */
+  async lessonCompletedItems(tx: Tx, studentId: string, done: CompletedLesson): Promise<XpItem[]> {
+    const lesson = await tx.lesson.findUniqueOrThrow({
+      where: { id: done.lessonId },
+      select: { xpReward: true, moduleId: true, module: { select: { courseId: true } } },
+    });
+    const items: XpItem[] = [{ source: 'LESSON', sourceId: done.lessonId, amount: lesson.xpReward }];
+    if (done.firstTry) items.push({ source: 'QUIZ_FIRST_TRY', sourceId: done.lessonId, amount: XP.QUIZ_FIRST_TRY });
+    if (await this.allCompleted(tx, studentId, { moduleId: lesson.moduleId, status: PUBLISHED })) {
+      items.push({ source: 'MODULE', sourceId: lesson.moduleId, amount: XP.MODULE });
+    }
+    const courseId = lesson.module.courseId;
+    if (await this.allCompleted(tx, studentId, { status: PUBLISHED, module: { courseId, status: PUBLISHED } })) {
+      items.push({ source: 'COURSE', sourceId: courseId, amount: XP.COURSE });
+    }
+    return items;
+  }
+
+  /** Builds the summary after the awards of one event. */
+  summary(before: number, paid: readonly XpItem[], levels: readonly LevelThreshold[]): RewardSummary {
+    const xpAwarded = paid.reduce((s, i) => s + i.amount, 0);
+    return {
+      xpAwarded,
+      items: paid.map((i) => ({ source: i.source, amount: i.amount })),
+      levelBefore: levelFor(before, levels).level,
+      level: levelFor(before + xpAwarded, levels),
+    };
+  }
+
+  /** Every lesson matching `where` exists and is COMPLETED by the student. */
+  private async allCompleted(tx: Tx, studentId: string, where: Prisma.LessonWhereInput): Promise<boolean> {
+    const lessons = await tx.lesson.findMany({ where, select: { progress: { where: { studentId }, select: { status: true } } } });
+    return lessons.length > 0 && lessons.every((l) => l.progress[0]?.status === 'COMPLETED');
+  }
+}

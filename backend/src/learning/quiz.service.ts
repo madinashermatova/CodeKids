@@ -4,6 +4,7 @@ import { AppException, ErrorDetail } from '../common/app-exception';
 import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import type { QuestionType } from '../generated/prisma/enums';
+import { GamificationService, RewardSummary } from '../gamification/gamification.service';
 import { Clock } from './clock';
 import { LearningService } from './learning.service';
 import type { LessonState } from './lock-rules';
@@ -89,6 +90,8 @@ export interface AttemptResultView extends AttemptBase {
   readonly lessonState: LessonState;
   readonly attemptsLeft: number;
   readonly questions: ResultQuestion[];
+  /** XP this submission earned (6.3). Only on the submit response; null when re-read. */
+  readonly rewards: RewardSummary | null;
 }
 
 export type AttemptView = OpenAttemptView | AttemptResultView;
@@ -132,6 +135,7 @@ export class QuizService {
     private readonly prisma: PrismaService,
     private readonly learning: LearningService,
     private readonly clock: Clock,
+    private readonly gamification: GamificationService,
   ) {}
 
   /** Read-only. */
@@ -242,7 +246,7 @@ export class QuizService {
     }
     if (problems.length) throw new AppException('VALIDATION_ERROR', 'Some answers are invalid.', HttpStatus.BAD_REQUEST, problems);
 
-    await this.prisma.$transaction(async (tx) => {
+    const rewards = await this.prisma.$transaction(async (tx): Promise<RewardSummary | null> => {
       await this.lockProgress(tx, studentId, head.lessonId);
       const attempt = await tx.quizAttempt.findFirst({ where: { id: attemptId, studentId } });
       if (!attempt) throw attemptNotFound();
@@ -270,13 +274,21 @@ export class QuizService {
         data: { status: 'SUBMITTED', submittedAt: now, pointsEarned: r.pointsEarned, pointsTotal: r.pointsTotal, scorePercent: r.scorePercent, passed: r.passed },
       });
       const effect = submitEffect(r.passed, attempt.attemptNumber, attempt.attemptsPerSet);
-      if (effect === 'COMPLETE_LESSON') {
-        await tx.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: attempt.lessonId } }, data: { status: 'COMPLETED', completedAt: now } });
-      } else if (effect === 'LOCK_QUIZ') {
-        await this.lockQuiz(tx, studentId, attempt.lessonId);
-      }
+      if (effect === 'LOCK_QUIZ') await this.lockQuiz(tx, studentId, attempt.lessonId);
+      if (effect !== 'COMPLETE_LESSON') return null;
+
+      await tx.lessonProgress.update({ where: { studentId_lessonId: { studentId, lessonId: attempt.lessonId } }, data: { status: 'COMPLETED', completedAt: now } });
+      // P6-2: XP in the same transaction; the profile lock serialises this student's awards.
+      const before = await this.gamification.lockStudent(tx, studentId);
+      const items = await this.gamification.lessonCompletedItems(tx, studentId, {
+        lessonId: attempt.lessonId,
+        firstTry: attempt.attemptSet === 1 && attempt.attemptNumber === 1,
+      });
+      const paid = await this.gamification.award(tx, studentId, items);
+      return this.gamification.summary(before, paid, await this.gamification.levels(tx));
     });
-    return (await this.view(studentId, attemptId)) as AttemptResultView;
+    const result = (await this.view(studentId, attemptId)) as AttemptResultView;
+    return { ...result, rewards };
   }
 
   /** The student's own attempt (404 for anyone else's); its lesson must still be reachable. */
@@ -316,6 +328,7 @@ export class QuizService {
       passed: a.passed!,
       lessonState: progress.status,
       attemptsLeft: progress.status === 'VIDEO_WATCHED' ? attemptsLeft(usedInSet, a.attemptsPerSet) : 0,
+      rewards: null,
       questions: questions.map((q) => {
         const answer = byQuestion.get(q.id);
         const shown = studentQuestion(q);
