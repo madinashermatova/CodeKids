@@ -1,3 +1,4 @@
+import { Translator } from '../../core/i18n/translator';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -100,7 +101,7 @@ describe('Student courses', () => {
     const { http, settle, el } = await open('/courses');
     http.expectOne(COURSES_URL).flush({ error: { code: 'INTERNAL_ERROR', message: 'Something went wrong on our side.', details: [], requestId: 'r' } }, { status: 500, statusText: 'Error' });
     await settle();
-    expect(el().querySelector('[role="alert"]')?.textContent).toContain('Something went wrong on our side.');
+    expect(el().querySelector('[role="alert"]')?.textContent).toContain('Something went wrong. Please try again.');
     [...el().querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Try again'))!.click();
     http.expectOne(COURSES_URL);
   });
@@ -134,8 +135,8 @@ describe('Student courses', () => {
   });
 
   it('formats durations', () => {
-    expect(duration(40)).toBe('40 min');
-    expect(duration(60)).toBe('1 h');
-    expect(duration(85)).toBe('1 h 25 min');
+    expect(duration(40, TestBed.inject(Translator))).toBe('40 min');
+    expect(duration(60, TestBed.inject(Translator))).toBe('1 h');
+    expect(duration(85, TestBed.inject(Translator))).toBe('1 h 25 min');
   });
 });

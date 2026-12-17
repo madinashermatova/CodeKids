@@ -149,7 +149,7 @@ describe('Student lesson page', () => {
       .flush({ error: { code: 'LESSON_LOCKED', message: 'This lesson is locked.', details: [{ field: 'lesson', issue: 'complete "Links" first' }], requestId: 'r' } }, { status: 403, statusText: 'Forbidden' });
     await settle();
     expect(el().textContent).toContain('This lesson is still locked.');
-    expect(el().textContent).toContain('Complete "Links" first.');
+    expect(el().textContent).toContain('Complete “Links” first.');
   });
 
   it('says when a lesson does not exist', async () => {

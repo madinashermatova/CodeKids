@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../../../core/i18n/translator';
 import {
   LucideArrowLeft,
   LucideArrowRight,
@@ -12,7 +14,7 @@ import {
 } from '@lucide/angular';
 import { Button } from '../../../../shared/ui';
 import { AchievementMedal } from '../../../rewards/achievement-medal';
-import { XP_SOURCE_LABEL, XpSource } from '../../../rewards/rewards-api';
+import { XpSource } from '../../../rewards/rewards-api';
 import { AttemptResult, ResultQuestion } from '../../quiz-api';
 
 /**
@@ -21,12 +23,20 @@ import { AttemptResult, ResultQuestion } from '../../quiz-api';
  */
 @Component({
   selector: 'ck-quiz-result',
-  imports: [LucideDynamicIcon, Button, AchievementMedal],
+  imports: [LucideDynamicIcon, Button, AchievementMedal, TranslocoPipe],
   templateUrl: './quiz-result.html',
   styleUrl: './quiz-result.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuizResult {
+  private readonly i18n = inject(Translator);
+  protected attemptsLeft(n: number): string {
+    return this.i18n.plural('quiz.result.attemptsLeft', n);
+  }
+  protected locks(n: number): string {
+    return this.i18n.plural('quiz.attemptCount', n);
+  }
+
   readonly result = input.required<AttemptResult>();
   readonly busy = input(false);
   readonly hasNext = input(false);
@@ -46,7 +56,6 @@ export class QuizResult {
     xp: LucideZap,
     up: LucideSparkles,
   };
-  protected readonly sourceLabel = XP_SOURCE_LABEL;
   /** XP lines grouped by source ("Daily mission ×2 +20"), in the server's order. */
   protected readonly xpLines = computed(() => {
     const lines = new Map<XpSource, { source: XpSource; count: number; amount: number }>();

@@ -77,11 +77,24 @@
       "RATE_LIMITED": "Juda tez harakat qilyapsiz. Biroz kutib, qaytadan urinib koʻring.",
       "VALIDATION_ERROR": "Kiritganingizda xato bor. Tekshirib, qaytadan urinib koʻring.",
       "INTERNAL_ERROR": "Nimadir xato ketdi. Qaytadan urinib koʻring.",
-      "SERVICE_UNAVAILABLE": "CodeKids hozir band. Birozdan keyin qayta urinib koʻring."
+      "SERVICE_UNAVAILABLE": "CodeKids hozir band. Birozdan keyin qayta urinib koʻring.",
+      "SESSION_EXPIRED": "Seans tugadi. Iltimos, qaytadan kiring.",
+      "LESSON_LOCKED": "Bu dars hali yopiq.",
+      "QUIZ_CHANGED": "Test oʻzgartirilgan. Darsni qayta yuklang.",
+      "ATTEMPT_SUBMITTED": "Bu urinish allaqachon topshirilgan.",
+      "CONFLICT": "Nimadir oʻzgargani uchun bajarilmadi. Sahifani yangilab, qayta urinib koʻring.",
+      "LEVEL_LOCKED": "Avval oldingi darajani yeching.",
+      "QUIZ_LOCKED": "Bu turdagi barcha urinishlar ishlatildi. Yangi urinishlar uchun videoni qayta koʻring.",
+      "QUIZ_PASSED": "Siz bu testdan allaqachon oʻtgansiz.",
+      "QUIZ_EMPTY": "Bu test hali tayyor emas.",
+      "VIDEO_NOT_WATCHED": "Testni ochish uchun avval dars videosini koʻring."
     }
   },
   "common": {
-    "tryAgain": "Qayta urinish"
+    "tryAgain": "Qayta urinish",
+    "hours": "{{count}} soat",
+    "minutes": "{{count}} daq",
+    "loading": "Yuklanmoqda…"
   },
   "dashboard": {
     "loading": "Bosh sahifa yuklanmoqda…",
@@ -227,6 +240,15 @@
       "progress": "{{level}}-darajagacha jarayon",
       "toNext": "{{level}}-darajagacha {{xp}} XP",
       "top": "Eng yuqori darajaga yetdingiz — ajoyib!"
+    },
+    "xpSource": {
+      "LESSON": "Dars tugatildi",
+      "QUIZ_FIRST_TRY": "Birinchi urinish bonusi",
+      "MODULE": "Modul tugatildi",
+      "COURSE": "Kurs tugatildi",
+      "MISSION": "Kunlik vazifa",
+      "ACHIEVEMENT": "Yutuq",
+      "GAME": "Robo labirint darajasi"
     }
   },
   "leaderboard": {
@@ -240,5 +262,193 @@
       "points": "ball",
       "pts": "ball"
     }
+  },
+  "avatars": {
+    "robot": "Robot",
+    "coder-boy": "Dasturchi bola",
+    "coder-girl": "Dasturchi qiz",
+    "fox": "Tulki",
+    "cat": "Mushuk",
+    "astronaut": "Kosmonavt",
+    "dragon": "Ajdaho"
+  },
+  "courses": {
+    "filter": {
+      "label": "Qaysi kurslar",
+      "all": "Barcha kurslar",
+      "started": "Boshlanganlar"
+    },
+    "loading": "Kurslar yuklanmoqda…",
+    "loadFailed": "Kurslarni yuklab boʻlmadi.",
+    "loadingCourse": "Kurs yuklanmoqda…",
+    "loadCourseFailed": "Kursni yuklab boʻlmadi.",
+    "emptyStarted": "Siz hali birorta kursni boshlamadingiz.",
+    "emptyNone": "Hozircha kurslar yoʻq. Tez orada qaytib koʻring!",
+    "seeAll": "Barcha kurslarni koʻrish",
+    "back": "Barcha kurslar",
+    "notFound": "Bunday kurs yoʻq yoki hali mavjud emas.",
+    "level": {
+      "BEGINNER": "Boshlangʻich",
+      "INTERMEDIATE": "Oʻrta",
+      "ADVANCED": "Ilgʻor"
+    },
+    "completed": "Tugatilgan",
+    "locked": "Yopiq",
+    "finishFirst": "Avval {{courses}} ni tugating",
+    "lessonCount": {
+      "one": "{{count}} dars",
+      "other": "{{count}} dars"
+    },
+    "moduleCount": {
+      "one": "{{count}} modul",
+      "other": "{{count}} modul"
+    },
+    "lessonsInModules": "{{modules}} ichida {{lessons}}",
+    "progress": "{{title}} — jarayon",
+    "courseProgress": "Kurs jarayoni",
+    "lessonsDone": "{{total}} darsdan {{done}} tasi tugatilgan",
+    "lessonsOf": "{{done}} / {{total}} dars",
+    "upNext": "Keyingisi",
+    "startWith": "Shundan boshlang",
+    "continue": "Davom etish",
+    "startCourse": "Kursni boshlash",
+    "prereqBlocked": "Avval shu kurslarni tugating",
+    "prereqOpen": "Bu kursdan oldingi kurslar",
+    "prereqNotDone": "Hali tugatilmagan",
+    "content": "Kurs mazmuni",
+    "module": "{{number}}-modul",
+    "state": {
+      "LOCKED": "Yopiq",
+      "AVAILABLE": "Boshlashga tayyor",
+      "VIDEO_IN_PROGRESS": "Koʻrilmoqda",
+      "VIDEO_WATCHED": "Navbat testda",
+      "QUIZ_LOCKED": "Qayta koʻrish kerak",
+      "COMPLETED": "Tugatilgan"
+    }
+  },
+  "lesson": {
+    "notFound": "Bunday dars yoʻq yoki hali mavjud emas.",
+    "goCourses": "Kurslarimga oʻtish",
+    "lockedTitle": "Bu dars hali yopiq.",
+    "lockedCourse": "Avval “{{title}}” ni tugating.",
+    "lockedCourseGeneric": "Avval oldingi kurslarni tugating.",
+    "lockedLesson": "Avval “{{title}}” ni tugating.",
+    "lockedLessonGeneric": "Avval oldingi darsni tugating.",
+    "loading": "Dars yuklanmoqda…",
+    "loadFailed": "Darsni yuklab boʻlmadi.",
+    "breadcrumb": "Joylashuv yoʻli",
+    "myCourses": "Kurslarim",
+    "lessonN": "{{number}}-dars",
+    "loadingVideo": "Video yuklanmoqda…",
+    "saveTrouble": "Koʻrish jarayoningiz hozir saqlanmayapti. Internetni tekshiring — u oʻzi yetib oladi.",
+    "noVideo": "Bu darsda hali video yoʻq.",
+    "videoWatched": "Video koʻrildi",
+    "watchToUnlock": "Testni ochish uchun videoning {{percent}}% ini koʻring",
+    "skipHint": "Oldinga oʻtkazish hisobga olinmaydi — faqat haqiqatan koʻrgan qismlaringiz.",
+    "objectives": "Bu darsda siz",
+    "pager": "Darslar",
+    "nextLocked": "Keyingi: {{title}} (avval shu darsni tugating)",
+    "outline": "{{module}} — darslar"
+  },
+  "quiz": {
+    "title": "Dars testi",
+    "loading": "Test yuklanmoqda…",
+    "loadFailed": "Testni yuklab boʻlmadi.",
+    "startFailed": "Testni boshlab boʻlmadi.",
+    "submitFailed": "Javoblaringizni yuborib boʻlmadi.",
+    "attemptLoadFailed": "Bu urinishni yuklab boʻlmadi.",
+    "questionCount": {
+      "one": "{{count}} savol",
+      "other": "{{count}} savol"
+    },
+    "attemptCount": {
+      "one": "{{count}} urinish",
+      "other": "{{count}} urinish"
+    },
+    "rules": "{{questions}} · oʻtish uchun {{score}}% · bir turda {{attempts}}",
+    "passed": "Oʻtdingiz",
+    "locked": "Yopiq",
+    "attemptsLabel": "Shu turdagi urinishlar",
+    "round": "{{number}}-tur · urinishlar",
+    "attemptN": "{{number}}-urinish",
+    "left": "{{count}} ta qoldi",
+    "passedTitle": "Testdan oʻtdingiz · {{score}}%",
+    "passedText": "Bu dars tugadi. Ajoyib ish!",
+    "seeAnswers": "Javoblarni koʻrish",
+    "lockedTitle": "Test yopiq — videoni qayta koʻring",
+    "lockedText": "Oxirgi turdagi barcha urinishlar ishlatildi. {{attempts}} yangi urinishni ochish uchun dars videosini qayta koʻring.",
+    "rewatch": "Qayta koʻrish",
+    "videoTitle": "Testni ochish uchun videoni tugating",
+    "videoText": "Test videodan nimani oʻrganganingizni tekshiradi, shuning uchun avval videoni koʻring.",
+    "notReady": "Bu test hali tayyor emas.",
+    "waitingTitle": "Urinishingiz kutyapti",
+    "readyTitle": "Tayyor boʻlsangiz boshlaymiz!",
+    "readyText": "Darsni tugatish uchun {{score}}% yoki undan koʻp oling.",
+    "lastTry": "Oxirgi urinish: {{score}}%.",
+    "continueAttempt": "{{number}}-urinishni davom ettirish",
+    "startAttempt": "{{total}} tadan {{number}}-urinishni boshlash",
+    "question": {
+      "counter": "{{total}} savoldan {{number}}-savol",
+      "attemptOf": "{{total}} tadan {{number}}-urinish",
+      "progress": "Savollar jarayoni",
+      "jump": "Savolga oʻtish",
+      "questionN": "{{number}}-savol",
+      "back": "Orqaga",
+      "answered": "{{done}}/{{total}} javob berildi",
+      "submit": "Javoblarni yuborish",
+      "next": "Keyingisi",
+      "needAll": "Yuborish uchun hamma savolga javob bering.",
+      "type": {
+        "SINGLE_CHOICE": "Bittasini tanlang",
+        "MULTIPLE_CHOICE": "Mos hammasini tanlang",
+        "TRUE_FALSE": "Toʻgʻri yoki notoʻgʻri",
+        "CODE_READING": "Kodni oʻqing",
+        "OUTPUT_PREDICTION": "Natijani taxmin qiling",
+        "LOGIC": "Mantiq"
+      }
+    },
+    "result": {
+      "scoreAria": "Natija {{score}} foiz",
+      "passedTitle": "Barakalla — testdan oʻtdingiz! 🎉",
+      "passedText": "{{total}} tadan {{correct}} tasi toʻgʻri. Dars tugadi.",
+      "lockedTitle": "Darsni yana bir bor koʻramiz",
+      "lockedText": "{{total}} tadan {{correct}} tasi toʻgʻri — {{score}}% kerak edi. Bu turdagi barcha {{attempts}} urinish ishlatildi, yangi urinishlar uchun videoni qayta koʻring.",
+      "almostTitle": "Oz qoldi — davom eting!",
+      "almostText": "{{total}} tadan {{correct}} tasi toʻgʻri — oʻtish uchun {{score}}% kerak.",
+      "attemptsLeft": {
+        "one": "{{count}} urinish qoldi.",
+        "other": "{{count}} urinish qoldi."
+      },
+      "rewards": "Mukofotlar",
+      "levelUp": "Yangi daraja! Siz {{level}}-darajaga yetdingiz.",
+      "newBadges": "Yangi nishonlar",
+      "review": "Koʻrib chiqish",
+      "correct": "Toʻgʻri",
+      "notQuite": "Toʻliq emas",
+      "yourAnswer": "Javobingiz: {{answer}}",
+      "rightAnswer": "Toʻgʻri javob: {{answer}}",
+      "note": "Toʻgʻri javoblar va izohlar testdan oʻtgach ochiladi, shuning uchun har bir urinish haqiqiy mashq.",
+      "nextLesson": "Keyingi dars",
+      "backToQuiz": "Testga qaytish",
+      "rewatchVideo": "Videoni qayta koʻrish"
+    }
+  },
+  "profile": {
+    "hint": "Ismingiz yoki parolingizni oʻzgartirmoqchimisiz? Oʻqituvchingizdan soʻrang.",
+    "levelBadges": "Daraja va nishonlar",
+    "myBadges": "Nishonlarim",
+    "noBadges": "Hozircha nishon yoʻq — birinchisini olish uchun birinchi dars videosini koʻring.",
+    "seeRewards": "Barcha mukofotlarni koʻrish",
+    "rewardsFailed": "Daraja va nishonlaringizni yuklab boʻlmadi.",
+    "chooseAvatar": "Avatarni tanlang",
+    "saving": "Saqlanmoqda…",
+    "saved": "Avatar saqlandi!",
+    "saveFailed": "Avatarni saqlab boʻlmadi. Qaytadan urinib koʻring.",
+    "myLearning": "Mening oʻqishim",
+    "learningFailed": "Oʻqish jarayoningizni yuklab boʻlmadi. Qayta urinish uchun sahifani yangilang.",
+    "coursesCompleted": "Tugatilgan kurslar",
+    "noCourses": "Siz hali birorta kursni boshlamadingiz.",
+    "findOne": "Boshlash uchun kurs toping",
+    "soon": "Avatar aksessuarlari tez orada paydo boʻladi."
   }
 }

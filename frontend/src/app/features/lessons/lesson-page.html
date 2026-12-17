@@ -1,32 +1,32 @@
 @if (notFound()) {
   <div class="empty">
-    <p>This lesson does not exist or is not available yet.</p>
-    <a ckButton routerLink="/courses">Go to my courses</a>
+    <p>{{ 'lesson.notFound' | transloco }}</p>
+    <a ckButton routerLink="/courses">{{ 'lesson.goCourses' | transloco }}</a>
   </div>
 } @else if (locked(); as reasons) {
   <div class="empty locked">
     <svg [lucideIcon]="icons.lock" [size]="32" aria-hidden="true" />
-    <p><strong>This lesson is still locked.</strong></p>
-    @for (r of reasons; track $index) { <p class="ck-muted">{{ r.issue.charAt(0).toUpperCase() + r.issue.slice(1) }}.</p> }
-    <a ckButton routerLink="/courses">Go to my courses</a>
+    <p><strong>{{ 'lesson.lockedTitle' | transloco }}</strong></p>
+    @for (r of reasons; track $index) { <p class="ck-muted">{{ lockReason(r) }}</p> }
+    <a ckButton routerLink="/courses">{{ 'lesson.goCourses' | transloco }}</a>
   </div>
 } @else if (error(); as message) {
   <div class="ck-notice error" role="alert">
     <svg [lucideIcon]="icons.alert" [size]="18" />
     <span class="grow">{{ message }}</span>
-    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="reload()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
   </div>
 } @else if (lesson(); as l) {
-  <nav class="crumbs" aria-label="Breadcrumb">
+  <nav class="crumbs" [attr.aria-label]="'lesson.breadcrumb' | transloco">
     <ol>
-      <li><a routerLink="/courses">My Courses</a></li>
+      <li><a routerLink="/courses">{{ 'lesson.myCourses' | transloco }}</a></li>
       <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
       <li><a [routerLink]="['/courses', l.course.slug]">{{ l.course.title }}</a></li>
       <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
       <li>{{ l.module.title }}</li>
       @if (lessonNumber(); as n) {
         <li aria-hidden="true"><svg [lucideIcon]="icons.crumb" [size]="14" /></li>
-        <li aria-current="page">Lesson {{ n }}</li>
+        <li aria-current="page">{{ 'lesson.lessonN' | transloco: { number: n } }}</li>
       }
     </ol>
   </nav>
@@ -36,24 +36,24 @@
       @if (l.video; as v) {
         <span id="lesson-player"></span>
         @if (!ready()) {
-          <div class="player-wait" role="status">Loading video…</div>
+          <div class="player-wait" role="status">{{ 'lesson.loadingVideo' | transloco }}</div>
         } @else if (v.playback.kind === 'embed') {
           <ck-youtube-player #player [src]="v.playback.src" [title]="l.title" [startAt]="progress()?.resumeAt ?? 0" (playerEvent)="onPlayer($event)" />
         } @else {
           <ck-file-player #player [src]="v.playback.src" [title]="l.title" [startAt]="progress()?.resumeAt ?? 0" (playerEvent)="onPlayer($event)" />
         }
         @if (saveTrouble()) {
-          <p class="ck-notice error" role="alert">Your watching progress is not being saved right now. Check your internet connection — it will catch up by itself.</p>
+          <p class="ck-notice error" role="alert">{{ 'lesson.saveTrouble' | transloco }}</p>
         }
       } @else {
-        <p class="ck-notice">This lesson has no video yet.</p>
+        <p class="ck-notice">{{ 'lesson.noVideo' | transloco }}</p>
       }
 
       <ck-card padding="lg" class="info">
         <div class="meta">
-          @if (lessonNumber(); as n) { <ck-badge tone="primary">Lesson {{ n }}</ck-badge> }
-          <span class="chip"><svg [lucideIcon]="icons.clock" [size]="14" aria-hidden="true" /> {{ l.estimatedMinutes }} min</span>
-          <ck-badge [tone]="stateOf[state()].tone">{{ stateOf[state()].label }}</ck-badge>
+          @if (lessonNumber(); as n) { <ck-badge tone="primary">{{ 'lesson.lessonN' | transloco: { number: n } }}</ck-badge> }
+          <span class="chip"><svg [lucideIcon]="icons.clock" [size]="14" aria-hidden="true" /> {{ minutes(l.estimatedMinutes) }}</span>
+          <ck-badge [tone]="stateOf[state()].tone">{{ stateOf[state()].labelKey | transloco }}</ck-badge>
         </div>
         <h2>{{ l.title }}</h2>
         @if (l.description) { <p class="desc">{{ l.description }}</p> }
@@ -63,17 +63,17 @@
             <div class="watch-head">
               <span class="watch-label">
                 <svg [lucideIcon]="progress()?.watched ? icons.check : icons.eye" [size]="16" aria-hidden="true" />
-                @if (progress()?.watched) { Video watched } @else { Watch {{ requiredPercent() }}% of the video to unlock the quiz }
+                @if (progress()?.watched) { {{ 'lesson.videoWatched' | transloco }} } @else { {{ 'lesson.watchToUnlock' | transloco: { percent: requiredPercent() } }} }
               </span>
               <span class="ck-num pct">{{ watchedPercent() }}%</span>
             </div>
-            <ck-progress-bar [value]="watchedPercent()" [tone]="progress()?.watched ? 'success' : 'primary'" label="Video watched" />
-            <p class="hint">Skipping ahead doesn't count — only the parts you actually watch.</p>
+            <ck-progress-bar [value]="watchedPercent()" [tone]="progress()?.watched ? 'success' : 'primary'" [label]="'lesson.videoWatched' | transloco" />
+            <p class="hint">{{ 'lesson.skipHint' | transloco }}</p>
           </div>
         }
 
         @if (l.objectives.length) {
-          <h3 class="obj-title">In this lesson you will</h3>
+          <h3 class="obj-title">{{ 'lesson.objectives' | transloco }}</h3>
           <ul class="objectives">
             @for (o of l.objectives; track $index) { <li><svg [lucideIcon]="icons.check" [size]="18" aria-hidden="true" /> {{ o }}</li> }
           </ul>
@@ -92,13 +92,13 @@
         />
       }
 
-      <nav class="pager" aria-label="Lessons">
+      <nav class="pager" [attr.aria-label]="'lesson.pager' | transloco">
         @if (l.previous; as p) {
           <a ckButton variant="secondary" [routerLink]="['/lessons', p.id]"><svg [lucideIcon]="icons.prev" [size]="16" aria-hidden="true" /> {{ p.title }}</a>
         } @else { <span></span> }
         @if (l.next; as n) {
           @if (n.state === 'LOCKED') {
-            <span class="next-locked ck-muted"><svg [lucideIcon]="icons.lock" [size]="16" aria-hidden="true" /> Next: {{ n.title }} (finish this lesson first)</span>
+            <span class="next-locked ck-muted"><svg [lucideIcon]="icons.lock" [size]="16" aria-hidden="true" /> {{ 'lesson.nextLocked' | transloco: { title: n.title } }}</span>
           } @else {
             <a ckButton [routerLink]="['/lessons', n.id]">{{ n.title }} <svg [lucideIcon]="icons.next" [size]="16" aria-hidden="true" /></a>
           }
@@ -109,7 +109,7 @@
     @if (courseLessons().length) {
       <aside class="side">
         <ck-card padding="none">
-          <nav class="outline" [attr.aria-label]="l.module.title + ' lessons'">
+          <nav class="outline" [attr.aria-label]="'lesson.outline' | transloco: { module: l.module.title }">
             <p class="ck-muted small">{{ l.course.title }}</p>
             <h3>{{ l.module.title }}</h3>
             <ol role="list">
@@ -121,7 +121,7 @@
                   } @else {
                     <a [routerLink]="['/lessons', x.id]">{{ x.title }}</a>
                   }
-                  <span class="ck-visually-hidden">, {{ stateOf[x.state].label }}</span>
+                  <span class="ck-visually-hidden">, {{ stateOf[x.state].labelKey | transloco }}</span>
                 </li>
               }
             </ol>
@@ -131,5 +131,5 @@
     }
   </div>
 } @else {
-  <p class="ck-muted" role="status">Loading lesson…</p>
+  <p class="ck-muted" role="status">{{ 'lesson.loading' | transloco }}</p>
 }

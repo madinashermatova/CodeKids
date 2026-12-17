@@ -5,6 +5,17 @@ import { ApiError } from '../../../core/api/api-error';
 import { Badge, Card, ProgressBar } from '../../../shared/ui';
 import { AchievementMedal } from '../../rewards/achievement-medal';
 import { LESSON_STATE } from '../../courses/learning-api';
+import type { LessonState } from '../../courses/learning-api';
+
+/** The admin panel stays English (P11-6). */
+const STATE_LABEL: Record<LessonState, string> = {
+  LOCKED: 'Locked',
+  AVAILABLE: 'Ready to start',
+  VIDEO_IN_PROGRESS: 'Watching',
+  VIDEO_WATCHED: 'Quiz next',
+  QUIZ_LOCKED: 'Rewatch needed',
+  COMPLETED: 'Completed',
+};
 import { timeAgo } from '../../../shared/format/time-ago';
 import { StudentProgress, StudentsApi } from './students-api';
 
@@ -29,6 +40,7 @@ export class StudentProgressPanel {
   readonly studentId = input.required<string>();
 
   protected readonly stateOf = LESSON_STATE;
+  protected readonly stateLabel = STATE_LABEL;
   protected readonly clock = clock;
   protected earnedBadges(r: StudentProgress) {
     return r.xp.achievements.filter((a) => a.earnedAt);

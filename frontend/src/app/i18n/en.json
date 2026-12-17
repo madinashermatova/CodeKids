@@ -77,11 +77,24 @@
       "RATE_LIMITED": "You are doing that too fast. Please wait a moment and try again.",
       "VALIDATION_ERROR": "Something you entered is not right. Please check it and try again.",
       "INTERNAL_ERROR": "Something went wrong. Please try again.",
-      "SERVICE_UNAVAILABLE": "CodeKids is busy right now. Please try again in a moment."
+      "SERVICE_UNAVAILABLE": "CodeKids is busy right now. Please try again in a moment.",
+      "SESSION_EXPIRED": "Your session ended. Please sign in again.",
+      "LESSON_LOCKED": "This lesson is still locked.",
+      "QUIZ_CHANGED": "This quiz was changed. Reload the lesson.",
+      "ATTEMPT_SUBMITTED": "This attempt was already submitted.",
+      "CONFLICT": "That did not work because something changed. Please reload and try again.",
+      "LEVEL_LOCKED": "Solve the previous level first.",
+      "QUIZ_LOCKED": "All attempts of this round are used. Watch the video again to unlock new attempts.",
+      "QUIZ_PASSED": "You already passed this quiz.",
+      "QUIZ_EMPTY": "This quiz is not ready yet.",
+      "VIDEO_NOT_WATCHED": "Watch the lesson video first to unlock the quiz."
     }
   },
   "common": {
-    "tryAgain": "Try again"
+    "tryAgain": "Try again",
+    "hours": "{{count}} h",
+    "minutes": "{{count}} min",
+    "loading": "Loading…"
   },
   "dashboard": {
     "loading": "Loading your dashboard…",
@@ -227,6 +240,15 @@
       "progress": "Progress to level {{level}}",
       "toNext": "{{xp}} XP to Level {{level}}",
       "top": "Top level reached — amazing!"
+    },
+    "xpSource": {
+      "LESSON": "Lesson completed",
+      "QUIZ_FIRST_TRY": "First-try bonus",
+      "MODULE": "Module completed",
+      "COURSE": "Course completed",
+      "MISSION": "Daily mission",
+      "ACHIEVEMENT": "Achievement",
+      "GAME": "Robo Maze level"
     }
   },
   "leaderboard": {
@@ -240,5 +262,193 @@
       "points": "points",
       "pts": "pts"
     }
+  },
+  "avatars": {
+    "robot": "Robot",
+    "coder-boy": "Coder boy",
+    "coder-girl": "Coder girl",
+    "fox": "Fox",
+    "cat": "Cat",
+    "astronaut": "Astronaut",
+    "dragon": "Dragon"
+  },
+  "courses": {
+    "filter": {
+      "label": "Which courses",
+      "all": "All courses",
+      "started": "Started"
+    },
+    "loading": "Loading courses…",
+    "loadFailed": "Could not load the courses.",
+    "loadingCourse": "Loading course…",
+    "loadCourseFailed": "Could not load the course.",
+    "emptyStarted": "You have not started a course yet.",
+    "emptyNone": "No courses are available yet. Check back soon!",
+    "seeAll": "See all courses",
+    "back": "All courses",
+    "notFound": "This course does not exist or is not available yet.",
+    "level": {
+      "BEGINNER": "Beginner",
+      "INTERMEDIATE": "Intermediate",
+      "ADVANCED": "Advanced"
+    },
+    "completed": "Completed",
+    "locked": "Locked",
+    "finishFirst": "Finish {{courses}} first",
+    "lessonCount": {
+      "one": "{{count}} lesson",
+      "other": "{{count}} lessons"
+    },
+    "moduleCount": {
+      "one": "{{count}} module",
+      "other": "{{count}} modules"
+    },
+    "lessonsInModules": "{{lessons}} in {{modules}}",
+    "progress": "{{title}} progress",
+    "courseProgress": "Course progress",
+    "lessonsDone": "{{done}} of {{total}} lessons completed",
+    "lessonsOf": "{{done}} / {{total}} lessons",
+    "upNext": "Up next",
+    "startWith": "Start with",
+    "continue": "Continue",
+    "startCourse": "Start course",
+    "prereqBlocked": "Finish these courses first",
+    "prereqOpen": "Courses before this one",
+    "prereqNotDone": "Not finished yet",
+    "content": "Course content",
+    "module": "Module {{number}}",
+    "state": {
+      "LOCKED": "Locked",
+      "AVAILABLE": "Ready to start",
+      "VIDEO_IN_PROGRESS": "Watching",
+      "VIDEO_WATCHED": "Quiz next",
+      "QUIZ_LOCKED": "Rewatch needed",
+      "COMPLETED": "Completed"
+    }
+  },
+  "lesson": {
+    "notFound": "This lesson does not exist or is not available yet.",
+    "goCourses": "Go to my courses",
+    "lockedTitle": "This lesson is still locked.",
+    "lockedCourse": "Complete “{{title}}” first.",
+    "lockedCourseGeneric": "Finish the earlier courses first.",
+    "lockedLesson": "Complete “{{title}}” first.",
+    "lockedLessonGeneric": "Complete the previous lesson first.",
+    "loading": "Loading lesson…",
+    "loadFailed": "Could not load the lesson.",
+    "breadcrumb": "Breadcrumb",
+    "myCourses": "My Courses",
+    "lessonN": "Lesson {{number}}",
+    "loadingVideo": "Loading video…",
+    "saveTrouble": "Your watching progress is not being saved right now. Check your internet connection — it will catch up by itself.",
+    "noVideo": "This lesson has no video yet.",
+    "videoWatched": "Video watched",
+    "watchToUnlock": "Watch {{percent}}% of the video to unlock the quiz",
+    "skipHint": "Skipping ahead doesn't count — only the parts you actually watch.",
+    "objectives": "In this lesson you will",
+    "pager": "Lessons",
+    "nextLocked": "Next: {{title}} (finish this lesson first)",
+    "outline": "{{module}} lessons"
+  },
+  "quiz": {
+    "title": "Lesson quiz",
+    "loading": "Loading quiz…",
+    "loadFailed": "Could not load the quiz.",
+    "startFailed": "Could not start the quiz.",
+    "submitFailed": "Could not submit your answers.",
+    "attemptLoadFailed": "Could not load that attempt.",
+    "questionCount": {
+      "one": "{{count}} question",
+      "other": "{{count}} questions"
+    },
+    "attemptCount": {
+      "one": "{{count}} attempt",
+      "other": "{{count}} attempts"
+    },
+    "rules": "{{questions}} · pass with {{score}}% · {{attempts}} per round",
+    "passed": "Passed",
+    "locked": "Locked",
+    "attemptsLabel": "Attempts in this round",
+    "round": "Round {{number}} · attempts",
+    "attemptN": "Attempt {{number}}",
+    "left": "{{count}} left",
+    "passedTitle": "Quiz passed · {{score}}%",
+    "passedText": "This lesson is complete. Great work!",
+    "seeAnswers": "See answers",
+    "lockedTitle": "Quiz locked — rewatch the video",
+    "lockedText": "All attempts of the last round were used. Watch the lesson video again to unlock {{attempts}} new.",
+    "rewatch": "Rewatch",
+    "videoTitle": "Finish the video to unlock the quiz",
+    "videoText": "The quiz checks what you learned in the video, so watch it first.",
+    "notReady": "This quiz is not ready yet.",
+    "waitingTitle": "Your attempt is waiting",
+    "readyTitle": "Ready when you are!",
+    "readyText": "Score {{score}}% or more to complete the lesson.",
+    "lastTry": "Last try: {{score}}%.",
+    "continueAttempt": "Continue attempt {{number}}",
+    "startAttempt": "Start attempt {{number}} of {{total}}",
+    "question": {
+      "counter": "Question {{number}} of {{total}}",
+      "attemptOf": "Attempt {{number}} of {{total}}",
+      "progress": "Question progress",
+      "jump": "Jump to question",
+      "questionN": "Question {{number}}",
+      "back": "Back",
+      "answered": "{{done}}/{{total}} answered",
+      "submit": "Submit answers",
+      "next": "Next",
+      "needAll": "Answer every question to submit.",
+      "type": {
+        "SINGLE_CHOICE": "Choose one",
+        "MULTIPLE_CHOICE": "Choose all that apply",
+        "TRUE_FALSE": "True or false",
+        "CODE_READING": "Read the code",
+        "OUTPUT_PREDICTION": "Predict the output",
+        "LOGIC": "Logic"
+      }
+    },
+    "result": {
+      "scoreAria": "Score {{score}} percent",
+      "passedTitle": "Great job — you passed! 🎉",
+      "passedText": "{{correct}} of {{total}} correct. The lesson is complete.",
+      "lockedTitle": "Let's watch the lesson again",
+      "lockedText": "{{correct}} of {{total}} correct — you need {{score}}%. All {{attempts}} attempts of this round are used, so rewatch the video to unlock new attempts.",
+      "almostTitle": "Almost there — keep going!",
+      "almostText": "{{correct}} of {{total}} correct — you need {{score}}% to pass.",
+      "attemptsLeft": {
+        "one": "{{count}} attempt left.",
+        "other": "{{count}} attempts left."
+      },
+      "rewards": "Rewards",
+      "levelUp": "Level up! You reached Level {{level}}.",
+      "newBadges": "New badges",
+      "review": "Review",
+      "correct": "Correct",
+      "notQuite": "Not quite",
+      "yourAnswer": "Your answer: {{answer}}",
+      "rightAnswer": "Right answer: {{answer}}",
+      "note": "Right answers and explanations unlock once you pass, so every attempt is real practice.",
+      "nextLesson": "Next lesson",
+      "backToQuiz": "Back to quiz",
+      "rewatchVideo": "Rewatch video"
+    }
+  },
+  "profile": {
+    "hint": "Want to change your name or password? Ask your teacher.",
+    "levelBadges": "Level and badges",
+    "myBadges": "My badges",
+    "noBadges": "No badges yet — watch your first lesson video to earn one.",
+    "seeRewards": "See all rewards",
+    "rewardsFailed": "Could not load your level and badges.",
+    "chooseAvatar": "Choose your avatar",
+    "saving": "Saving…",
+    "saved": "Avatar saved!",
+    "saveFailed": "Could not save your avatar. Please try again.",
+    "myLearning": "My learning",
+    "learningFailed": "Could not load your learning progress. Refresh the page to try again.",
+    "coursesCompleted": "Courses completed",
+    "noCourses": "You have not started a course yet.",
+    "findOne": "Find one to start",
+    "soon": "Avatar accessories are coming soon."
   }
 }

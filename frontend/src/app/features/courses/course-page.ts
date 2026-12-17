@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../core/i18n/translator';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideCircleAlert, LucideCircleCheck, LucideClock, LucideDynamicIcon, LucideLayers, LucideLock, LucideRefreshCw } from '@lucide/angular';
@@ -6,12 +8,12 @@ import { Subscription, map } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
 import { Badge, Button, ProgressBar } from '../../shared/ui';
 import { CourseCover } from './course-cover';
-import { CourseLesson, CourseView, LESSON_STATE, LEVEL_LABEL, LearningApi, duration } from './learning-api';
+import { CourseLesson, CourseView, LESSON_STATE, LearningApi, duration, levelKey } from './learning-api';
 
 /** Student → one course: prerequisites, modules and lesson states from GET /courses/:slug. */
 @Component({
   selector: 'ck-course-page',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TranslocoPipe],
   templateUrl: './course-page.html',
   styleUrl: './course-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -28,9 +30,18 @@ export class CoursePage {
     alert: LucideCircleAlert,
     retry: LucideRefreshCw,
   };
-  protected readonly level = LEVEL_LABEL;
+  private readonly i18n = inject(Translator);
+  protected readonly levelKey = levelKey;
   protected readonly stateOf = LESSON_STATE;
-  protected readonly duration = duration;
+  protected duration(minutes: number): string {
+    return duration(minutes, this.i18n);
+  }
+  protected lessonsInModules(c: CourseView): string {
+    return this.i18n.t('courses.lessonsInModules', {
+      lessons: this.i18n.plural('courses.lessonCount', c.lessonCount),
+      modules: this.i18n.plural('courses.moduleCount', c.moduleCount),
+    });
+  }
 
   private readonly slug = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('slug') ?? '')), { requireSync: true });
   protected readonly course = signal<CourseView | null>(null);
@@ -65,7 +76,7 @@ export class CoursePage {
       next: (c) => this.course.set(c),
       error: (e: unknown) => {
         if (e instanceof ApiError && e.status === 404) this.notFound.set(true);
-        else this.error.set(e instanceof ApiError ? e.message : 'Could not load the course.');
+        else this.error.set(this.i18n.error(e, 'courses.loadCourseFailed'));
       },
     });
   }

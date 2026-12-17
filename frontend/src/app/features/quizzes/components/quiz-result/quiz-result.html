@@ -1,24 +1,21 @@
 @let r = result();
 <div class="summary" [class.pass]="r.passed" [class.fail]="!r.passed" role="status">
-  <div class="ring" [style.--score]="r.scorePercent" role="img" [attr.aria-label]="'Score ' + r.scorePercent + ' percent'">
+  <div class="ring" [style.--score]="r.scorePercent" role="img" [attr.aria-label]="'quiz.result.scoreAria' | transloco: { score: r.scorePercent }">
     <span class="score ck-num">{{ r.scorePercent }}%</span>
   </div>
   <div class="msg">
     @if (r.passed) {
-      <h3>Great job — you passed! 🎉</h3>
-      <p>{{ correctCount() }} of {{ r.questions.length }} correct. The lesson is complete.</p>
+      <h3>{{ 'quiz.result.passedTitle' | transloco }}</h3>
+      <p>{{ 'quiz.result.passedText' | transloco: { correct: correctCount(), total: r.questions.length } }}</p>
     } @else if (locked()) {
-      <h3>Let's watch the lesson again</h3>
-      <p>
-        {{ correctCount() }} of {{ r.questions.length }} correct — you need {{ r.passingScore }}%.
-        All {{ r.attemptsPerSet }} attempts of this round are used, so rewatch the video to unlock new attempts.
-      </p>
+      <h3>{{ 'quiz.result.lockedTitle' | transloco }}</h3>
+      <p>{{ 'quiz.result.lockedText' | transloco: { correct: correctCount(), total: r.questions.length, score: r.passingScore, attempts: r.attemptsPerSet } }}</p>
     } @else {
-      <h3>Almost there — keep going!</h3>
+      <h3>{{ 'quiz.result.almostTitle' | transloco }}</h3>
       <p>
-        {{ correctCount() }} of {{ r.questions.length }} correct — you need {{ r.passingScore }}% to pass.
+        {{ 'quiz.result.almostText' | transloco: { correct: correctCount(), total: r.questions.length, score: r.passingScore } }}
         @if (r.lessonState === 'VIDEO_WATCHED') {
-          <strong class="ck-num">{{ r.attemptsLeft }} {{ r.attemptsLeft === 1 ? 'attempt' : 'attempts' }} left.</strong>
+          <strong class="ck-num">{{ attemptsLeft(r.attemptsLeft) }}</strong>
         }
       </p>
     }
@@ -27,20 +24,20 @@
 
 @if (r.rewards; as rw) {
   @if (rw.xpAwarded > 0) {
-    <section class="rewards" aria-label="Rewards">
+    <section class="rewards" [attr.aria-label]="'quiz.result.rewards' | transloco">
       <p class="xp-total ck-num"><svg [lucideIcon]="icons.xp" [size]="18" /> +{{ rw.xpAwarded }} XP</p>
       @if (leveledUp()) {
-        <p class="level-up" role="status"><svg [lucideIcon]="icons.up" [size]="18" /> Level up! You reached Level {{ rw.level.level }}.</p>
+        <p class="level-up" role="status"><svg [lucideIcon]="icons.up" [size]="18" /> {{ 'quiz.result.levelUp' | transloco: { level: rw.level.level } }}</p>
       }
       <ul class="xp-items">
         @for (i of xpLines(); track i.source) {
-          <li class="ck-num"><span>{{ sourceLabel[i.source] }}@if (i.count > 1) { ×{{ i.count }}}</span><span>+{{ i.amount }}</span></li>
+          <li class="ck-num"><span>{{ ('rewards.xpSource.' + i.source) | transloco }}@if (i.count > 1) { ×{{ i.count }}}</span><span>+{{ i.amount }}</span></li>
         }
       </ul>
       @if (rw.achievements.length) {
-        <ul class="badges" aria-label="New badges">
+        <ul class="badges" [attr.aria-label]="'quiz.result.newBadges' | transloco">
           @for (a of rw.achievements; track a.code) {
-            <li><ck-achievement-medal [achievement]="a" [size]="48" /><span><strong>{{ a.title }}</strong> {{ a.description }}</span></li>
+            <li><ck-achievement-medal [achievement]="a" [size]="48" /><span><strong>{{ ('achievements.' + a.code + '.title') | transloco }}</strong> {{ ('achievements.' + a.code + '.description') | transloco }}</span></li>
           }
         </ul>
       }
@@ -48,17 +45,17 @@
   }
 }
 
-<h4 class="review-title">Review</h4>
+<h4 class="review-title">{{ 'quiz.result.review' | transloco }}</h4>
 <ol class="review">
   @for (q of r.questions; track q.id; let i = $index) {
     <li class="item" [class.ok]="q.answeredCorrectly" [class.bad]="!q.answeredCorrectly">
       <svg class="mark" [lucideIcon]="q.answeredCorrectly ? icons.ok : icons.bad" [size]="20" />
       <div class="body">
         <p class="q">{{ i + 1 }}. {{ q.prompt }}</p>
-        <p class="verdict">{{ q.answeredCorrectly ? 'Correct' : 'Not quite' }}</p>
-        <p class="answer">Your answer: <strong>{{ chosen(q) }}</strong></p>
+        <p class="verdict">{{ (q.answeredCorrectly ? 'quiz.result.correct' : 'quiz.result.notQuite') | transloco }}</p>
+        <p class="answer">{{ 'quiz.result.yourAnswer' | transloco: { answer: chosen(q) } }}</p>
         @if (r.passed && !q.answeredCorrectly) {
-          <p class="answer">Right answer: <strong>{{ correctAnswer(q) }}</strong></p>
+          <p class="answer">{{ 'quiz.result.rightAnswer' | transloco: { answer: correctAnswer(q) } }}</p>
         }
         @if (q.explanation) {
           <p class="explain">{{ q.explanation }}</p>
@@ -68,20 +65,20 @@
   }
 </ol>
 @if (!r.passed) {
-  <p class="note">Right answers and explanations unlock once you pass, so every attempt is real practice.</p>
+  <p class="note">{{ 'quiz.result.note' | transloco }}</p>
 }
 
 <div class="actions">
   @if (r.passed) {
     @if (hasNext()) {
-      <button ckButton type="button" (click)="nextLesson.emit()">Next lesson <svg [lucideIcon]="icons.next" [size]="16" /></button>
+      <button ckButton type="button" (click)="nextLesson.emit()">{{ 'quiz.result.nextLesson' | transloco }} <svg [lucideIcon]="icons.next" [size]="16" /></button>
     }
-    <button ckButton variant="secondary" type="button" (click)="close.emit()"><svg [lucideIcon]="icons.back" [size]="16" /> Back to quiz</button>
+    <button ckButton variant="secondary" type="button" (click)="close.emit()"><svg [lucideIcon]="icons.back" [size]="16" /> {{ 'quiz.result.backToQuiz' | transloco }}</button>
   } @else if (locked()) {
-    <button ckButton type="button" (click)="rewatch.emit()"><svg [lucideIcon]="icons.rewatch" [size]="16" /> Rewatch video</button>
+    <button ckButton type="button" (click)="rewatch.emit()"><svg [lucideIcon]="icons.rewatch" [size]="16" /> {{ 'quiz.result.rewatchVideo' | transloco }}</button>
   } @else if (canRetry()) {
-    <button ckButton type="button" [disabled]="busy()" (click)="retry.emit()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+    <button ckButton type="button" [disabled]="busy()" (click)="retry.emit()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
   } @else {
-    <button ckButton variant="secondary" type="button" (click)="close.emit()"><svg [lucideIcon]="icons.back" [size]="16" /> Back to quiz</button>
+    <button ckButton variant="secondary" type="button" (click)="close.emit()"><svg [lucideIcon]="icons.back" [size]="16" /> {{ 'quiz.result.backToQuiz' | transloco }}</button>
   }
 </div>

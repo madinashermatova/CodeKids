@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../core/i18n/translator';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
@@ -33,7 +35,7 @@ const FAILS_BEFORE_NOTICE = 2;
  */
 @Component({
   selector: 'ck-lesson-page',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, Card, ProgressBar, FilePlayer, YoutubePlayer, QuizPanel],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, Card, ProgressBar, FilePlayer, YoutubePlayer, QuizPanel, TranslocoPipe],
   templateUrl: './lesson-page.html',
   styleUrl: './lesson-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +44,7 @@ export class LessonPage {
   private readonly api = inject(LessonApi);
   private readonly learning = inject(LearningApi);
   private readonly router = inject(Router);
+  private readonly i18n = inject(Translator);
 
   protected readonly icons = {
     crumb: LucideChevronRight,
@@ -55,6 +58,7 @@ export class LessonPage {
     retry: LucideRefreshCw,
   };
   protected readonly stateOf = LESSON_STATE;
+  protected readonly minutes = (n: number): string => this.i18n.t('common.minutes', { count: n });
 
   private readonly id = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('id') ?? '')), { requireSync: true });
   protected readonly lesson = signal<LessonView | null>(null);
@@ -157,10 +161,20 @@ export class LessonPage {
         error: (e: unknown) => {
           if (e instanceof ApiError && e.code === 'LESSON_LOCKED') this.locked.set(e.details);
           else if (e instanceof ApiError && e.status === 404) this.notFound.set(true);
-          else this.error.set(e instanceof ApiError ? e.message : 'Could not load the lesson.');
+          else this.error.set(this.i18n.error(e, 'lesson.loadFailed'));
         },
       }),
     );
+  }
+
+  /**
+   * Why the lesson is locked, in the active language. The server names the blocking course or lesson
+   * inside its English sentence (complete "Title" first); only that title is reused.
+   */
+  protected lockReason(detail: ApiErrorDetail): string {
+    const title = /"(.+)"/.exec(detail.issue)?.[1];
+    const prefix = detail.field === 'course' ? 'lesson.lockedCourse' : 'lesson.lockedLesson';
+    return title ? this.i18n.t(prefix, { title }) : this.i18n.t(`${prefix}Generic`);
   }
 
   private loadCourse(slug: string): void {

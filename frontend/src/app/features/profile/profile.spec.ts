@@ -97,6 +97,6 @@ describe('Student profile page', () => {
     await fixture.whenStable();
     expect(identity.identity().avatarTheme).toBe('fox');
     expect(el.querySelector('[role=radio][aria-checked=true]')?.textContent).toContain('Fox');
-    expect(el.querySelector('[role=alert]')?.textContent).toContain('Something went wrong.');
+    expect(el.querySelector('[role=alert]')?.textContent).toContain('Could not save your avatar. Please try again.');
   });
 });

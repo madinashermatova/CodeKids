@@ -758,3 +758,12 @@
   signed in is saved with `PUT /me/locale`.
 - uz/ru texts are Claude drafts and need native review. Admin panel and the remaining student pages (courses, lessons,
   quizzes, games, rewards page, leaderboard page, profile) follow in 11.4–11.6.
+
+## 2026-12-17 — Phase 11 task 11.4 (learning flow in three languages)
+- Course catalog, course page, lesson page, quiz (panel, question, result), profile page read text from the dictionaries.
+- Course levels, lesson states, question types, XP sources and avatar names are chosen by code/key; counts use plural forms
+  (`courses.lessonCount`, `quiz.questionCount`, …), durations use `common.hours` / `common.minutes`.
+- `QuizSession` takes a `Translator`; failures show text by API error `code` (`errors.codes.*`), not the server's English message.
+- Lesson lock reasons: only the course/lesson title is taken from the server's sentence; the wording comes from the dictionary.
+- Admin panel stays English (the shared lesson-state labels moved to a local map in the admin student-progress panel).
+- Quiz question prompts, options and lesson/course titles are admin-authored content and are shown as written (P11-5).

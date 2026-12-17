@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Translator } from '../../core/i18n/translator';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -13,7 +14,6 @@ import {
   LucidePlay,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
-import { ApiError } from '../../core/api/api-error';
 import { AuthApi, CurrentIdentity } from '../../core/auth';
 import { Avatar, CK_AVATAR_THEMES, Card, CkAvatarTheme, ProgressBar, StatTile } from '../../shared/ui';
 import { CourseCard, LearningApi } from '../courses/learning-api';
@@ -29,7 +29,7 @@ import { formatDuration, quizHint } from '../student-dashboard/student-dashboard
  */
 @Component({
   selector: 'ck-profile-page',
-  imports: [RouterLink, LucideDynamicIcon, Avatar, Card, ProgressBar, StatTile, LevelCard, AchievementMedal],
+  imports: [TranslocoPipe, RouterLink, LucideDynamicIcon, Avatar, Card, ProgressBar, StatTile, LevelCard, AchievementMedal],
   templateUrl: './profile-page.html',
   styleUrl: './profile-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -102,7 +102,7 @@ export class ProfilePage {
         },
         error: (e: unknown) => {
           this.saving.set(null);
-          this.saveError.set(e instanceof ApiError ? e.message : 'Could not save your avatar. Please try again.');
+          this.saveError.set(this.i18n.error(e, 'profile.saveFailed'));
         },
       }),
     );

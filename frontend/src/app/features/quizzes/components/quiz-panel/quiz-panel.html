@@ -5,17 +5,17 @@
     <header class="head">
       <span class="icon" aria-hidden="true"><svg [lucideIcon]="icons.quiz" [size]="22" /></span>
       <div class="titles">
-        <h3 id="quiz-title">Lesson quiz</h3>
+        <h3 id="quiz-title">{{ 'quiz.title' | transloco }}</h3>
         @if (st) {
           <p class="rules ck-num">
-            {{ st.questionCount }} {{ st.questionCount === 1 ? 'question' : 'questions' }} · pass with {{ st.passingScore }}% · {{ st.attemptsPerSet }} attempts per round
+            {{ rules(st.questionCount, st.attemptsPerSet, st.passingScore) }}
           </p>
         }
       </div>
       @if (st?.blockedReason === 'QUIZ_PASSED') {
-        <ck-badge tone="success">Passed</ck-badge>
+        <ck-badge tone="success">{{ 'quiz.passed' | transloco }}</ck-badge>
       } @else if (st?.blockedReason === 'QUIZ_LOCKED') {
-        <ck-badge tone="danger">Locked</ck-badge>
+        <ck-badge tone="danger">{{ 'quiz.locked' | transloco }}</ck-badge>
       }
     </header>
 
@@ -26,20 +26,20 @@
     } @else if (s.loadError(); as err) {
       <div class="state error-state" role="alert">
         <p>{{ err }}</p>
-        <button ckButton variant="secondary" size="sm" type="button" (click)="s.refresh()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+        <button ckButton variant="secondary" size="sm" type="button" (click)="s.refresh()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
       </div>
     } @else if (!st) {
-      <p class="ck-muted" role="status">Loading quiz…</p>
+      <p class="ck-muted" role="status">{{ 'quiz.loading' | transloco }}</p>
     } @else {
       @if (st.blockedReason !== 'QUIZ_PASSED') {
-        <div class="attempts" aria-label="Attempts in this round">
-          <span class="attempts-label ck-num">Round {{ st.attemptSet }} · attempts</span>
+        <div class="attempts" [attr.aria-label]="'quiz.attemptsLabel' | transloco">
+          <span class="attempts-label ck-num">{{ 'quiz.round' | transloco: { number: st.attemptSet } }}</span>
           <span class="dots">
             @for (d of attemptDots(); track $index) {
-              <span class="dot" [class]="d" [attr.title]="'Attempt ' + ($index + 1)"></span>
+              <span class="dot" [class]="d" [attr.title]="'quiz.attemptN' | transloco: { number: $index + 1 }"></span>
             }
           </span>
-          <span class="ck-num left">{{ st.attemptsLeft }} left</span>
+          <span class="ck-num left">{{ 'quiz.left' | transloco: { count: st.attemptsLeft } }}</span>
         </div>
       }
 
@@ -48,11 +48,11 @@
           <div class="state ok">
             <svg [lucideIcon]="icons.passed" [size]="28" />
             <div>
-              <p class="state-title">Quiz passed · {{ st.lastAttempt?.scorePercent }}%</p>
-              <p>This lesson is complete. Great work!</p>
+              <p class="state-title">{{ 'quiz.passedTitle' | transloco: { score: st.lastAttempt?.scorePercent } }}</p>
+              <p>{{ 'quiz.passedText' | transloco }}</p>
             </div>
             @if (st.passedAttemptId; as id) {
-              <button ckButton variant="secondary" type="button" [disabled]="s.busy()" (click)="s.openResult(id)">See answers</button>
+              <button ckButton variant="secondary" type="button" [disabled]="s.busy()" (click)="s.openResult(id)">{{ 'quiz.seeAnswers' | transloco }}</button>
             }
           </div>
         }
@@ -60,37 +60,37 @@
           <div class="state locked">
             <svg [lucideIcon]="icons.lock" [size]="28" />
             <div>
-              <p class="state-title">Quiz locked — rewatch the video</p>
-              <p>All attempts of the last round were used. Watch the lesson video again to unlock {{ st.attemptsPerSet }} new attempts.</p>
+              <p class="state-title">{{ 'quiz.lockedTitle' | transloco }}</p>
+              <p>{{ 'quiz.lockedText' | transloco: { attempts: newAttempts(st.attemptsPerSet) } }}</p>
             </div>
-            <button ckButton variant="secondary" type="button" (click)="rewatch.emit()"><svg [lucideIcon]="icons.rewatch" [size]="16" /> Rewatch</button>
+            <button ckButton variant="secondary" type="button" (click)="rewatch.emit()"><svg [lucideIcon]="icons.rewatch" [size]="16" /> {{ 'quiz.rewatch' | transloco }}</button>
           </div>
         }
         @case ('VIDEO_NOT_WATCHED') {
           <div class="state waiting">
             <svg [lucideIcon]="icons.lock" [size]="28" />
             <div>
-              <p class="state-title">Finish the video to unlock the quiz</p>
-              <p>The quiz checks what you learned in the video, so watch it first.</p>
+              <p class="state-title">{{ 'quiz.videoTitle' | transloco }}</p>
+              <p>{{ 'quiz.videoText' | transloco }}</p>
             </div>
           </div>
         }
         @case ('QUIZ_EMPTY') {
-          <p class="ck-muted">This quiz is not ready yet.</p>
+          <p class="ck-muted">{{ 'quiz.notReady' | transloco }}</p>
         }
         @default {
           <div class="state ready">
             <svg [lucideIcon]="icons.target" [size]="28" />
             <div>
-              <p class="state-title">{{ st.openAttemptId ? 'Your attempt is waiting' : 'Ready when you are!' }}</p>
+              <p class="state-title">{{ (st.openAttemptId ? 'quiz.waitingTitle' : 'quiz.readyTitle') | transloco }}</p>
               <p>
-                Score {{ st.passingScore }}% or more to complete the lesson.
-                @if (st.lastAttempt && !st.lastAttempt.passed && !st.openAttemptId) { Last try: {{ st.lastAttempt.scorePercent }}%. }
+                {{ 'quiz.readyText' | transloco: { score: st.passingScore } }}
+                @if (st.lastAttempt && !st.lastAttempt.passed && !st.openAttemptId) { {{ 'quiz.lastTry' | transloco: { score: st.lastAttempt.scorePercent } }} }
               </p>
             </div>
             <button ckButton type="button" [disabled]="s.busy()" (click)="s.start()">
               <svg [lucideIcon]="icons.play" [size]="16" />
-              @if (st.openAttemptId) { Continue attempt {{ st.attemptsUsed }} } @else { Start attempt {{ st.attemptsUsed + 1 }} of {{ st.attemptsPerSet }} }
+              @if (st.openAttemptId) { {{ 'quiz.continueAttempt' | transloco: { number: st.attemptsUsed } }} } @else { {{ 'quiz.startAttempt' | transloco: { number: st.attemptsUsed + 1, total: st.attemptsPerSet } }} }
             </button>
           </div>
         }

@@ -1,23 +1,23 @@
-<nav class="filter" aria-label="Which courses">
-  <a routerLink="." [queryParams]="{}" [class.active]="!mine()" [attr.aria-current]="!mine() ? 'page' : null">All courses</a>
-  <a routerLink="." [queryParams]="{ show: 'started' }" [class.active]="mine()" [attr.aria-current]="mine() ? 'page' : null">Started</a>
+<nav class="filter" [attr.aria-label]="'courses.filter.label' | transloco">
+  <a routerLink="." [queryParams]="{}" [class.active]="!mine()" [attr.aria-current]="!mine() ? 'page' : null">{{ 'courses.filter.all' | transloco }}</a>
+  <a routerLink="." [queryParams]="{ show: 'started' }" [class.active]="mine()" [attr.aria-current]="mine() ? 'page' : null">{{ 'courses.filter.started' | transloco }}</a>
 </nav>
 
 @if (error(); as message) {
   <div class="ck-notice error" role="alert">
     <svg [lucideIcon]="icons.alert" [size]="18" />
     <span class="grow">{{ message }}</span>
-    <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
   </div>
 } @else if (courses() === null) {
-  <p class="ck-muted" role="status">Loading courses…</p>
+  <p class="ck-muted" role="status">{{ 'courses.loading' | transloco }}</p>
 } @else if (shown().length === 0) {
   <div class="empty">
     @if (mine()) {
-      <p>You have not started a course yet.</p>
-      <a ckButton routerLink="." [queryParams]="{}">See all courses</a>
+      <p>{{ 'courses.emptyStarted' | transloco }}</p>
+      <a ckButton routerLink="." [queryParams]="{}">{{ 'courses.seeAll' | transloco }}</a>
     } @else {
-      <p>No courses are available yet. Check back soon!</p>
+      <p>{{ 'courses.emptyNone' | transloco }}</p>
     }
   </div>
 } @else {
@@ -28,24 +28,24 @@
           <ck-course-cover [url]="c.coverImageUrl" />
           <div class="body">
             <div class="badges">
-              <ck-badge tone="info">{{ level[c.level] }}</ck-badge>
+              <ck-badge tone="info">{{ levelKey(c.level) | transloco }}</ck-badge>
               @if (c.completed) {
-                <ck-badge tone="success"><svg [lucideIcon]="icons.done" [size]="14" aria-hidden="true" /> Completed</ck-badge>
+                <ck-badge tone="success"><svg [lucideIcon]="icons.done" [size]="14" aria-hidden="true" /> {{ 'courses.completed' | transloco }}</ck-badge>
               } @else if (c.locked) {
-                <ck-badge tone="neutral"><svg [lucideIcon]="icons.lock" [size]="14" aria-hidden="true" /> Locked</ck-badge>
+                <ck-badge tone="neutral"><svg [lucideIcon]="icons.lock" [size]="14" aria-hidden="true" /> {{ 'courses.locked' | transloco }}</ck-badge>
               }
             </div>
             <h2>{{ c.title }}</h2>
             @if (c.description) { <p class="desc">{{ c.description }}</p> }
             <p class="meta ck-muted">
-              <span><svg [lucideIcon]="icons.lessons" [size]="16" aria-hidden="true" /> {{ c.lessonCount }} {{ c.lessonCount === 1 ? 'lesson' : 'lessons' }}</span>
+              <span><svg [lucideIcon]="icons.lessons" [size]="16" aria-hidden="true" /> {{ lessons(c.lessonCount) }}</span>
               <span><svg [lucideIcon]="icons.time" [size]="16" aria-hidden="true" /> {{ duration(c.estimatedMinutes) }}</span>
             </p>
             @if (c.locked) {
-              <p class="hint">Finish {{ missing(c) }} first</p>
+              <p class="hint">{{ 'courses.finishFirst' | transloco: { courses: missing(c) } }}</p>
             } @else if (c.started && c.lessonCount) {
-              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="c.title + ' progress'" tone="success" size="sm" />
-              <p class="hint ck-num">{{ c.completedLessons }} of {{ c.lessonCount }} lessons completed</p>
+              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="'courses.progress' | transloco: { title: c.title }" tone="success" size="sm" />
+              <p class="hint ck-num">{{ 'courses.lessonsDone' | transloco: { done: c.completedLessons, total: c.lessonCount } }}</p>
             }
           </div>
         </a>

@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, untracked } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../../../core/i18n/translator';
 import {
   LucideCircleCheckBig,
   LucideDynamicIcon,
@@ -23,12 +25,20 @@ import { QuizResult } from '../quiz-result/quiz-result';
  */
 @Component({
   selector: 'ck-quiz-panel',
-  imports: [LucideDynamicIcon, Badge, Button, Card, QuizQuestionView, QuizResult],
+  imports: [LucideDynamicIcon, Badge, Button, Card, QuizQuestionView, QuizResult, TranslocoPipe],
   templateUrl: './quiz-panel.html',
   styleUrl: './quiz-panel.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuizPanel {
+  private readonly i18n = inject(Translator);
+  protected rules(count: number, attempts: number, score: number): string {
+    return this.i18n.t('quiz.rules', { questions: this.i18n.plural('quiz.questionCount', count), score, attempts: this.i18n.plural('quiz.attemptCount', attempts) });
+  }
+  protected newAttempts(n: number): string {
+    return this.i18n.plural('quiz.attemptCount', n);
+  }
+
   private readonly api = inject(QuizApi);
   readonly lessonId = input.required<string>();
   /** The lesson state the page knows (heartbeats can unlock the quiz while the page is open). */
@@ -50,7 +60,7 @@ export class QuizPanel {
     retry: LucideRefreshCw,
   };
 
-  protected readonly session = computed(() => new QuizSession(this.api, this.lessonId()));
+  protected readonly session = computed(() => new QuizSession(this.api, this.lessonId(), this.i18n));
 
   /** One entry per attempt of the current round: used / next / left. */
   protected readonly attemptDots = computed(() => {

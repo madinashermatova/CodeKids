@@ -1,17 +1,18 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../core/i18n/translator';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideCircleAlert, LucideCircleCheck, LucideClock, LucideDynamicIcon, LucideLayers, LucideLock, LucideRefreshCw } from '@lucide/angular';
 import { Subscription, map } from 'rxjs';
-import { ApiError } from '../../core/api/api-error';
 import { Badge, Button, ProgressBar } from '../../shared/ui';
 import { CourseCover } from './course-cover';
-import { CourseCard, LEVEL_LABEL, LearningApi, duration } from './learning-api';
+import { CourseCard, LearningApi, duration, levelKey } from './learning-api';
 
 /** Student → My Courses: every published course (P4-1), with a "Started" filter in the URL. */
 @Component({
   selector: 'ck-course-catalog',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TranslocoPipe],
   templateUrl: './course-catalog.html',
   styleUrl: './course-catalog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -21,8 +22,14 @@ export class CourseCatalog {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly icons = { lessons: LucideLayers, time: LucideClock, lock: LucideLock, done: LucideCircleCheck, alert: LucideCircleAlert, retry: LucideRefreshCw };
-  protected readonly level = LEVEL_LABEL;
-  protected readonly duration = duration;
+  private readonly i18n = inject(Translator);
+  protected readonly levelKey = levelKey;
+  protected duration(minutes: number): string {
+    return duration(minutes, this.i18n);
+  }
+  protected lessons(n: number): string {
+    return this.i18n.plural('courses.lessonCount', n);
+  }
 
   protected readonly mine = toSignal(inject(ActivatedRoute).queryParamMap.pipe(map((p) => p.get('show') === 'started')), { requireSync: true });
   protected readonly courses = signal<CourseCard[] | null>(null);
@@ -44,7 +51,7 @@ export class CourseCatalog {
     this.error.set(null);
     this.request = this.api.catalog().subscribe({
       next: (c) => this.courses.set(c),
-      error: (e: unknown) => this.error.set(e instanceof ApiError ? e.message : 'Could not load the courses.'),
+      error: (e: unknown) => this.error.set(this.i18n.error(e, 'courses.loadFailed')),
     });
   }
 

@@ -9,33 +9,33 @@
     </div>
     <p class="hint">
       <svg [lucideIcon]="icons.info" [size]="16" aria-hidden="true" />
-      Want to change your name or password? Ask your teacher.
+      {{ 'profile.hint' | transloco }}
     </p>
   </ck-card>
 
   <ck-card padding="lg" class="rewards">
-    <h3>Level and badges</h3>
+    <h3>{{ 'profile.levelBadges' | transloco }}</h3>
     @if (progress(); as p) {
       <ck-level-card [level]="p.level" />
       @if (earned().length) {
-        <ul class="badges" aria-label="My badges">
+        <ul class="badges" [attr.aria-label]="'profile.myBadges' | transloco">
           @for (a of earned(); track a.code) {
-            <li [title]="a.title"><ck-achievement-medal [achievement]="a" [size]="48" /><span>{{ a.title }}</span></li>
+            <li [title]="('achievements.' + a.code + '.title') | transloco"><ck-achievement-medal [achievement]="a" [size]="48" /><span>{{ ('achievements.' + a.code + '.title') | transloco }}</span></li>
           }
         </ul>
       } @else {
-        <p class="ck-muted">No badges yet — watch your first lesson video to earn one.</p>
+        <p class="ck-muted">{{ 'profile.noBadges' | transloco }}</p>
       }
-      <a routerLink="/rewards" class="all">See all rewards</a>
+      <a routerLink="/rewards" class="all">{{ 'profile.seeRewards' | transloco }}</a>
     } @else if (progressError()) {
-      <p class="ck-notice error" role="alert">Could not load your level and badges.</p>
+      <p class="ck-notice error" role="alert">{{ 'profile.rewardsFailed' | transloco }}</p>
     } @else {
-      <p class="ck-muted" role="status">Loading…</p>
+      <p class="ck-muted" role="status">{{ 'common.loading' | transloco }}</p>
     }
   </ck-card>
 
   <ck-card padding="lg">
-    <h3 id="avatar-title">Choose your avatar</h3>
+    <h3 id="avatar-title">{{ 'profile.chooseAvatar' | transloco }}</h3>
     <div class="avatars" role="radiogroup" aria-labelledby="avatar-title">
       @for (t of themes; track t.theme) {
         <button
@@ -46,14 +46,14 @@
           [disabled]="saving() !== null"
           (click)="choose(t.theme)"
         >
-          <ck-avatar size="lg" [name]="t.label" [theme]="t.theme" aria-hidden="true" />
-          <span>{{ t.label }}</span>
+          <ck-avatar size="lg" [name]="('avatars.' + t.theme) | transloco" [theme]="t.theme" aria-hidden="true" />
+          <span>{{ ('avatars.' + t.theme) | transloco }}</span>
           @if (selected() === t.theme) { <svg class="tick" [lucideIcon]="icons.check" [size]="16" aria-hidden="true" /> }
         </button>
       }
     </div>
     <p class="save-state" role="status">
-      @if (saving()) { Saving… } @else if (saved()) { Avatar saved! }
+      @if (saving()) { {{ 'profile.saving' | transloco }} } @else if (saved()) { {{ 'profile.saved' | transloco }} }
     </p>
     @if (saveError(); as err) {
       <p class="ck-notice error" role="alert"><svg [lucideIcon]="icons.alert" [size]="18" /> {{ err }}</p>
@@ -61,19 +61,19 @@
   </ck-card>
 
   <section class="learning" aria-labelledby="learning-title">
-    <h3 id="learning-title">My learning</h3>
+    <h3 id="learning-title">{{ 'profile.myLearning' | transloco }}</h3>
     @if (loadError()) {
-      <p class="ck-notice error" role="alert">Could not load your learning progress. Refresh the page to try again.</p>
+      <p class="ck-notice error" role="alert">{{ 'profile.learningFailed' | transloco }}</p>
     } @else if (stats(); as s) {
       <div class="stats">
-        <ck-stat-tile [icon]="icons.lessons" label="Lessons completed" [value]="s.lessonsCompleted" />
-        <ck-stat-tile [icon]="icons.videos" label="Videos watched" [value]="s.videosWatched" tone="info" />
-        <ck-stat-tile [icon]="icons.time" label="Watch time" [value]="watchTime()" tone="success" />
-        <ck-stat-tile [icon]="icons.courses" label="Courses completed" [value]="s.coursesCompleted" tone="reward" />
-        <ck-stat-tile [icon]="icons.quizzes" label="Quizzes passed" [value]="s.quizzesPassed" [hint]="quizHint(s)" tone="magic" />
+        <ck-stat-tile [icon]="icons.lessons" [label]="'dashboard.stats.lessonsCompleted' | transloco" [value]="s.lessonsCompleted" />
+        <ck-stat-tile [icon]="icons.videos" [label]="'dashboard.stats.videosWatched' | transloco" [value]="s.videosWatched" tone="info" />
+        <ck-stat-tile [icon]="icons.time" [label]="'dashboard.stats.watchTime' | transloco" [value]="watchTime()" tone="success" />
+        <ck-stat-tile [icon]="icons.courses" [label]="'profile.coursesCompleted' | transloco" [value]="s.coursesCompleted" tone="reward" />
+        <ck-stat-tile [icon]="icons.quizzes" [label]="'dashboard.stats.quizzesPassed' | transloco" [value]="s.quizzesPassed" [hint]="quizHint(s)" tone="magic" />
       </div>
     } @else {
-      <p class="ck-muted" role="status">Loading…</p>
+      <p class="ck-muted" role="status">{{ 'common.loading' | transloco }}</p>
     }
 
     @if (courses()) {
@@ -82,15 +82,15 @@
           @for (c of started(); track c.id) {
             <li>
               <a [routerLink]="['/courses', c.slug]">{{ c.title }}</a>
-              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="c.title + ' progress'" [tone]="c.completed ? 'success' : 'primary'" />
-              <span class="ck-muted ck-num">{{ c.completedLessons }} / {{ c.lessonCount }} lessons</span>
+              <ck-progress-bar [value]="c.completedLessons" [max]="c.lessonCount" [label]="'courses.progress' | transloco: { title: c.title }" [tone]="c.completed ? 'success' : 'primary'" />
+              <span class="ck-muted ck-num">{{ 'courses.lessonsOf' | transloco: { done: c.completedLessons, total: c.lessonCount } }}</span>
             </li>
           }
         </ul>
       } @else {
-        <p class="ck-muted">You have not started a course yet. <a routerLink="/courses">Find one to start</a>.</p>
+        <p class="ck-muted">{{ 'profile.noCourses' | transloco }} <a routerLink="/courses">{{ 'profile.findOne' | transloco }}</a>.</p>
       }
     }
-    <p class="ck-muted soon">Avatar accessories are coming soon.</p>
+    <p class="ck-muted soon">{{ 'profile.soon' | transloco }}</p>
   </section>
 </div>

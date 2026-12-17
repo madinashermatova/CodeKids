@@ -232,7 +232,7 @@ describe('Lesson quiz (real API)', () => {
     await t.settle();
     t.http.expectOne(QUIZ_URLS.state('l-1')).flush({ data: { ...READY, lessonState: 'QUIZ_LOCKED', canStart: false, blockedReason: 'QUIZ_LOCKED' } });
     await t.settle();
-    expect(t.panel().querySelector('[role="alert"]')?.textContent).toContain('Watch the video again');
+    expect(t.panel().querySelector('[role="alert"]')?.textContent).toContain('Watch the video again to unlock new attempts');
     expect(t.panel().textContent).toContain('Quiz locked');
   });
 });

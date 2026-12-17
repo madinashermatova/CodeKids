@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
+import { Translator } from '../../core/i18n/translator';
 import { API_BASE, ApiResponse } from '../../core/api/api';
 import {
   LucideCircleCheck,
@@ -67,21 +68,24 @@ export class LearningApi {
   }
 }
 
-export const LEVEL_LABEL: Record<CourseLevel, string> = { BEGINNER: 'Beginner', INTERMEDIATE: 'Intermediate', ADVANCED: 'Advanced' };
+/** Translation key of a course level label. */
+export const levelKey = (level: CourseLevel): string => `courses.level.${level}`;
 
 /** How each lesson state is shown: always icon + text, never colour alone. */
-export const LESSON_STATE: Record<LessonState, { readonly label: string; readonly icon: LucideIconInput; readonly tone: CkTone }> = {
-  LOCKED: { label: 'Locked', icon: LucideLock, tone: 'neutral' },
-  AVAILABLE: { label: 'Ready to start', icon: LucideCirclePlay, tone: 'primary' },
-  VIDEO_IN_PROGRESS: { label: 'Watching', icon: LucideCircleDot, tone: 'info' },
-  VIDEO_WATCHED: { label: 'Quiz next', icon: LucideCircleDot, tone: 'reward' },
-  QUIZ_LOCKED: { label: 'Rewatch needed', icon: LucideRotateCcw, tone: 'danger' },
-  COMPLETED: { label: 'Completed', icon: LucideCircleCheck, tone: 'success' },
+export const LESSON_STATE: Record<LessonState, { readonly labelKey: string; readonly icon: LucideIconInput; readonly tone: CkTone }> = {
+  LOCKED: { labelKey: 'courses.state.LOCKED', icon: LucideLock, tone: 'neutral' },
+  AVAILABLE: { labelKey: 'courses.state.AVAILABLE', icon: LucideCirclePlay, tone: 'primary' },
+  VIDEO_IN_PROGRESS: { labelKey: 'courses.state.VIDEO_IN_PROGRESS', icon: LucideCircleDot, tone: 'info' },
+  VIDEO_WATCHED: { labelKey: 'courses.state.VIDEO_WATCHED', icon: LucideCircleDot, tone: 'reward' },
+  QUIZ_LOCKED: { labelKey: 'courses.state.QUIZ_LOCKED', icon: LucideRotateCcw, tone: 'danger' },
+  COMPLETED: { labelKey: 'courses.state.COMPLETED', icon: LucideCircleCheck, tone: 'success' },
 };
 
-/** "1 h 25 min", "40 min". */
-export function duration(minutes: number): string {
+/** "1 h 25 min", "40 min" (unit words come from the active language). */
+export function duration(minutes: number, i18n: Translator): string {
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
-  return h ? (m ? `${h} h ${m} min` : `${h} h`) : `${m} min`;
+  const hours = i18n.t('common.hours', { count: h });
+  const mins = i18n.t('common.minutes', { count: m });
+  return h ? (m ? `${hours} ${mins}` : hours) : mins;
 }

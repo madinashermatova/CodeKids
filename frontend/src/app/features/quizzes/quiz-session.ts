@@ -1,6 +1,7 @@
+import { ApiError } from '../../core/api/api-error';
 import { computed, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { ApiError } from '../../core/api/api-error';
+import { Translator } from '../../core/i18n/translator';
 import { AttemptResult, OpenAttempt, QuizApi, QuizQuestion, QuizState } from './quiz-api';
 
 export type QuizView = 'overview' | 'taking' | 'result';
@@ -30,6 +31,7 @@ export class QuizSession {
   constructor(
     private readonly api: QuizApi,
     private readonly lessonId: string,
+    private readonly i18n: Translator,
   ) {}
 
   async refresh(): Promise<void> {
@@ -37,7 +39,7 @@ export class QuizSession {
       this.state.set(await firstValueFrom(this.api.state(this.lessonId)));
       this.loadError.set(null);
     } catch (e) {
-      this.loadError.set(message(e, 'Could not load the quiz.'));
+      this.loadError.set(this.i18n.error(e, 'quiz.loadFailed'));
     }
   }
 
@@ -55,7 +57,7 @@ export class QuizSession {
       this.view.set('taking');
       await this.refresh();
     } catch (e) {
-      this.error.set(message(e, 'Could not start the quiz.'));
+      this.error.set(this.i18n.error(e, 'quiz.startFailed'));
       await this.refresh();
     } finally {
       this.busy.set(false);
@@ -108,7 +110,7 @@ export class QuizSession {
           return stored;
         }
       }
-      this.error.set(message(e, 'Could not submit your answers.'));
+      this.error.set(this.i18n.error(e, 'quiz.submitFailed'));
       return null;
     } finally {
       this.busy.set(false);
@@ -123,7 +125,7 @@ export class QuizSession {
       const a = await firstValueFrom(this.api.attempt(attemptId));
       if (a.status === 'SUBMITTED') this.showResultView(a);
     } catch (e) {
-      this.error.set(message(e, 'Could not load that attempt.'));
+      this.error.set(this.i18n.error(e, 'quiz.attemptLoadFailed'));
     } finally {
       this.busy.set(false);
     }
@@ -139,8 +141,4 @@ export class QuizSession {
     this.result.set(result);
     this.view.set('result');
   }
-}
-
-function message(e: unknown, fallback: string): string {
-  return e instanceof ApiError ? e.message : fallback;
 }
