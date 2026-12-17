@@ -646,3 +646,11 @@
 ## 2026-12-17 — Phase 8 (task 8.8)
 - Docs aligned with the shipped design: ARCHITECTURE principle now says the server replays every
   program; API "planned groups" removed; README status; DEVELOPMENT_PLAN marks Phase 8 as built.
+
+## 2026-12-17 — Phase 9 (tasks 9.1–9.2)
+- `GET /admin/analytics` (SUPER_ADMIN, read-only, 60 s cache, no migration): 30-day Tashkent
+  activity series, per-course and per-lesson statistics, hardest questions, Robo Maze solves and
+  stars per level, inactive students (by public display name). `LearningModule` now exports `Clock`.
+- Tests: `analytics-rules.spec.ts` (6) and `admin-analytics.e2e-spec.ts` (4: 401/403, empty
+  platform, exact numbers over seeded history incl. privacy check, cache). Backend typecheck and
+  build clean; unit 136/136; e2e 266/266 (31 suites; the admin access sweep covers the new route).

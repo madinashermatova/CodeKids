@@ -275,6 +275,39 @@ so publishing cannot race a question being removed. Audit (`entityType` `Lesson`
 A change writes `RANKING_SETTINGS_UPDATED` (metadata: `{ changes: { field: { from, to } } }`;
 no row when nothing changed) and clears the leaderboard cache, so boards use it at once.
 
+### Admin — analytics · `SUPER_ADMIN` · since 9.1
+
+`GET /admin/analytics` — read-only, no parameters, computed from the existing tables (no new
+data) and cached for 60 s. Students appear by public display name only.
+
+```json
+{ "data": {
+  "windowDays": 30,
+  "activity": [ { "day": "2026-12-17", "activeStudents": 2, "lessonsCompleted": 0, "quizAttempts": 2 } ],
+  "courses": [ { "id": "…", "slug": "html", "title": "HTML", "students": { "started": 2, "completed": 0 },
+                 "lessons": [ { "id": "…", "title": "Headings", "started": 2, "completed": 1,
+                                "quizAttempts": 4, "averageScore": 62.5, "lockedNow": 1 } ] } ],
+  "hardQuestions": [ { "questionId": "…", "lessonTitle": "Headings", "prompt": "Is h1 a heading?", "answers": 4, "wrongPercent": 50 } ],
+  "games": { "studentsPlaying": 2,
+             "levels": [ { "code": "maze-01", "number": 1, "title": "First steps", "solved": 2, "averageStars": 2 } ] },
+  "inactive": { "thresholdDays": 14, "total": 2,
+                "students": [ { "id": "…", "publicDisplayName": "Dilya S.", "lastActivityAt": null } ] },
+  "generatedAt": "…" } }
+```
+- `activity`: the last 30 Asia/Tashkent days, oldest first, one point per day. A student is
+  active on a day when they completed a lesson, submitted a quiz attempt or finished a video
+  cycle; each counts once per day.
+- `courses`: published courses, their published modules' published lessons. `started` = students
+  with a progress row; course `completed` = `COURSE` XP rows; `averageScore` over submitted
+  attempts only (one decimal, `null` without attempts); `lockedNow` = students waiting for a rewatch.
+- `hardQuestions`: up to 10 questions with ≥ 3 graded answers and ≥ 1 wrong, highest wrong share
+  first (prompt cut at 140 characters).
+- `games.levels`: all 12 Robo Maze levels with the number of students who solved them and the
+  mean best stars.
+- `inactive`: active student accounts older than 14 days whose last login and last learning
+  activity are both ≥ 14 days ago (or absent); the 20 longest idle, oldest first. Deactivated
+  and brand-new accounts are not listed.
+
 ### Admin — audit log · `SUPER_ADMIN` · since 3.10
 
 Read-only; nothing in the API edits or deletes audit entries.

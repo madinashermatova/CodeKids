@@ -19,8 +19,8 @@ the Product Owner 2026-12-16). All tasks 5.1–5.8 done.
 the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
 **Phase 7 — Leaderboard: ✅ done** (approved 2026-12-16 with decisions P7-1…P7-6; accepted by
 the Product Owner 2026-12-16). All tasks 7.1–7.8 done.
-**Phase 8 — Coding games: ✅ built, awaiting acceptance** (approved 2026-12-16 with decisions P8-1…P8-7).
-All tasks 8.1–8.8 done; **awaiting Product Owner acceptance of Phase 8**. Open item: browser run of all 12 levels (see CHANGELOG 8.7).
+**Phase 8 — Coding games: ✅ done, accepted 2026-12-17** (approved 2026-12-16 with decisions P8-1…P8-7).
+All tasks 8.1–8.8 done; Phase 8 accepted by the Product Owner on 2026-12-17. Phase 9 plan proposed, awaiting approval. Open item: browser run of all 12 levels (see CHANGELOG 8.7).
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -225,5 +225,15 @@ pointer (Run etc. work by keyboard); designed for tablet/desktop, zoom on phones
 - ✅ 8.7 Tests, bundle size check, browser check
 - ✅ 8.8 Docs, Phase 8 report
 
-## Phase 9 — Analytics & polish ⬜
+## Phase 9 — Analytics & polish 🔄
+Decisions (approved 2026-12-17): P9-1 charts are our own SVG/CSS, no chart library · P9-2 i18n
+(uz/ru/en, `@jsverse/transloco`) is **not** part of Phase 9 — separate phase, to be planned ·
+P9-3 statistics are computed per request from existing tables, cached 60 s, no migration ·
+P9-4 no CSV export for now.
+- ✅ 9.1 Analytics API (`GET /admin/analytics`: activity, courses, hard questions, games, inactive students)
+- ✅ 9.2 Backend tests with exact numbers (rules unit tests + `admin-analytics.e2e-spec.ts`)
+- ⬜ 9.3 Admin "Analytics" page (`/admin/analytics`, sidebar item, SVG charts)
+- ⬜ 9.4 Polish pass: loading/error/empty states, mobile and keyboard, reduced motion, hard-coded values
+- ⬜ 9.5 Tests, bundle check, browser check, docs, Phase 9 report
+
 ## Phase 10 — Security, testing & deployment ⬜

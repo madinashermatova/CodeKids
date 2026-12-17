@@ -4,6 +4,8 @@ import { GamificationModule } from '../gamification/gamification.module';
 import { LeaderboardModule } from '../leaderboard/leaderboard.module';
 import { LearningModule } from '../learning/learning.module';
 import { VideoModule } from '../video/video.module';
+import { AdminAnalyticsController } from './analytics/admin-analytics.controller';
+import { AdminAnalyticsService } from './analytics/admin-analytics.service';
 import { AdminAuditController } from './audit/admin-audit.controller';
 import { AdminAuditService } from './audit/admin-audit.service';
 import { AdminContentController } from './content/admin-content.controller';
@@ -22,7 +24,7 @@ import { AdminStudentsService } from './students/admin-students.service';
 /** SUPER_ADMIN APIs under /api/v1/admin. Every controller here must carry @Roles('SUPER_ADMIN'). */
 @Module({
   imports: [AuthModule, VideoModule, LearningModule, GamificationModule, LeaderboardModule],
-  controllers: [AdminAuditController, AdminDashboardController, AdminStudentsController, AdminContentController, AdminQuizzesController, AdminRankingController],
-  providers: [AdminAuditService, AdminDashboardService, AdminStudentsService, AdminCoursesService, AdminModulesService, AdminLessonsService, AdminQuizzesService, AdminRankingService],
+  controllers: [AdminAnalyticsController, AdminAuditController, AdminDashboardController, AdminStudentsController, AdminContentController, AdminQuizzesController, AdminRankingController],
+  providers: [AdminAnalyticsService, AdminAuditService, AdminDashboardService, AdminStudentsService, AdminCoursesService, AdminModulesService, AdminLessonsService, AdminQuizzesService, AdminRankingService],
 })
 export class AdminModule {}

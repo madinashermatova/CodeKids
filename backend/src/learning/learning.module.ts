@@ -12,6 +12,6 @@ import { VideoProgressService } from './video-progress.service';
   imports: [VideoModule, GamificationModule],
   controllers: [LearningController],
   providers: [Clock, LearningService, VideoProgressService, QuizService],
-  exports: [LearningService],
+  exports: [LearningService, Clock],
 })
 export class LearningModule {}
