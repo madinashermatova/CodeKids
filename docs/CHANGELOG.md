@@ -726,3 +726,12 @@
 - `docs/DEPLOYMENT.md` (setup, first release, verification, update/rollback, backups, operations, gaps) and
   `deploy/nginx-codekids.conf`, `Caddyfile`, `codekids-api.service`; `.gitattributes` keeps shell/config files LF.
 - Not executed anywhere: no server, domain or account exists.
+
+## 2026-12-17 — Phase 10 (task 10.8)
+- Final run: backend typecheck/build clean, unit 147/147, e2e 270/270 (32 suites), frontend 162/162,
+  `ng build` (initial 316.9 kB), `check:csp` passed, `npm audit --omit=dev --audit-level=critical` exit 0.
+- Browser (static server + API proxy on one origin, test database, CSP enforced): all admin pages incl. the lesson
+  editor's YouTube preview and Analytics loaded with no violations; the 8.7 gap closed at API level: all 12 Robo Maze
+  levels solved with the optimal programs against the live server (3 stars each, levels unlocked in order, badges
+  "First program" and "Maze master" appeared on the student dashboard). Blockly UI was exercised on level 1–2 earlier
+  and on level 1 under CSP; levels 3–12 were not played by dragging blocks.

@@ -236,7 +236,7 @@ P9-4 no CSV export for now.
 - ✅ 9.4 Polish pass: loading/error/empty states, mobile and keyboard, reduced motion, hard-coded values
 - ✅ 9.5 Tests, bundle check, docs, Phase 9 report (browser check of 8.7/9.3/9.4 still open: port 3000 busy)
 
-## Phase 10 — Security, testing & deployment 🔄
+## Phase 10 — Security, testing & deployment ✅ done, accepted 2026-12-17
 Decisions (approved 2026-12-17): P10-1 target = one Linux VPS, reverse proxy (Nginx/Caddy), API and
 Angular static files on one origin; no paid service chosen or account created without the PO · P10-2
 rate-limit counters stay in memory (one API instance, no Redis) · P10-3 CI on GitHub Actions · P10-4
@@ -248,5 +248,5 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.5 CI (GitHub Actions, `.github/workflows/ci.yml`; first real run happens on the next push)
 - ✅ 10.6 Backup and restore scripts (`deploy/backup.sh`, `restore.sh`, `pg-env.sh`); restore verified against the dev database's dump (identical row counts)
 - ✅ 10.7 Deployment guide and runbook (`docs/DEPLOYMENT.md`, `deploy/` configs); written only, nothing deployed
-- ⬜ 10.8 Final full test run, browser checks (incl. 8.7 / 9.3 / 9.4), Phase 10 report
+- ✅ 10.8 Final full test run and browser checks, Phase 10 report (accepted 2026-12-17)
 
