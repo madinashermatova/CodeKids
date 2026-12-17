@@ -721,3 +721,8 @@
 - `deploy/backup.sh`, `deploy/restore.sh`, `deploy/pg-env.sh`; procedure and verification in DATABASE.md.
 - Restore tested against a real dump of the development database (read-only on the source): 23 tables, identical
   row counts; refusal paths tested.
+
+## 2026-12-17 — Phase 10 (task 10.7)
+- `docs/DEPLOYMENT.md` (setup, first release, verification, update/rollback, backups, operations, gaps) and
+  `deploy/nginx-codekids.conf`, `Caddyfile`, `codekids-api.service`; `.gitattributes` keeps shell/config files LF.
+- Not executed anywhere: no server, domain or account exists.

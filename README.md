@@ -51,6 +51,7 @@ npm run test:frontend
 | [docs/PROJECT_SPEC.md](docs/PROJECT_SPEC.md) | Product requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Technical architecture |
 | [docs/DATABASE.md](docs/DATABASE.md) | Data model |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deployment guide and runbook (written, not yet executed) |
 | [docs/API.md](docs/API.md) | API conventions and endpoints |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Design tokens and UI standards |
 | [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md) | Phases and task status |

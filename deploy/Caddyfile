@@ -1,0 +1,33 @@
+# Caddy alternative to Nginx: automatic HTTPS (certificates are obtained and renewed by Caddy).
+# Replace codekids.example. Not applied anywhere yet. Same headers as deploy/security-headers.conf;
+# keep the two policies identical (the CSP guard `npm run check:csp` reads the Nginx file).
+codekids.example {
+	root * /var/www/codekids
+	encode zstd gzip
+
+	header {
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://www.youtube.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' data: blob: https:; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	handle /api/* {
+		header Cache-Control no-store
+		# One proxy hop in front of the API: TRUST_PROXY=1. Caddy sets X-Forwarded-For itself.
+		reverse_proxy 127.0.0.1:3000 {
+			header_up -X-Forwarded-For
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	handle {
+		@assets path *.js *.css *.woff2 *.svg *.png *.jpg *.webp *.ico
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

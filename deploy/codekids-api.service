@@ -1,0 +1,36 @@
+# systemd unit for the NestJS API. Copy to /etc/systemd/system/codekids-api.service, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now codekids-api
+# Environment file /etc/codekids/api.env (owner root, group codekids, mode 640) holds NODE_ENV=production,
+# DATABASE_URL, JWT_ACCESS_SECRET, FRONTEND_ORIGIN, TRUST_PROXY=1 … (see backend/.env.example).
+# It is never committed.
+[Unit]
+Description=CodeKids Academy API
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=codekids
+Group=codekids
+WorkingDirectory=/opt/codekids/backend
+EnvironmentFile=/etc/codekids/api.env
+ExecStart=/usr/bin/node dist/main.js
+Restart=on-failure
+RestartSec=3
+# SIGTERM -> Nest closes the HTTP server, then the database pool (enableShutdownHooks).
+KillSignal=SIGTERM
+TimeoutStopSec=20
+
+# Hardening: the API needs the network and its own directory, nothing else.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+ReadOnlyPaths=/opt/codekids
+
+[Install]
+WantedBy=multi-user.target

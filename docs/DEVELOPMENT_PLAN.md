@@ -247,6 +247,6 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.4 Production configuration: stricter env validation (F1), migrate-deploy procedure, health, logging
 - ✅ 10.5 CI (GitHub Actions, `.github/workflows/ci.yml`; first real run happens on the next push)
 - ✅ 10.6 Backup and restore scripts (`deploy/backup.sh`, `restore.sh`, `pg-env.sh`); restore verified against the dev database's dump (identical row counts)
-- ⬜ 10.7 Deployment guide and runbook (no real deployment without PO approval)
+- ✅ 10.7 Deployment guide and runbook (`docs/DEPLOYMENT.md`, `deploy/` configs); written only, nothing deployed
 - ⬜ 10.8 Final full test run, browser checks (incl. 8.7 / 9.3 / 9.4), Phase 10 report
 
