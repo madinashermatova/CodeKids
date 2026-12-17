@@ -25,7 +25,7 @@
   color: var(--ck-color-ink);
   background: linear-gradient(145deg, var(--ck-white), var(--ck-color-reward));
   box-shadow:
-    inset 0 -3px 0 rgb(0 0 0 / 0.06),
+    inset 0 -3px 0 color-mix(in srgb, var(--ck-slate-900) 6%, transparent),
     var(--ck-shadow-sm);
 }
 

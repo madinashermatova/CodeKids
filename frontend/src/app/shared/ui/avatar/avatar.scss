@@ -8,10 +8,10 @@
   border-radius: 50%;
   color: var(--ck-white);
   background:
-    radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.45), transparent 45%),
+    radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--ck-white) 45%, transparent), transparent 45%),
     linear-gradient(145deg, var(--c2), var(--c1));
   box-shadow:
-    inset 0 -3px 6px rgb(0 0 0 / 0.12),
+    inset 0 -3px 6px color-mix(in srgb, var(--ck-slate-900) 12%, transparent),
     0 0 0 2px var(--ck-color-surface);
 }
 

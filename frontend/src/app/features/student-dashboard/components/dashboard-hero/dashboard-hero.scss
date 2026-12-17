@@ -14,7 +14,7 @@
   border-radius: var(--ck-radius-lg);
   color: var(--ck-color-text-inverse);
   background:
-    radial-gradient(circle at 85% 20%, rgb(255 255 255 / 0.18), transparent 40%),
+    radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--ck-white) 18%, transparent), transparent 40%),
     radial-gradient(circle at 10% 110%, color-mix(in srgb, var(--ck-color-info) 45%, transparent), transparent 45%),
     linear-gradient(135deg, var(--ck-color-ink), var(--ck-color-primary));
   box-shadow: var(--ck-shadow-lg);

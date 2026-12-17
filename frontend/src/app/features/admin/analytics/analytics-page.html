@@ -95,7 +95,7 @@
       <p class="ck-muted note">{{ d.inactive.total }} active {{ d.inactive.total === 1 ? 'account has' : 'accounts have' }} done nothing for {{ d.inactive.thresholdDays }}+ days{{ d.inactive.total > d.inactive.students.length ? ' (showing the longest idle)' : '' }}.</p>
       <ul class="inactive">
         @for (s of d.inactive.students; track s.id) {
-          <li><strong>{{ s.publicDisplayName }}</strong> <span class="ck-muted">last seen {{ ago(s.lastActivityAt) }}</span></li>
+          <li><strong>{{ s.publicDisplayName }}</strong> <span class="ck-muted"><span class="sr-only">, </span>last seen {{ ago(s.lastActivityAt) }}</span></li>
         }
       </ul>
     }

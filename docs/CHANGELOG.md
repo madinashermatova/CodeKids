@@ -663,3 +663,14 @@
   initial bundle 316.9 kB, lazy `analytics-page` chunk 12.4 kB (4.0 kB transfer).
 - Not done: browser check — port 3000 is still held by another project's process, so the backend
   could not be started.
+
+## 2026-12-17 — Phase 9 (task 9.4)
+- Polish audit (code level): no hex colours outside the token files; the 14 remaining literal `rgb(…)`
+  overlays/shadows in 7 components now use `color-mix()` of `--ck-white` / `--ck-slate-900`.
+  Reduced motion is handled globally (`_base.scss`, `_tokens.scss` zero all durations); focus rings
+  replace every `outline: none`; both layouts have a skip link and a focusable `<main>`; the student
+  drawer closes with Escape; every page has loading and error states; no icon-only button lacks a label.
+- Analytics "students to check in on": a screen-reader-only comma joins the name and "last seen …".
+- Tests: frontend 162/162, build OK (initial 316.9 kB). Not done: visual/mobile/keyboard check in the
+  browser (port 3000 held by another project's process).
+- Found, left alone: `GamesPromo` and `WeeklyActivity` prototype components are no longer used by any page.

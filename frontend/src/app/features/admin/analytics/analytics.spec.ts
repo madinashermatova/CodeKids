@@ -77,10 +77,10 @@ describe('Admin analytics', () => {
     expect(el().querySelectorAll('.levels li')).toHaveLength(12);
     expect(el().querySelector('.levels li:first-child')?.textContent).toContain('2 ★');
     expect(el().querySelector('.levels li:nth-child(3)')?.textContent).toContain('—');
-    // The name and "last seen …" are separate flex items, so no space is needed between them.
+    // Name and "last seen …" are separate flex items; a screen-reader-only comma joins them.
     expect([...el().querySelectorAll('.inactive li')].map((li) => [...li.children].map((c) => c.textContent))).toEqual([
-      ['Dilya S.', 'last seen never'],
-      ['Eldor M.', expect.stringMatching(/^last seen /)],
+      ['Dilya S.', ', last seen never'],
+      ['Eldor M.', expect.stringMatching(/^, last seen /)],
     ]);
   });
 

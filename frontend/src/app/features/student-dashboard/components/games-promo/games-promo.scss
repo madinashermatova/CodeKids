@@ -11,7 +11,7 @@
   border-radius: var(--ck-radius-card);
   color: var(--ck-color-text-inverse);
   background:
-    radial-gradient(circle at 90% 10%, rgb(255 255 255 / 0.2), transparent 40%),
+    radial-gradient(circle at 90% 10%, color-mix(in srgb, var(--ck-white) 20%, transparent), transparent 40%),
     linear-gradient(140deg, var(--ck-color-magic), var(--ck-color-ink));
   box-shadow: var(--ck-shadow-md);
 }
@@ -23,7 +23,7 @@
   flex-shrink: 0;
   padding: var(--ck-space-3);
   border-radius: var(--ck-radius-control);
-  background: rgb(255 255 255 / 0.1);
+  background: color-mix(in srgb, var(--ck-white) 10%, transparent);
   transform: perspective(300px) rotateX(18deg) rotateZ(-8deg);
 }
 
@@ -31,10 +31,10 @@
   width: 22px;
   height: 22px;
   border-radius: 6px;
-  background: rgb(255 255 255 / 0.12);
+  background: color-mix(in srgb, var(--ck-white) 12%, transparent);
 
   &.path {
-    background: rgb(255 255 255 / 0.4);
+    background: color-mix(in srgb, var(--ck-white) 40%, transparent);
   }
   &.robot {
     background: var(--ck-color-info);

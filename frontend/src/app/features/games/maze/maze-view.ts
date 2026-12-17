@@ -66,7 +66,7 @@ const ROTATE: Record<Frame['dir'], number> = { N: 0, E: 90, S: 180, W: 270 };
       color: var(--ck-color-primary);
     }
     .robo.crash { color: var(--ck-color-danger); }
-    .bot { filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.15)); }
+    .bot { filter: drop-shadow(0 1px 1px color-mix(in srgb, var(--ck-slate-900) 15%, transparent)); }
     .facing {
       position: absolute;
       top: 2px;

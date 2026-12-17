@@ -24,14 +24,14 @@ import { Achievement, TIER_LABEL, iconFor } from './rewards-api';
       border-radius: 50%;
       color: var(--ck-white);
       background:
-        radial-gradient(circle at 32% 28%, rgb(255 255 255 / 0.6), transparent 42%),
+        radial-gradient(circle at 32% 28%, color-mix(in srgb, var(--ck-white) 60%, transparent), transparent 42%),
         linear-gradient(150deg, var(--m2), var(--m1));
-      box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.14), inset 0 0 0 4px rgb(255 255 255 / 0.35), var(--ck-shadow-md);
+      box-shadow: inset 0 -4px 0 color-mix(in srgb, var(--ck-slate-900) 14%, transparent), inset 0 0 0 4px color-mix(in srgb, var(--ck-white) 35%, transparent), var(--ck-shadow-md);
     }
     .tier-gold { --m1: color-mix(in srgb, var(--ck-color-reward) 70%, var(--ck-color-danger)); --m2: var(--ck-color-reward); color: var(--ck-color-ink); }
     .tier-silver { --m1: var(--ck-slate-500); --m2: var(--ck-slate-200); color: var(--ck-color-ink); }
     .tier-bronze { --m1: color-mix(in srgb, var(--ck-color-danger) 60%, var(--ck-color-ink)); --m2: color-mix(in srgb, var(--ck-color-reward) 50%, var(--ck-color-danger)); }
-    .locked { --m1: var(--ck-slate-300); --m2: var(--ck-slate-100); color: var(--ck-slate-500); box-shadow: inset 0 0 0 3px rgb(255 255 255 / 0.5); }
+    .locked { --m1: var(--ck-slate-300); --m2: var(--ck-slate-100); color: var(--ck-slate-500); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--ck-white) 50%, transparent); }
   `,
   host: { '[style.--size]': 'size() + "px"' },
   changeDetection: ChangeDetectionStrategy.OnPush,
