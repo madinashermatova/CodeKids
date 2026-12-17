@@ -245,7 +245,7 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.2 Rate limits for heartbeat, quiz and game writes (per student) + tests (F2)
 - ✅ 10.3 CSP and security headers (`deploy/security-headers.conf`, `npm run check:csp`); student pages verified enforced in the browser, admin pages still to check before switching from Report-Only (F3)
 - ✅ 10.4 Production configuration: stricter env validation (F1), migrate-deploy procedure, health, logging
-- ⬜ 10.5 CI (GitHub Actions)
+- ✅ 10.5 CI (GitHub Actions, `.github/workflows/ci.yml`; first real run happens on the next push)
 - ⬜ 10.6 Backup and restore script + restore test on the test database
 - ⬜ 10.7 Deployment guide and runbook (no real deployment without PO approval)
 - ⬜ 10.8 Final full test run, browser checks (incl. 8.7 / 9.3 / 9.4), Phase 10 report

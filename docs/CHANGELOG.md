@@ -709,3 +709,10 @@
 - `.env.example` documents `NODE_ENV`, `PORT`, `FRONTEND_ORIGIN`.
 - Real start with a bad production environment refused with a readable message. Graceful shutdown on SIGTERM
   could not be exercised on Windows; to be verified on the Linux host (runbook).
+
+## 2026-12-17 — Phase 10 (task 10.5)
+- `.github/workflows/ci.yml`: backend job (build/typecheck, unit, e2e against a PostgreSQL 17 service container),
+  frontend job (tests, production build, `check:csp`), audit job (gate: critical advisories in production
+  dependencies; full report is informational). Read-only token, no secrets, throw-away JWT key per run,
+  concurrency cancels superseded runs.
+- The workflow itself has not run on GitHub yet; its steps were verified locally (same commands).

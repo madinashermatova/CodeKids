@@ -1,0 +1,93 @@
+# Continuous integration (Phase 10, task 10.5). No secrets are used: the database is a throw-away
+# PostgreSQL service container and the JWT key is generated for each run.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: 24
+  # Test-only value, also read by `prisma generate` during npm ci. The e2e setup creates and
+  # migrates "<db>_test" and refuses any other database name.
+  DATABASE_URL: postgresql://codekids:ci-only-password@localhost:5432/codekids
+
+jobs:
+  backend:
+    name: Backend (typecheck, unit, e2e)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: codekids
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: codekids
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U codekids"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Generate a throw-away JWT key
+        run: echo "JWT_ACCESS_SECRET=$(openssl rand -base64 48 | tr '+/' '-_' | tr -d '=\n')" >> "$GITHUB_ENV"
+      - name: Typecheck and build
+        run: npm run build --workspace backend
+      - name: Unit tests
+        run: npm test --workspace backend
+      - name: End-to-end tests
+        run: npm run test:e2e --workspace backend
+
+  frontend:
+    name: Frontend (tests, build, CSP check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Unit tests
+        run: npm run test:frontend
+      - name: Production build
+        run: npm run build:frontend
+      - name: CSP guard
+        run: npm run check:csp --workspace frontend
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      # Gate: fail only on critical advisories in production dependencies. The three "high"
+      # findings (prisma CLI -> effect, see docs/ARCHITECTURE.md §11c) are accepted until Prisma ships a fix.
+      - name: Production dependencies (gate)
+        run: npm audit --omit=dev --audit-level=critical
+      # Visibility only: everything incl. build tooling. Never blocks.
+      - name: Full report (informational)
+        run: npm audit || true
