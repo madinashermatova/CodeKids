@@ -1,14 +1,13 @@
 import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LeaderboardPeriod } from '../../models/leaderboard.models';
 
-export const PERIOD_LABEL: Record<LeaderboardPeriod, string> = {
-  WEEK: 'This week',
-  MONTH: 'This month',
-  ALL_TIME: 'All time',
-};
+/** Periods in picker order; the label is the key `leaderboard.period.<PERIOD>`. */
+export const PERIODS: readonly LeaderboardPeriod[] = ['WEEK', 'MONTH', 'ALL_TIME'];
 
 /** Period segmented control (native radios) + course select (published courses). */
 @Component({
+  imports: [TranslocoPipe],
   selector: 'ck-leaderboard-filters',
   templateUrl: './leaderboard-filters.html',
   styleUrl: './leaderboard-filters.scss',
@@ -20,7 +19,7 @@ export class LeaderboardFilters {
   readonly course = model.required<string | null>();
   readonly courses = input.required<readonly { readonly slug: string; readonly title: string }[]>();
 
-  protected readonly periods = Object.entries(PERIOD_LABEL) as [LeaderboardPeriod, string][];
+  protected readonly periods = PERIODS;
 
   protected onCourse(event: Event): void {
     const value = (event.target as HTMLSelectElement).value;

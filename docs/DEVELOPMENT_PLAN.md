@@ -265,7 +265,7 @@ no extra dependency · admin chooses the language when creating a student (defau
 - ✅ 11.2 Backend: `PUT /me/locale` (`locale` was already in `/me`; admin create/update already accepted `locale`), tests
 - ✅ 11.3 Shell and sign-in: login, student layout/sidebar/tab bar, page titles, dashboard and its widgets, level card, medals, leaderboard row, `Translator` (plurals, `Intl` relative time, error-code table), account language applied after sign-in and saved on switch
 - ✅ 11.4 Learning flow: course catalog and page, lesson page (lock reasons, video notices), quiz panel/question/result, profile; XP source names; error codes for lessons and quizzes
-- ⬜ 11.5 Gamification: rewards, leaderboard, profile, achievement and mission names by code
+- ✅ 11.5 Gamification: rewards page, leaderboard (filters, podium, score breakdown), achievements and missions by code, XP history lines
 - ⬜ 11.6 Games: map, maze level page, Blockly blocks and hints
 - ⬜ 11.7 `uz` and `ru` dictionaries, `Intl` dates/numbers/relative time, plural helper
 - ⬜ 11.8 (optional, later) Admin panel translation

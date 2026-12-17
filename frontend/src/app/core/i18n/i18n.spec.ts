@@ -29,6 +29,22 @@ describe('dictionaries', () => {
   });
 });
 
+describe('server-defined catalogs', () => {
+  // Codes defined in backend/src/gamification/xp-rules.ts; a new server code needs a dictionary entry (else the key shows).
+  const ACHIEVEMENTS = ['FIRST_LESSON', 'FIRST_QUIZ', 'FIRST_TRY', 'PERFECT_SCORE', 'FIVE_LESSONS', 'COMEBACK', 'STREAK_3', 'COURSE_COMPLETE', 'FIRST_PROGRAM', 'MAZE_MASTER'];
+  const MISSIONS = ['WATCH_VIDEO', 'TAKE_QUIZ', 'COMPLETE_LESSON'];
+
+  it('has a title and description for every achievement and a title for every mission, in every language', () => {
+    for (const dict of [en, uz, ru] as unknown as Record<string, Record<string, Record<string, unknown>>>[]) {
+      for (const code of ACHIEVEMENTS) {
+        expect(dict['achievements'][code]['title']).toBeTruthy();
+        expect(dict['achievements'][code]['description']).toBeTruthy();
+      }
+      for (const code of MISSIONS) expect(dict['missions'][code]['title']).toBeTruthy();
+    }
+  });
+});
+
 describe('language detection', () => {
   it('uses the first supported browser language, else English', () => {
     expect(detectBrowserLanguage(['ru-RU', 'en'])).toBe('ru');

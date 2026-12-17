@@ -1,4 +1,4 @@
-<ol class="podium" aria-label="Top 3">
+<ol class="podium" [attr.aria-label]="'leaderboard.podium' | transloco">
   @for (e of top(); track e.rank) {
     <li class="place" [attr.data-rank]="e.rank" [class.me]="e.isYou">
       <div class="who">
@@ -9,15 +9,15 @@
         <span class="name">
           {{ e.publicDisplayName }}
           @if (e.isYou) {
-            <span class="you">(you)</span>
+            <span class="you">{{ 'leaderboard.row.you' | transloco }}</span>
           }
         </span>
-        <span class="meta ck-num">{{ e.score }} pts · Lv {{ e.level }}</span>
+        <span class="meta ck-num">{{ 'leaderboard.podiumMeta' | transloco: { score: e.score, level: e.level } }}</span>
       </div>
       <div class="step" aria-hidden="true">
         <span class="num ck-num">{{ e.rank }}</span>
       </div>
-      <span class="ck-visually-hidden">Rank {{ e.rank }}</span>
+      <span class="ck-visually-hidden">{{ 'leaderboard.rank' | transloco: { rank: e.rank } }}</span>
     </li>
   }
 </ol>

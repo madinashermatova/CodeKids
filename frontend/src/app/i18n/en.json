@@ -261,7 +261,63 @@
       "level": "Lv {{level}}",
       "points": "points",
       "pts": "pts"
-    }
+    },
+    "title": "Top learners",
+    "lead": "Learn carefully, come back often and climb the ranks with other CodeKids.",
+    "loading": "Loading the leaderboard…",
+    "loadFailed": "Could not load the leaderboard.",
+    "period": {
+      "WEEK": "This week",
+      "MONTH": "This month",
+      "ALL_TIME": "All time"
+    },
+    "periodLegend": "Period",
+    "courseLegend": "Course",
+    "allCourses": "All courses",
+    "courseBoard": "{{title}} · course board",
+    "scope": "{{scope}} · {{students}}",
+    "studentCount": {
+      "one": "{{count}} student",
+      "other": "{{count}} students"
+    },
+    "emptyTitle": "No one is on this board yet",
+    "emptyText": "Complete a lesson to be the first on the leaderboard!",
+    "goCourses": "Go to my courses",
+    "rankings": "Rankings",
+    "rankingsFrom4": "Rankings from 4th place",
+    "onlyTop": "Only the top {{count}} so far.",
+    "yourPositionAria": "Your position",
+    "yourPosition": "Your position",
+    "rankOf": "of {{total}}",
+    "pointsLevel": "{{points}} points · Level {{level}}",
+    "gap": {
+      "one": "{{count}} more point to reach #{{rank}}",
+      "other": "{{count}} more points to reach #{{rank}}"
+    },
+    "first": "You're #1 — amazing! Keep learning to stay on top.",
+    "joinCourse": "Complete a lesson in this course to join the board!",
+    "joinPeriod": "Complete a lesson in this period to join the board!",
+    "howScore": "How is my score calculated?",
+    "percentWeight": "{{percent}}% · weight {{weight}}%",
+    "part": {
+      "quality": "Quiz quality",
+      "qualityHint": "Scores, and passing on the first try",
+      "progress": "Progress",
+      "progressHint": {
+        "one": "{{count}} lesson completed",
+        "other": "{{count}} lessons completed"
+      },
+      "days": "Learning days",
+      "daysHint": "Coming back regularly",
+      "badges": "Badges",
+      "badgesHint": "Badges you earned"
+    },
+    "howTitle": "How ranking works",
+    "howText": "Your Learning Score (0–1000) rewards good quiz results — especially on the first try — finished lessons and learning on many days. Rushing does not help: speed is not counted, and extra attempts lower the quality part.",
+    "privacy": "Only your display name, avatar, level, XP, badges and score are shown to others.",
+    "podium": "Top 3",
+    "rank": "Rank {{rank}}",
+    "podiumMeta": "{{score}} pts · Lv {{level}}"
   },
   "avatars": {
     "robot": "Robot",
@@ -450,5 +506,20 @@
     "noCourses": "You have not started a course yet.",
     "findOne": "Find one to start",
     "soon": "Avatar accessories are coming soon."
+  },
+  "rewardsPage": {
+    "loading": "Loading your rewards…",
+    "loadFailed": "Could not load your rewards.",
+    "badges": "Badges",
+    "badgesCount": "· {{earned}} of {{total}}",
+    "meta": "{{tier}} · +{{xp}} XP",
+    "earned": "· earned {{when}}",
+    "locked": "· locked",
+    "myLevel": "My level",
+    "recentXp": "Recent XP",
+    "noXp": "No XP yet. Watch a lesson video and take its quiz to earn your first points.",
+    "xpBadge": "Badge: {{title}}",
+    "xpMission": "Mission: {{title}}",
+    "xpMaze": "Robo Maze: level {{number}}"
   }
 }

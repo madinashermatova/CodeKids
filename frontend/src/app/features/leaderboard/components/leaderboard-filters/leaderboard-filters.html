@@ -1,23 +1,23 @@
 <fieldset class="periods" [disabled]="!!course()">
-  <legend class="ck-visually-hidden">Period</legend>
-  @for (p of periods; track p[0]) {
-    <label class="seg" [class.on]="period() === p[0]">
+  <legend class="ck-visually-hidden">{{ 'leaderboard.periodLegend' | transloco }}</legend>
+  @for (p of periods; track p) {
+    <label class="seg" [class.on]="period() === p">
       <input
         type="radio"
         name="lb-period"
-        [value]="p[0]"
-        [checked]="period() === p[0]"
-        (change)="period.set(p[0])"
+        [value]="p"
+        [checked]="period() === p"
+        (change)="period.set(p)"
       />
-      {{ p[1] }}
+      {{ ('leaderboard.period.' + p) | transloco }}
     </label>
   }
 </fieldset>
 
 <label class="course">
-  <span class="ck-visually-hidden">Course</span>
+  <span class="ck-visually-hidden">{{ 'leaderboard.courseLegend' | transloco }}</span>
   <select [value]="course() ?? ''" (change)="onCourse($event)">
-    <option value="">All courses</option>
+    <option value="">{{ 'leaderboard.allCourses' | transloco }}</option>
     @for (c of courses(); track c.slug) {
       <option [value]="c.slug" [selected]="course() === c.slug">{{ c.title }}</option>
     }

@@ -261,7 +261,63 @@
       "level": "{{level}}-daraja",
       "points": "ball",
       "pts": "ball"
-    }
+    },
+    "title": "Eng yaxshi oʻquvchilar",
+    "lead": "Diqqat bilan oʻrganing, tez-tez qaytib keling va boshqa CodeKids oʻquvchilari bilan birga yuqoriga koʻtariling.",
+    "loading": "Reyting yuklanmoqda…",
+    "loadFailed": "Reytingni yuklab boʻlmadi.",
+    "period": {
+      "WEEK": "Shu hafta",
+      "MONTH": "Shu oy",
+      "ALL_TIME": "Butun vaqt"
+    },
+    "periodLegend": "Davr",
+    "courseLegend": "Kurs",
+    "allCourses": "Barcha kurslar",
+    "courseBoard": "{{title}} · kurs reytingi",
+    "scope": "{{scope}} · {{students}}",
+    "studentCount": {
+      "one": "{{count}} oʻquvchi",
+      "other": "{{count}} oʻquvchi"
+    },
+    "emptyTitle": "Bu reytingda hali hech kim yoʻq",
+    "emptyText": "Reytingda birinchi boʻlish uchun bitta dars tugating!",
+    "goCourses": "Kurslarimga oʻtish",
+    "rankings": "Reyting",
+    "rankingsFrom4": "4-oʻrindan boshlab reyting",
+    "onlyTop": "Hozircha faqat eng yaxshi {{count}} ta.",
+    "yourPositionAria": "Sizning oʻrningiz",
+    "yourPosition": "Sizning oʻrningiz",
+    "rankOf": "{{total}} dan",
+    "pointsLevel": "{{points}} ball · {{level}}-daraja",
+    "gap": {
+      "one": "#{{rank}} ga yetish uchun yana {{count}} ball",
+      "other": "#{{rank}} ga yetish uchun yana {{count}} ball"
+    },
+    "first": "Siz #1 siz — ajoyib! Yuqorida qolish uchun oʻqishda davom eting.",
+    "joinCourse": "Reytingga qoʻshilish uchun bu kursda bitta dars tugating!",
+    "joinPeriod": "Reytingga qoʻshilish uchun bu davrda bitta dars tugating!",
+    "howScore": "Ballim qanday hisoblanadi?",
+    "percentWeight": "{{percent}}% · ulushi {{weight}}%",
+    "part": {
+      "quality": "Test sifati",
+      "qualityHint": "Natijalar va birinchi urinishda oʻtish",
+      "progress": "Jarayon",
+      "progressHint": {
+        "one": "{{count}} dars tugatilgan",
+        "other": "{{count}} dars tugatilgan"
+      },
+      "days": "Oʻqish kunlari",
+      "daysHint": "Muntazam qaytib turish",
+      "badges": "Nishonlar",
+      "badgesHint": "Siz olgan nishonlar"
+    },
+    "howTitle": "Reyting qanday ishlaydi",
+    "howText": "Oʻrganish balingiz (0–1000) yaxshi test natijalarini — ayniqsa birinchi urinishda — tugatilgan darslarni va koʻp kunlik oʻqishni rag‘batlantiradi. Shoshilish foyda bermaydi: tezlik hisobga olinmaydi, qoʻshimcha urinishlar sifat qismini kamaytiradi.",
+    "privacy": "Boshqalarga faqat koʻrinadigan ismingiz, avatar, daraja, XP, nishonlar va ballingiz koʻrsatiladi.",
+    "podium": "Eng yaxshi 3 ta",
+    "rank": "{{rank}}-oʻrin",
+    "podiumMeta": "{{score}} ball · {{level}}-daraja"
   },
   "avatars": {
     "robot": "Robot",
@@ -450,5 +506,20 @@
     "noCourses": "Siz hali birorta kursni boshlamadingiz.",
     "findOne": "Boshlash uchun kurs toping",
     "soon": "Avatar aksessuarlari tez orada paydo boʻladi."
+  },
+  "rewardsPage": {
+    "loading": "Mukofotlaringiz yuklanmoqda…",
+    "loadFailed": "Mukofotlaringizni yuklab boʻlmadi.",
+    "badges": "Nishonlar",
+    "badgesCount": "· {{total}} tadan {{earned}} tasi",
+    "meta": "{{tier}} · +{{xp}} XP",
+    "earned": "· {{when}} olingan",
+    "locked": "· yopiq",
+    "myLevel": "Mening darajam",
+    "recentXp": "Soʻnggi XP",
+    "noXp": "Hozircha XP yoʻq. Birinchi ballaringizni olish uchun dars videosini koʻring va testdan oʻting.",
+    "xpBadge": "Nishon: {{title}}",
+    "xpMission": "Vazifa: {{title}}",
+    "xpMaze": "Robo labirint: {{number}}-daraja"
   }
 }

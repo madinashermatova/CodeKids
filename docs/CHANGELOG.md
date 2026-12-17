@@ -767,3 +767,8 @@
 - Lesson lock reasons: only the course/lesson title is taken from the server's sentence; the wording comes from the dictionary.
 - Admin panel stays English (the shared lesson-state labels moved to a local map in the admin student-progress panel).
 - Quiz question prompts, options and lesson/course titles are admin-authored content and are shown as written (P11-5).
+
+## 2026-12-17 — Phase 11 task 11.5 (gamification in three languages)
+- Rewards page, leaderboard page, filters, podium: translated; period names by key, counts by plural forms.
+- Score-breakdown parts and hints come from the dictionary; XP history lines ("Badge: …", "Mission: …", "Robo Maze: level N") built from keys.
+- Guard: `i18n.spec.ts` checks every achievement code and mission code (from `xp-rules.ts`) has texts in en/uz/ru.
