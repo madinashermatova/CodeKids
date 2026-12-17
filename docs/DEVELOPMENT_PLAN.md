@@ -196,7 +196,9 @@ real `/leaderboard` (week/month/all time + course filter, podium, own row), dash
 - ✅ 7.7 Privacy and anti-cheating tests (spec §17.8), full checks, browser
 - ✅ 7.8 Docs, Phase 7 report
 
-## Phase 8 — Coding games 🔄
+**Phase 11 — Multilingual interface: ✅ done, accepted 2026-12-17** (11.8 admin panel translation deferred by decision P11-6).
+
+## Phase 8 — Coding games ✅
 First Blockly-based game prototype with constrained client-side interpreter ⏸.
 
 Decisions (approved 2026-12-16):
@@ -251,7 +253,7 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.8 Final full test run and browser checks, Phase 10 report (accepted 2026-12-17)
 
 
-## Phase 11 — Multilingual interface (i18n: en, uz, ru) 🔄
+## Phase 11 — Multilingual interface (i18n: en, uz, ru) ✅ done, accepted 2026-12-17
 Decisions (approved 2026-12-17): P11-1 library `@jsverse/transloco` (runtime switching, no reload) ·
 P11-2 languages `en`, `uz` (Latin), `ru`; before sign-in: browser language if supported, else English ·
 P11-3 student choice stored in `StudentProfile.locale` (`PUT /me/locale`), before sign-in in `localStorage`;
