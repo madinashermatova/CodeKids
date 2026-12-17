@@ -59,4 +59,46 @@ describe('validateEnv', () => {
     expect(validateEnv({ ...DB, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
     expect(() => validateEnv({ ...DB, TRUST_PROXY: 'true' })).toThrow(/TRUST_PROXY/);
   });
+
+  describe('production rules', () => {
+    const PROD = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgresql://codekids:q7Zr2mXk9vLw@db.internal:5432/codekids',
+      JWT_ACCESS_SECRET: 'Zk3vQ8mXr2LwT7yB1nHc5dFg9aSj4eUo6pIx0RtVb',
+      FRONTEND_ORIGIN: 'https://codekids.school',
+      TRUST_PROXY: '1',
+    };
+
+    it('accepts a sound production configuration', () => {
+      expect(validateEnv(PROD).NODE_ENV).toBe('production');
+    });
+
+    it('does not apply to development or test', () => {
+      expect(() => validateEnv({ ...DB, NODE_ENV: 'test' })).not.toThrow();
+      expect(() => validateEnv(DB)).not.toThrow();
+    });
+
+    it.each([
+      ['http origin', { FRONTEND_ORIGIN: 'http://codekids.school' }, /FRONTEND_ORIGIN must use https/],
+      ['origin with a path', { FRONTEND_ORIGIN: 'https://codekids.school/app' }, /bare origin/],
+      ['trailing slash', { FRONTEND_ORIGIN: 'https://codekids.school/' }, /bare origin/],
+      ['localhost origin', { FRONTEND_ORIGIN: 'https://localhost' }, /localhost/],
+      ['repeated-character secret', { JWT_ACCESS_SECRET: 'a'.repeat(40) }, /JWT_ACCESS_SECRET looks like a placeholder/],
+      ['placeholder secret', { JWT_ACCESS_SECRET: 'please-change-me-to-a-long-random-value' }, /JWT_ACCESS_SECRET looks like a placeholder/],
+      ['placeholder database password', { DATABASE_URL: 'postgresql://codekids:CHANGE_ME@db:5432/codekids' }, /DATABASE_URL still contains/],
+      ['no proxy configured', { TRUST_PROXY: '0' }, /TRUST_PROXY must be at least 1/],
+    ])('rejects %s without echoing secrets', (_name, override, message) => {
+      try {
+        validateEnv({ ...PROD, ...override });
+        throw new Error('should have thrown');
+      } catch (e) {
+        const text = (e as Error).message;
+        expect(text).toMatch(message);
+        expect(text).not.toContain(PROD.DATABASE_URL);
+        expect(text).not.toContain(PROD.JWT_ACCESS_SECRET);
+        expect(text).not.toContain('CHANGE_ME');
+        expect(text).not.toContain('please-change-me');
+      }
+    });
+  });
 });

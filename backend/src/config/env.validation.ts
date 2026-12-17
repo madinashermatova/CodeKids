@@ -60,5 +60,50 @@ export function validateEnv(raw: Record<string, unknown>): EnvironmentVariables 
     // Values are never printed — only which variable is wrong.
     throw new Error(`Invalid environment configuration — ${list}`);
   }
+  const production = productionProblems(env);
+  if (production.length > 0) {
+    throw new Error(`Invalid production configuration — ${production.join('; ')}`);
+  }
   return env;
+}
+
+const PLACEHOLDER = /change[_-]?me|changeit|replace[_-]?me|your[_-]|example|password|secret|placeholder|todo/i;
+
+/**
+ * Extra rules that only apply when NODE_ENV=production (task 10.4). They describe the problem
+ * without ever printing the offending value.
+ */
+export function productionProblems(env: EnvironmentVariables): string[] {
+  if (env.NODE_ENV !== 'production') return [];
+  const problems: string[] = [];
+
+  let origin: URL | null = null;
+  try {
+    origin = new URL(env.FRONTEND_ORIGIN);
+  } catch {
+    /* already reported by the field validator */
+  }
+  if (origin) {
+    if (origin.protocol !== 'https:') {
+      problems.push('FRONTEND_ORIGIN must use https:// in production (the refresh cookie is Secure)');
+    }
+    if (origin.origin !== env.FRONTEND_ORIGIN) {
+      problems.push('FRONTEND_ORIGIN must be a bare origin such as https://codekids.example (no path, no trailing slash)');
+    }
+    if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(origin.hostname)) {
+      problems.push('FRONTEND_ORIGIN must not point at localhost in production');
+    }
+  }
+
+  const secret = env.JWT_ACCESS_SECRET;
+  if (new Set(secret).size < 12 || PLACEHOLDER.test(secret)) {
+    problems.push('JWT_ACCESS_SECRET looks like a placeholder or has too little variety; generate random data');
+  }
+  if (PLACEHOLDER.test(env.DATABASE_URL)) {
+    problems.push('DATABASE_URL still contains a placeholder value');
+  }
+  if (env.TRUST_PROXY < 1) {
+    problems.push('TRUST_PROXY must be at least 1 behind the reverse proxy, otherwise every client shares the proxy address in rate limits');
+  }
+  return problems;
 }

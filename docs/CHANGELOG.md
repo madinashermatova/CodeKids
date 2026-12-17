@@ -701,3 +701,11 @@
 - `frontend/scripts/check-csp.mjs` + `npm run check:csp` guard the build against policy drift.
 - Browser check with the policy enforced: login, dashboard, YouTube lesson, Robo Maze (Blockly) clean; injected
   script and `eval` blocked. Admin pages not yet checked.
+
+## 2026-12-17 — Phase 10 (task 10.4)
+- `validateEnv` has production-only rules (https bare origin, no localhost, no placeholder secrets,
+  `TRUST_PROXY ≥ 1`), 9 new unit tests; secrets are never echoed.
+- `main.ts`: production log levels, failed start logs a fatal line and exits 1.
+- `.env.example` documents `NODE_ENV`, `PORT`, `FRONTEND_ORIGIN`.
+- Real start with a bad production environment refused with a readable message. Graceful shutdown on SIGTERM
+  could not be exercised on Windows; to be verified on the Linux host (runbook).
