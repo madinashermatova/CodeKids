@@ -86,7 +86,7 @@ cross-feature data (e.g. the current student) — each headed with a ⚠️ MOCK
 removed when the real API lands.
 
 ### i18n
-**Status (Phase 11, task 11.1):** `@jsverse/transloco` is installed and wired; `core/i18n` holds `LanguageService`
+**Status (Phase 11, task 11.3 done — shell, sign-in and dashboard converted; `Translator` for code, account language synced):** `@jsverse/transloco` is installed and wired; `core/i18n` holds `LanguageService`
 (signal `current`, `tag` for `Intl`, `localStorage` key `ck.language`, sets `<html lang>`: `en`, `uz-Latn`, `ru`),
 `LanguageSwitcher` (native `<select>`, each language in its own name; on the login page and the student topbar) and
 the dictionary loader (JSON files in `src/app/i18n/` bundled as lazy chunks, so the CSP needs no new source).

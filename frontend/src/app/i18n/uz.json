@@ -2,5 +2,243 @@
   "language": {
     "label": "Til",
     "switcher": "Interfeys tilini tanlang"
+  },
+  "nav": {
+    "dashboard": "Bosh sahifa",
+    "courses": "Kurslarim",
+    "games": "Kodlash oʻyinlari",
+    "leaderboard": "Reyting",
+    "rewards": "Mukofotlar",
+    "profile": "Profilim"
+  },
+  "navShort": {
+    "dashboard": "Bosh",
+    "courses": "Kurslar",
+    "games": "Oʻyinlar",
+    "leaderboard": "Reyting",
+    "rewards": "Mukofot",
+    "profile": "Profil"
+  },
+  "pages": {
+    "default": "CodeKids Academy",
+    "login": "Kirish",
+    "dashboard": "Bosh sahifa",
+    "courses": "Kurslarim",
+    "course": "Kurs",
+    "lesson": "Dars",
+    "maze": "Robo labirint",
+    "games": "Kodlash oʻyinlari",
+    "leaderboard": "Reyting",
+    "rewards": "Mukofotlar",
+    "profile": "Profilim"
+  },
+  "shell": {
+    "skipToContent": "Asosiy qismga oʻtish",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish",
+    "sidebar": "Yon panel",
+    "mainNav": "Asosiy navigatsiya",
+    "quickNav": "Tezkor navigatsiya",
+    "signOut": "Chiqish",
+    "signingOut": "Chiqilmoqda…"
+  },
+  "auth": {
+    "login": {
+      "introTitle": "Kodlashga tayyormisiz?",
+      "introText": "Darslarni tomosha qiling, testlardan oʻting va kodlash sarguzashtingizda XP yigʻing.",
+      "title": "Kirish",
+      "lead": "Oʻqituvchingiz bergan login va paroldan foydalaning.",
+      "needsSignIn": "Davom etish uchun tizimga kiring.",
+      "username": "Login",
+      "usernameRequired": "Loginingizni kiriting.",
+      "password": "Parol",
+      "passwordRequired": "Parolingizni kiriting.",
+      "showPassword": "Parolni koʻrsatish",
+      "hidePassword": "Parolni yashirish",
+      "submit": "Kirish",
+      "submitting": "Kirilmoqda…",
+      "forgot": "Parolni unutdingizmi? Oʻqituvchingizdan uni tiklashni soʻrang."
+    }
+  },
+  "errors": {
+    "generic": "Nimadir xato ketdi. Qaytadan urinib koʻring.",
+    "login": {
+      "invalidCredentials": "Login yoki parol notoʻgʻri. Tekshirib, qaytadan urinib koʻring.",
+      "accountDisabled": "Hisobingiz toʻxtatilgan. Oʻqituvchingizdan yordam soʻrang.",
+      "rateLimited": "Juda koʻp urinish. Biroz dam oling va bir necha daqiqadan keyin qayta urinib koʻring.",
+      "network": "Hozir CodeKids bilan aloqa oʻrnatib boʻlmadi. Internetni tekshirib, qaytadan urinib koʻring.",
+      "validation": "Login va parolni kiriting."
+    },
+    "codes": {
+      "NETWORK_ERROR": "Hozir CodeKids bilan aloqa oʻrnatib boʻlmadi. Internetni tekshirib, qaytadan urinib koʻring.",
+      "UNAUTHENTICATED": "Iltimos, qaytadan kiring.",
+      "FORBIDDEN": "Bunga ruxsat yoʻq.",
+      "NOT_FOUND": "Topib boʻlmadi.",
+      "RATE_LIMITED": "Juda tez harakat qilyapsiz. Biroz kutib, qaytadan urinib koʻring.",
+      "VALIDATION_ERROR": "Kiritganingizda xato bor. Tekshirib, qaytadan urinib koʻring.",
+      "INTERNAL_ERROR": "Nimadir xato ketdi. Qaytadan urinib koʻring.",
+      "SERVICE_UNAVAILABLE": "CodeKids hozir band. Birozdan keyin qayta urinib koʻring."
+    }
+  },
+  "common": {
+    "tryAgain": "Qayta urinish"
+  },
+  "dashboard": {
+    "loading": "Bosh sahifa yuklanmoqda…",
+    "loadFailed": "Bosh sahifani yuklab boʻlmadi.",
+    "progressFailed": "XP va vazifalarni yuklab boʻlmadi. Qayta urinish uchun sahifani yangilang.",
+    "loadingXp": "XP yuklanmoqda…",
+    "myLevel": "Mening darajam",
+    "allCaughtUp": "Hammasi bajarildi!",
+    "noLessonsYet": "Boshlash uchun darslar hali yoʻq",
+    "allCaughtUpText": "Siz uchun ochiq barcha darslarni tugatdingiz.",
+    "noLessonsText": "Oʻqituvchilar kurslarni tayyorlamoqda — tez orada qaytib koʻring.",
+    "browseCourses": "Kurslarni koʻrish",
+    "message": {
+      "loading": "Qayerda toʻxtaganingizni koʻramiz.",
+      "allDone": "Barcha ochiq darslarni tugatdingiz — ajoyib!",
+      "soon": "Yangi kurslar yoʻlda.",
+      "next": "Keyingi qadamga tayyormisiz? Darsingiz kutyapti.",
+      "first": "Birinchi darsingiz tayyor — boshlaymiz!"
+    },
+    "greeting": {
+      "morning": "Xayrli tong",
+      "afternoon": "Xayrli kun",
+      "evening": "Xayrli kech"
+    },
+    "stats": {
+      "label": "Oʻqish statistikasi",
+      "lessonsCompleted": "Tugatilgan darslar",
+      "videosWatched": "Koʻrilgan videolar",
+      "watchTime": "Koʻrish vaqti",
+      "coursesStarted": "Boshlangan kurslar",
+      "coursesCompleted": "{{count}} tasi tugagan",
+      "quizzesPassed": "Oʻtilgan testlar",
+      "noQuizzes": "Hali test urinishlari yoʻq",
+      "quizHint": {
+        "one": "oʻrtacha {{score}}% · {{count}} urinish",
+        "other": "oʻrtacha {{score}}% · {{count}} urinish"
+      },
+      "hours": "{{count}} soat",
+      "minutes": "{{count}} daq"
+    },
+    "games": {
+      "title": "Robo labirint",
+      "allSolved": "Barcha {{total}} daraja yechildi — barakalla!",
+      "solved": "{{total}} darajadan {{completed}} tasi yechildi",
+      "blurb": "Kod bloklarini yigʻib, Roboni bayroqqa olib boring.",
+      "start": "Oʻynashni boshlash",
+      "playLevel": "{{number}}-darajani oʻynash",
+      "seeLevels": "Darajalarni koʻrish"
+    },
+    "continue": {
+      "continue": "Oʻqishni davom ettirish",
+      "start": "Oʻqishni boshlash",
+      "lesson": "{{number}}-dars · {{title}}",
+      "meta": "{{minutes}} daqiqalik video + test",
+      "progress": "{{course}} — jarayon",
+      "done": "{{total}} darsdan {{done}} tasi tugagan",
+      "continueButton": "Davom etish",
+      "startButton": "Boshlash"
+    },
+    "missions": {
+      "title": "Kunlik vazifalar",
+      "done": "{{done}}/{{total}} bajarildi",
+      "doneToday": "Bugunga bajarildi",
+      "notDone": "Hali bajarilmagan",
+      "reset": "Yangi vazifalar har kuni yarim tunda (Toshkent vaqti bilan)."
+    },
+    "board": {
+      "title": "Bu haftaning eng yaxshilari",
+      "seeAll": "Hammasini koʻrish",
+      "empty": "Bu hafta reytingda hali hech kim yoʻq — dars tugatib, birinchi boʻling!",
+      "join": "Reytingga qoʻshilish uchun bu hafta bitta dars tugating."
+    },
+    "achievements": {
+      "title": "Soʻnggi yutuqlar",
+      "all": "Barcha mukofotlar",
+      "empty": "Birinchi nishoningizni olish uchun birinchi dars videosini koʻring!"
+    }
+  },
+  "missions": {
+    "WATCH_VIDEO": {
+      "title": "Dars videosini oxirigacha koʻring"
+    },
+    "TAKE_QUIZ": {
+      "title": "Testdan oʻting"
+    },
+    "COMPLETE_LESSON": {
+      "title": "Darsni tugating"
+    }
+  },
+  "achievements": {
+    "FIRST_LESSON": {
+      "title": "Birinchi qadamlar",
+      "description": "Birinchi dars videosini koʻring."
+    },
+    "FIRST_QUIZ": {
+      "title": "Test boshlovchisi",
+      "description": "Birinchi testdan oʻting."
+    },
+    "FIRST_TRY": {
+      "title": "Oʻtkir aql",
+      "description": "Testdan birinchi urinishda oʻting."
+    },
+    "PERFECT_SCORE": {
+      "title": "Aʼlo natija",
+      "description": "Testda 100% oling."
+    },
+    "FIVE_LESSONS": {
+      "title": "Gʻayrat bilan",
+      "description": "5 ta darsni tugating."
+    },
+    "COMEBACK": {
+      "title": "Taslim boʻlmang",
+      "description": "Videoni qayta koʻrib, testdan oʻting."
+    },
+    "STREAK_3": {
+      "title": "Ketma-ket uch kun",
+      "description": "Ketma-ket 3 kun oʻqing."
+    },
+    "COURSE_COMPLETE": {
+      "title": "Kurs chempioni",
+      "description": "Butun bir kursni tugating."
+    },
+    "FIRST_PROGRAM": {
+      "title": "Birinchi dastur",
+      "description": "Robo labirintning birinchi darajasini yeching."
+    },
+    "MAZE_MASTER": {
+      "title": "Labirint ustasi",
+      "description": "Robo labirintning barcha darajalarini yeching."
+    }
+  },
+  "rewards": {
+    "tier": {
+      "BRONZE": "Bronza",
+      "SILVER": "Kumush",
+      "GOLD": "Oltin"
+    },
+    "badge": "{{tier}} nishon",
+    "badgeLocked": "{{tier}} nishon, yopiq",
+    "level": {
+      "title": "{{level}}-daraja",
+      "xp": "{{xp}} XP",
+      "progress": "{{level}}-darajagacha jarayon",
+      "toNext": "{{level}}-darajagacha {{xp}} XP",
+      "top": "Eng yuqori darajaga yetdingiz — ajoyib!"
+    }
+  },
+  "leaderboard": {
+    "row": {
+      "you": "(siz)",
+      "badges": {
+        "one": "{{count}} nishon",
+        "other": "{{count}} nishon"
+      },
+      "level": "{{level}}-daraja",
+      "points": "ball",
+      "pts": "ball"
+    }
   }
 }

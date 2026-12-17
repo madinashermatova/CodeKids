@@ -12,7 +12,8 @@ import {
   LucideBot,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
-import { ApiError } from '../../core/api/api-error';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../core/i18n/translator';
 import { CurrentIdentity } from '../../core/auth';
 import { Button, Card, StatTile } from '../../shared/ui';
 import { LevelCard } from '../rewards/level-card';
@@ -29,17 +30,20 @@ import { DashboardApi, DashboardView } from './dashboard-api';
 
 /** Formats minutes as "18h 50m" / "45m". */
 /** Hint under the "Quizzes passed" tile: average score and attempts, or none yet. */
-export function quizHint(stats: DashboardView['stats']): string {
-  if (stats.averageQuizScore === null) return 'No quiz attempts yet';
-  return `avg ${stats.averageQuizScore}% · ${stats.quizAttempts} ${stats.quizAttempts === 1 ? 'attempt' : 'attempts'}`;
+export function quizHint(stats: DashboardView['stats'], i18n: Translator): string {
+  if (stats.averageQuizScore === null) return i18n.t('dashboard.stats.noQuizzes');
+  return i18n.plural('dashboard.stats.quizHint', stats.quizAttempts, { score: stats.averageQuizScore });
 }
 
-export function formatDuration(totalMinutes: number): string {
+/** Minutes as "1h 5m" in the active language (the unit words come from the dictionary). */
+export function formatDuration(totalMinutes: number, i18n: Translator): string {
   const m = Math.max(0, Math.round(totalMinutes));
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  if (h === 0) return `${rest}m`;
-  return rest === 0 ? `${h}h` : `${h}h ${rest}m`;
+  const hours = i18n.t('dashboard.stats.hours', { count: h });
+  const minutes = i18n.t('dashboard.stats.minutes', { count: rest });
+  if (h === 0) return minutes;
+  return rest === 0 ? hours : `${hours} ${minutes}`;
 }
 
 /**
@@ -49,12 +53,13 @@ export function formatDuration(totalMinutes: number): string {
  */
 @Component({
   selector: 'ck-student-dashboard',
-  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements, LeaderboardPreview],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements, LeaderboardPreview, TranslocoPipe],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StudentDashboard {
+  private readonly i18n = inject(Translator);
   private readonly api = inject(DashboardApi);
   private readonly progressApi = inject(ProgressApi);
   private readonly leaderboardApi = inject(LeaderboardApi);
@@ -82,13 +87,15 @@ export class StudentDashboard {
   /** Next open Robo Maze level, for the games card. */
   protected readonly nextLevel = computed(() => this.games()?.levels.find((l) => l.state === 'OPEN') ?? null);
 
-  protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
-  protected readonly quizHint = quizHint;
+  protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0, this.i18n));
+  protected quizHint(stats: DashboardView['stats']): string {
+    return quizHint(stats, this.i18n);
+  }
   protected readonly message = computed(() => {
     const d = this.data();
-    if (!d) return 'Let’s see where you left off.';
-    if (!d.continueLearning) return d.stats.coursesCompleted > 0 ? 'You have finished every open lesson — amazing work!' : 'New courses are on their way.';
-    return d.continueLearning.courseStarted ? 'Ready for the next step? Your lesson is waiting.' : 'Your first lesson is ready — let’s start!';
+    if (!d) return this.i18n.t('dashboard.message.loading');
+    if (!d.continueLearning) return this.i18n.t(d.stats.coursesCompleted > 0 ? 'dashboard.message.allDone' : 'dashboard.message.soon');
+    return this.i18n.t(d.continueLearning.courseStarted ? 'dashboard.message.next' : 'dashboard.message.first');
   });
 
   private readonly subs = new Subscription();
@@ -109,7 +116,7 @@ export class StudentDashboard {
     this.subs.add(
       this.api.get().subscribe({
         next: (d) => this.data.set(d),
-        error: (e: unknown) => this.error.set(e instanceof ApiError ? e.message : 'Could not load your dashboard.'),
+        error: (e: unknown) => this.error.set(this.i18n.error(e, 'dashboard.loadFailed')),
       }),
     );
   }

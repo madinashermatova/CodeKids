@@ -1,8 +1,8 @@
 <div class="login">
   <section class="intro" aria-hidden="true">
     <ck-mascot [size]="132" />
-    <p class="intro-title">Ready to code?</p>
-    <p class="intro-text">Watch lessons, pass quizzes and earn XP on your coding adventure.</p>
+    <p class="intro-title">{{ 'auth.login.introTitle' | transloco }}</p>
+    <p class="intro-text">{{ 'auth.login.introText' | transloco }}</p>
   </section>
 
   <main class="panel">
@@ -10,26 +10,26 @@
       <div class="brand">CodeKids <span>Academy</span></div>
       <ck-language-switcher />
     </div>
-    <h1>Sign in</h1>
-    <p class="lead">Use the username and password from your teacher.</p>
+    <h1>{{ 'auth.login.title' | transloco }}</h1>
+    <p class="lead">{{ 'auth.login.lead' | transloco }}</p>
 
     @if (needsSignIn && !error()) {
       <p class="notice" role="status">
         <svg [lucideIcon]="icons.info" [size]="18" />
-        <span>Please sign in to continue.</span>
+        <span>{{ 'auth.login.needsSignIn' | transloco }}</span>
       </p>
     }
 
     @if (error(); as message) {
       <p class="notice error" role="alert">
         <svg [lucideIcon]="icons.alert" [size]="18" />
-        <span>{{ message }}</span>
+        <span>{{ message | transloco }}</span>
       </p>
     }
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
       <div class="field">
-        <label for="username">Username</label>
+        <label for="username">{{ 'auth.login.username' | transloco }}</label>
         <input
           id="username"
           type="text"
@@ -41,12 +41,12 @@
           [attr.aria-describedby]="invalid('username') ? 'username-error' : null"
         />
         @if (invalid('username')) {
-          <p class="field-error" id="username-error">Enter your username.</p>
+          <p class="field-error" id="username-error">{{ 'auth.login.usernameRequired' | transloco }}</p>
         }
       </div>
 
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password">{{ 'auth.login.password' | transloco }}</label>
         <div class="password">
           <input
             #passwordInput
@@ -60,7 +60,7 @@
           <button
             type="button"
             class="reveal"
-            [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+            [attr.aria-label]="(showPassword() ? 'auth.login.hidePassword' : 'auth.login.showPassword') | transloco"
             [attr.aria-pressed]="showPassword()"
             (click)="togglePassword()"
           >
@@ -68,16 +68,16 @@
           </button>
         </div>
         @if (invalid('password')) {
-          <p class="field-error" id="password-error">Enter your password.</p>
+          <p class="field-error" id="password-error">{{ 'auth.login.passwordRequired' | transloco }}</p>
         }
       </div>
 
       <button ckButton type="submit" size="lg" block [disabled]="submitting()" [attr.aria-busy]="submitting()">
         <svg [lucideIcon]="icons.signIn" [size]="20" />
-        {{ submitting() ? 'Signing in…' : 'Sign in' }}
+        {{ (submitting() ? 'auth.login.submitting' : 'auth.login.submit') | transloco }}
       </button>
     </form>
 
-    <p class="help">Forgot your password? Ask your teacher to reset it.</p>
+    <p class="help">{{ 'auth.login.forgot' | transloco }}</p>
   </main>
 </div>

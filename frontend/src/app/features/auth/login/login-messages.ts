@@ -1,20 +1,20 @@
 import { ApiError } from '../../../core/api/api-error';
 
-/** Friendly, non-revealing text for each login failure code (docs/API.md). */
-export function loginErrorMessage(err: unknown): string {
+/** Translation key (errors.login.*) for each login failure code (docs/API.md); the text never reveals which part was wrong. */
+export function loginErrorKey(err: unknown): string {
   const code = err instanceof ApiError ? err.code : 'UNKNOWN_ERROR';
   switch (code) {
     case 'INVALID_CREDENTIALS':
-      return 'That username or password is not right. Check them and try again.';
+      return 'errors.login.invalidCredentials';
     case 'ACCOUNT_DISABLED':
-      return 'Your account is paused. Please ask your teacher for help.';
+      return 'errors.login.accountDisabled';
     case 'RATE_LIMITED':
-      return 'Too many tries. Take a short break and try again in a few minutes.';
+      return 'errors.login.rateLimited';
     case 'NETWORK_ERROR':
-      return 'We cannot reach CodeKids right now. Check your internet and try again.';
+      return 'errors.login.network';
     case 'VALIDATION_ERROR':
-      return 'Please enter your username and password.';
+      return 'errors.login.validation';
     default:
-      return 'Something went wrong. Please try again.';
+      return 'errors.generic';
   }
 }

@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { RouterLink } from '@angular/router';
 import { Card } from '../../../../shared/ui';
 import { LeaderboardRow } from '../../../leaderboard/components/leaderboard-row/leaderboard-row';
@@ -7,15 +8,15 @@ import { LeaderboardEntry } from '../../../leaderboard/models/leaderboard.models
 /** This week's top 3 + the student's own position (GET /leaderboard, Phase 7). Public fields only. */
 @Component({
   selector: 'ck-leaderboard-preview',
-  imports: [RouterLink, Card, LeaderboardRow],
+  imports: [RouterLink, Card, LeaderboardRow, TranslocoPipe],
   template: `
     <ck-card>
       <div class="head">
-        <h3>This week's top</h3>
-        <a routerLink="/leaderboard" class="see-all">See all</a>
+        <h3>{{ 'dashboard.board.title' | transloco }}</h3>
+        <a routerLink="/leaderboard" class="see-all">{{ 'dashboard.board.seeAll' | transloco }}</a>
       </div>
       @if (top().length === 0) {
-        <p class="ck-muted">No one is on this week's board yet — complete a lesson to be first!</p>
+        <p class="ck-muted">{{ 'dashboard.board.empty' | transloco }}</p>
       } @else {
         <ol class="list">
           @for (e of top(); track e.rank) {
@@ -30,7 +31,7 @@ import { LeaderboardEntry } from '../../../leaderboard/models/leaderboard.models
             </ol>
           }
         } @else {
-          <p class="ck-muted note">Complete a lesson this week to join the board.</p>
+          <p class="ck-muted note">{{ 'dashboard.board.join' | transloco }}</p>
         }
       }
     </ck-card>

@@ -1,3 +1,4 @@
+import { Translator } from '../../core/i18n/translator';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
@@ -34,6 +35,7 @@ import { formatDuration, quizHint } from '../student-dashboard/student-dashboard
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfilePage {
+  private readonly i18n = inject(Translator);
   private readonly auth = inject(AuthApi);
   private readonly identityService = inject(CurrentIdentity);
   private readonly dashboardApi = inject(DashboardApi);
@@ -69,8 +71,10 @@ export class ProfilePage {
     return p ? `${p.firstName} ${p.lastName}` : null;
   });
   protected readonly started = computed(() => (this.courses() ?? []).filter((c) => c.started));
-  protected readonly watchTime = computed(() => formatDuration(this.stats()?.watchMinutes ?? 0));
-  protected readonly quizHint = quizHint;
+  protected readonly watchTime = computed(() => formatDuration(this.stats()?.watchMinutes ?? 0, this.i18n));
+  protected quizHint(stats: Parameters<typeof quizHint>[0]): string {
+    return quizHint(stats, this.i18n);
+  }
   protected readonly progress = signal<StudentProgress | null>(null);
   protected readonly progressError = signal(false);
   protected readonly earned = computed(() => (this.progress()?.achievements ?? []).filter((a) => a.earnedAt));

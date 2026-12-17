@@ -27,11 +27,24 @@ export class LanguageService {
   /** Switches the language now and remembers it on this device. */
   set(language: Language): void {
     this.apply(language);
+    this.remember(language);
+  }
+
+  private remember(language: Language): void {
     try {
       this.document.defaultView?.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
     } catch {
       /* private mode or blocked storage: the choice just is not remembered */
     }
+  }
+
+  /**
+   * The signed-in student's account language wins over the device's (P11-3). Applied and cached on
+   * this device, but not written back: the account already holds it.
+   */
+  applyAccount(language: Language): void {
+    if (language !== this.active()) this.apply(language);
+    this.remember(language);
   }
 
   private apply(language: Language): void {

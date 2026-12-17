@@ -8,13 +8,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideLogOut, LucideSparkles, LucideX } from '@lucide/angular';
 import { STUDENT_NAV } from '../student-layout/student-nav';
 
 /** Student navigation: static sidebar ≥1024px, slide-in drawer below. */
 @Component({
   selector: 'ck-student-sidebar',
-  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon],
+  imports: [RouterLink, RouterLinkActive, LucideDynamicIcon, TranslocoPipe],
   templateUrl: './student-sidebar.html',
   styleUrl: './student-sidebar.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

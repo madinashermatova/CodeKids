@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageSwitcher } from '../../core/i18n';
 import {
   ChangeDetectionStrategy,
@@ -29,7 +30,7 @@ import { STUDENT_NAV } from './student-nav';
 /** Student app shell: sidebar (≥1024px), top bar, drawer + bottom tab bar (<1024px). */
 @Component({
   selector: 'ck-student-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, Avatar, StudentSidebar, LanguageSwitcher],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, Avatar, StudentSidebar, LanguageSwitcher, TranslocoPipe],
   templateUrl: './student-layout.html',
   styleUrl: './student-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,8 +52,8 @@ export class StudentLayout {
   private readonly menuBtn = viewChild.required<ElementRef<HTMLButtonElement>>('menuBtn');
   private readonly injector = inject(Injector);
 
-  /** Title from the deepest active route's `data.title`. */
-  protected readonly pageTitle = toSignal(
+  /** Translation key from the deepest active route's `data.titleKey`. */
+  protected readonly pageTitleKey = toSignal(
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       map(() => this.readTitle()),
@@ -99,7 +100,7 @@ export class StudentLayout {
   private readTitle(): string {
     let r = this.route.snapshot;
     while (r.firstChild) r = r.firstChild;
-    const title = r.data['title'];
-    return typeof title === 'string' ? title : '';
+    const key = r.data['titleKey'];
+    return typeof key === 'string' ? key : 'pages.default';
   }
 }

@@ -2,7 +2,7 @@
   class="sidebar"
   [class.open]="open()"
   id="student-nav"
-  aria-label="Sidebar"
+  [attr.aria-label]="'shell.sidebar' | transloco"
   [attr.role]="open() ? 'dialog' : null"
   [attr.aria-modal]="open() ? 'true' : null"
 >
@@ -15,14 +15,14 @@
       #closeBtn
       type="button"
       class="ck-icon-btn drawer-close"
-      aria-label="Close menu"
+      [attr.aria-label]="'shell.closeMenu' | transloco"
       (click)="closeRequested.emit()"
     >
       <svg [lucideIcon]="icons.close" [size]="20" />
     </button>
   </div>
 
-  <nav aria-label="Main navigation">
+  <nav [attr.aria-label]="'shell.mainNav' | transloco">
     <ul class="nav-list">
       @for (item of nav; track item.path) {
         <li>
@@ -33,7 +33,7 @@
             ariaCurrentWhenActive="page"
           >
             <svg [lucideIcon]="item.icon" [size]="20" />
-            <span>{{ item.label }}</span>
+            <span>{{ item.labelKey | transloco }}</span>
           </a>
         </li>
       }
@@ -42,6 +42,6 @@
 
   <button type="button" class="nav-link sign-out" [disabled]="signingOut()" (click)="signOutRequested.emit()">
     <svg [lucideIcon]="icons.signOut" [size]="20" />
-    <span>{{ signingOut() ? 'Signing out…' : 'Sign out' }}</span>
+    <span>{{ (signingOut() ? 'shell.signingOut' : 'shell.signOut') | transloco }}</span>
   </button>
 </aside>

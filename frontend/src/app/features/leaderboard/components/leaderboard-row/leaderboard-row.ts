@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../../../core/i18n/translator';
 import { LucideAward, LucideDynamicIcon } from '@lucide/angular';
 import { Avatar } from '../../../../shared/ui';
 import { LeaderboardEntry } from '../../models/leaderboard.models';
@@ -6,7 +8,7 @@ import { LeaderboardEntry } from '../../models/leaderboard.models';
 /** One ranked row. Use on an <li> inside an <ol>: <li ckLeaderboardRow [entry]="e"></li> */
 @Component({
   selector: 'li[ckLeaderboardRow]',
-  imports: [Avatar, LucideDynamicIcon],
+  imports: [Avatar, LucideDynamicIcon, TranslocoPipe],
   template: `
     @let e = entry();
     <span class="rank ck-num">{{ e.rank }}</span>
@@ -14,16 +16,16 @@ import { LeaderboardEntry } from '../../models/leaderboard.models';
     <span class="name">
       <span class="nm">{{ e.publicDisplayName }}</span>
       @if (e.isYou) {
-        <span class="you">(you)</span>
+        <span class="you">{{ 'leaderboard.row.you' | transloco }}</span>
       }
     </span>
     @if (showBadges()) {
-      <span class="ach ck-num" [attr.aria-label]="e.badges + ' badges'">
+      <span class="ach ck-num" [attr.aria-label]="badgesLabel(e.badges)">
         <svg [lucideIcon]="awardIcon" [size]="14" aria-hidden="true" />{{ e.badges }}
       </span>
     }
-    <span class="lvl ck-num">Lv {{ e.level }}</span>
-    <span class="xp ck-num">{{ e.score }} <span class="ck-visually-hidden">points</span><span aria-hidden="true">pts</span></span>
+    <span class="lvl ck-num">{{ 'leaderboard.row.level' | transloco: { level: e.level } }}</span>
+    <span class="xp ck-num">{{ e.score }} <span class="ck-visually-hidden">{{ 'leaderboard.row.points' | transloco }}</span><span aria-hidden="true">{{ 'leaderboard.row.pts' | transloco }}</span></span>
   `,
   styleUrl: './leaderboard-row.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,6 +36,11 @@ import { LeaderboardEntry } from '../../models/leaderboard.models';
   },
 })
 export class LeaderboardRow {
+  private readonly i18n = inject(Translator);
+  protected badgesLabel(count: number): string {
+    return this.i18n.plural('leaderboard.row.badges', count);
+  }
+
   readonly entry = input.required<LeaderboardEntry>();
   /** Show the public badge count (full leaderboard). */
   readonly showBadges = input(false);

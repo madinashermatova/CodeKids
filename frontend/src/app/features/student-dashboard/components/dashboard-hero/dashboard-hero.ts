@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject } from '@angular/core';
+import { Translator } from '../../../../core/i18n/translator';
 import { Mascot } from '../../../../shared/illustrations/mascot/mascot';
 
 /** Greeting and one encouraging line. Level, XP and streak return when those APIs exist (P4-7). */
@@ -10,6 +11,7 @@ import { Mascot } from '../../../../shared/illustrations/mascot/mascot';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardHero {
+  private readonly i18n = inject(Translator);
   readonly firstName = input.required<string>();
   readonly message = input.required<string>();
   /** Injected for testability; defaults to the current time. */
@@ -17,8 +19,8 @@ export class DashboardHero {
 
   protected readonly greeting = computed(() => {
     const h = this.now().getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 18) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return this.i18n.t('dashboard.greeting.morning');
+    if (h < 18) return this.i18n.t('dashboard.greeting.afternoon');
+    return this.i18n.t('dashboard.greeting.evening');
   });
 }

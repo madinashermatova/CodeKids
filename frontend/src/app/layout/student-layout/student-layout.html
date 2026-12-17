@@ -1,4 +1,4 @@
-<a class="skip-link" href="#main-content">Skip to content</a>
+<a class="skip-link" href="#main-content">{{ 'shell.skipToContent' | transloco }}</a>
 
 <div class="shell">
   @if (drawerOpen()) {
@@ -18,7 +18,7 @@
         #menuBtn
         type="button"
         class="ck-icon-btn menu-btn"
-        aria-label="Open menu"
+        [attr.aria-label]="'shell.openMenu' | transloco"
         aria-controls="student-nav"
         [attr.aria-expanded]="drawerOpen()"
         (click)="toggleDrawer()"
@@ -26,7 +26,7 @@
         <svg [lucideIcon]="icons.menu" [size]="22" />
       </button>
 
-      <h1 class="page-title">{{ pageTitle() }}</h1>
+      <h1 class="page-title">{{ pageTitleKey() | transloco }}</h1>
 
       <div class="topbar-actions">
         <ck-language-switcher />
@@ -45,11 +45,11 @@
     </main>
   </div>
 
-  <nav class="tabbar" aria-label="Quick navigation" [inert]="drawerOpen()">
+  <nav class="tabbar" [attr.aria-label]="'shell.quickNav' | transloco" [inert]="drawerOpen()">
     @for (item of tabNav; track item.path) {
-      <a class="tab" [routerLink]="item.path" [attr.aria-label]="item.label" routerLinkActive="active" ariaCurrentWhenActive="page">
+      <a class="tab" [routerLink]="item.path" [attr.aria-label]="item.labelKey | transloco" routerLinkActive="active" ariaCurrentWhenActive="page">
         <svg [lucideIcon]="item.icon" [size]="22" />
-        <span>{{ item.shortLabel }}</span>
+        <span>{{ item.shortLabelKey | transloco }}</span>
       </a>
     }
   </nav>

@@ -16,7 +16,7 @@ const ME: Me = {
   username: 'aziza.k',
   role: 'STUDENT',
   lastLoginAt: null,
-  profile: { firstName: 'Aziza', lastName: 'Karimova', publicDisplayName: 'Aziza K.', avatarConfig: { theme: 'fox' }, locale: 'uz' },
+  profile: { firstName: 'Aziza', lastName: 'Karimova', publicDisplayName: 'Aziza K.', avatarConfig: { theme: 'fox' }, locale: 'en' },
 };
 const card = (over: Partial<CourseCard>): CourseCard => ({
   id: 'c-1',

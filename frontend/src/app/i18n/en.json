@@ -2,5 +2,243 @@
   "language": {
     "label": "Language",
     "switcher": "Choose the interface language"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "courses": "My Courses",
+    "games": "Coding Games",
+    "leaderboard": "Leaderboard",
+    "rewards": "Rewards",
+    "profile": "My Profile"
+  },
+  "navShort": {
+    "dashboard": "Home",
+    "courses": "Courses",
+    "games": "Games",
+    "leaderboard": "Ranks",
+    "rewards": "Rewards",
+    "profile": "Profile"
+  },
+  "pages": {
+    "default": "CodeKids Academy",
+    "login": "Sign in",
+    "dashboard": "Dashboard",
+    "courses": "My Courses",
+    "course": "Course",
+    "lesson": "Lesson",
+    "maze": "Robo Maze",
+    "games": "Coding Games",
+    "leaderboard": "Leaderboard",
+    "rewards": "Rewards",
+    "profile": "My Profile"
+  },
+  "shell": {
+    "skipToContent": "Skip to content",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "sidebar": "Sidebar",
+    "mainNav": "Main navigation",
+    "quickNav": "Quick navigation",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "auth": {
+    "login": {
+      "introTitle": "Ready to code?",
+      "introText": "Watch lessons, pass quizzes and earn XP on your coding adventure.",
+      "title": "Sign in",
+      "lead": "Use the username and password from your teacher.",
+      "needsSignIn": "Please sign in to continue.",
+      "username": "Username",
+      "usernameRequired": "Enter your username.",
+      "password": "Password",
+      "passwordRequired": "Enter your password.",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "forgot": "Forgot your password? Ask your teacher to reset it."
+    }
+  },
+  "errors": {
+    "generic": "Something went wrong. Please try again.",
+    "login": {
+      "invalidCredentials": "That username or password is not right. Check them and try again.",
+      "accountDisabled": "Your account is paused. Please ask your teacher for help.",
+      "rateLimited": "Too many tries. Take a short break and try again in a few minutes.",
+      "network": "We cannot reach CodeKids right now. Check your internet and try again.",
+      "validation": "Please enter your username and password."
+    },
+    "codes": {
+      "NETWORK_ERROR": "We cannot reach CodeKids right now. Check your internet and try again.",
+      "UNAUTHENTICATED": "Please sign in again.",
+      "FORBIDDEN": "You are not allowed to do that.",
+      "NOT_FOUND": "We could not find that.",
+      "RATE_LIMITED": "You are doing that too fast. Please wait a moment and try again.",
+      "VALIDATION_ERROR": "Something you entered is not right. Please check it and try again.",
+      "INTERNAL_ERROR": "Something went wrong. Please try again.",
+      "SERVICE_UNAVAILABLE": "CodeKids is busy right now. Please try again in a moment."
+    }
+  },
+  "common": {
+    "tryAgain": "Try again"
+  },
+  "dashboard": {
+    "loading": "Loading your dashboard…",
+    "loadFailed": "Could not load your dashboard.",
+    "progressFailed": "Could not load your XP and missions. Refresh the page to try again.",
+    "loadingXp": "Loading your XP…",
+    "myLevel": "My level",
+    "allCaughtUp": "All caught up!",
+    "noLessonsYet": "No lessons to start yet",
+    "allCaughtUpText": "You have completed every lesson that is open to you.",
+    "noLessonsText": "Your teachers are preparing courses — check back soon.",
+    "browseCourses": "Browse courses",
+    "message": {
+      "loading": "Let’s see where you left off.",
+      "allDone": "You have finished every open lesson — amazing work!",
+      "soon": "New courses are on their way.",
+      "next": "Ready for the next step? Your lesson is waiting.",
+      "first": "Your first lesson is ready — let’s start!"
+    },
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
+    "stats": {
+      "label": "Learning statistics",
+      "lessonsCompleted": "Lessons completed",
+      "videosWatched": "Videos watched",
+      "watchTime": "Watch time",
+      "coursesStarted": "Courses started",
+      "coursesCompleted": "{{count}} completed",
+      "quizzesPassed": "Quizzes passed",
+      "noQuizzes": "No quiz attempts yet",
+      "quizHint": {
+        "one": "avg {{score}}% · {{count}} attempt",
+        "other": "avg {{score}}% · {{count}} attempts"
+      },
+      "hours": "{{count}}h",
+      "minutes": "{{count}}m"
+    },
+    "games": {
+      "title": "Robo Maze",
+      "allSolved": "All {{total}} levels solved — well done!",
+      "solved": "{{completed}} of {{total}} levels solved",
+      "blurb": "Guide Robo to the flag by snapping code blocks together.",
+      "start": "Start playing",
+      "playLevel": "Play level {{number}}",
+      "seeLevels": "See levels"
+    },
+    "continue": {
+      "continue": "Continue learning",
+      "start": "Start learning",
+      "lesson": "Lesson {{number}} · {{title}}",
+      "meta": "{{minutes}} min video + quiz",
+      "progress": "{{course}} progress",
+      "done": "{{done}} of {{total}} lessons done",
+      "continueButton": "Continue",
+      "startButton": "Start"
+    },
+    "missions": {
+      "title": "Daily missions",
+      "done": "{{done}}/{{total}} done",
+      "doneToday": "Done for today",
+      "notDone": "Not done yet",
+      "reset": "New missions every day at midnight (Tashkent time)."
+    },
+    "board": {
+      "title": "This week's top",
+      "seeAll": "See all",
+      "empty": "No one is on this week's board yet — complete a lesson to be first!",
+      "join": "Complete a lesson this week to join the board."
+    },
+    "achievements": {
+      "title": "Recent achievements",
+      "all": "All rewards",
+      "empty": "Watch your first lesson video to earn your first badge!"
+    }
+  },
+  "missions": {
+    "WATCH_VIDEO": {
+      "title": "Watch a lesson video to the end"
+    },
+    "TAKE_QUIZ": {
+      "title": "Take a quiz"
+    },
+    "COMPLETE_LESSON": {
+      "title": "Complete a lesson"
+    }
+  },
+  "achievements": {
+    "FIRST_LESSON": {
+      "title": "First steps",
+      "description": "Watch your first lesson video."
+    },
+    "FIRST_QUIZ": {
+      "title": "Quiz starter",
+      "description": "Pass your first quiz."
+    },
+    "FIRST_TRY": {
+      "title": "Sharp mind",
+      "description": "Pass a quiz on your first attempt."
+    },
+    "PERFECT_SCORE": {
+      "title": "Perfect score",
+      "description": "Score 100% on a quiz."
+    },
+    "FIVE_LESSONS": {
+      "title": "On a roll",
+      "description": "Complete 5 lessons."
+    },
+    "COMEBACK": {
+      "title": "Never give up",
+      "description": "Pass a quiz after rewatching the video."
+    },
+    "STREAK_3": {
+      "title": "Three in a row",
+      "description": "Learn on 3 days in a row."
+    },
+    "COURSE_COMPLETE": {
+      "title": "Course champion",
+      "description": "Complete a whole course."
+    },
+    "FIRST_PROGRAM": {
+      "title": "First program",
+      "description": "Solve your first Robo Maze level."
+    },
+    "MAZE_MASTER": {
+      "title": "Maze master",
+      "description": "Solve every Robo Maze level."
+    }
+  },
+  "rewards": {
+    "tier": {
+      "BRONZE": "Bronze",
+      "SILVER": "Silver",
+      "GOLD": "Gold"
+    },
+    "badge": "{{tier}} badge",
+    "badgeLocked": "{{tier}} badge, locked",
+    "level": {
+      "title": "Level {{level}}",
+      "xp": "{{xp}} XP",
+      "progress": "Progress to level {{level}}",
+      "toNext": "{{xp}} XP to Level {{level}}",
+      "top": "Top level reached — amazing!"
+    }
+  },
+  "leaderboard": {
+    "row": {
+      "you": "(you)",
+      "badges": {
+        "one": "{{count}} badge",
+        "other": "{{count}} badges"
+      },
+      "level": "Lv {{level}}",
+      "points": "points",
+      "pts": "pts"
+    }
   }
 }

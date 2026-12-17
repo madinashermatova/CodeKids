@@ -263,7 +263,7 @@ marked "needs native review" until a native speaker approves them; plurals via a
 no extra dependency · admin chooses the language when creating a student (default `uz`).
 - ✅ 11.1 Foundation: Transloco, language service, persistence, `<html lang>`, switcher, key-coverage check
 - ✅ 11.2 Backend: `PUT /me/locale` (`locale` was already in `/me`; admin create/update already accepted `locale`), tests
-- ⬜ 11.3 Shell and sign-in: login, student layout, dashboard, shared components, error-code table
+- ✅ 11.3 Shell and sign-in: login, student layout/sidebar/tab bar, page titles, dashboard and its widgets, level card, medals, leaderboard row, `Translator` (plurals, `Intl` relative time, error-code table), account language applied after sign-in and saved on switch
 - ⬜ 11.4 Learning flow: courses, lesson page, player, quiz
 - ⬜ 11.5 Gamification: rewards, leaderboard, profile, achievement and mission names by code
 - ⬜ 11.6 Games: map, maze level page, Blockly blocks and hints

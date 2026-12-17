@@ -6,51 +6,51 @@
       <div class="ck-notice error" role="alert">
         <svg [lucideIcon]="icons.alert" [size]="18" />
         <span class="grow">{{ message }}</span>
-        <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+        <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
       </div>
     } @else if (data(); as d) {
       @if (d.continueLearning; as c) {
         <ck-continue-learning [item]="c" />
       } @else {
         <ck-card padding="lg" class="nothing">
-          <h3>{{ d.stats.coursesCompleted > 0 ? 'All caught up!' : 'No lessons to start yet' }}</h3>
+          <h3>{{ (d.stats.coursesCompleted > 0 ? 'dashboard.allCaughtUp' : 'dashboard.noLessonsYet') | transloco }}</h3>
           <p class="ck-muted">
-            {{ d.stats.coursesCompleted > 0 ? 'You have completed every lesson that is open to you.' : 'Your teachers are preparing courses — check back soon.' }}
+            {{ (d.stats.coursesCompleted > 0 ? 'dashboard.allCaughtUpText' : 'dashboard.noLessonsText') | transloco }}
           </p>
-          <a ckButton variant="secondary" routerLink="/courses">Browse courses</a>
+          <a ckButton variant="secondary" routerLink="/courses">{{ 'dashboard.browseCourses' | transloco }}</a>
         </ck-card>
       }
 
-      <section class="stats" aria-label="Learning statistics">
-        <ck-stat-tile [icon]="icons.lessons" label="Lessons completed" [value]="d.stats.lessonsCompleted" />
-        <ck-stat-tile [icon]="icons.videos" label="Videos watched" [value]="d.stats.videosWatched" tone="info" />
-        <ck-stat-tile [icon]="icons.time" label="Watch time" [value]="watchTime()" tone="success" />
+      <section class="stats" [attr.aria-label]="'dashboard.stats.label' | transloco">
+        <ck-stat-tile [icon]="icons.lessons" [label]="'dashboard.stats.lessonsCompleted' | transloco" [value]="d.stats.lessonsCompleted" />
+        <ck-stat-tile [icon]="icons.videos" [label]="'dashboard.stats.videosWatched' | transloco" [value]="d.stats.videosWatched" tone="info" />
+        <ck-stat-tile [icon]="icons.time" [label]="'dashboard.stats.watchTime' | transloco" [value]="watchTime()" tone="success" />
         <ck-stat-tile
           [icon]="icons.courses"
-          label="Courses started"
+          [label]="'dashboard.stats.coursesStarted' | transloco"
           [value]="d.stats.coursesStarted"
-          [hint]="d.stats.coursesCompleted + ' completed'"
+          [hint]="'dashboard.stats.coursesCompleted' | transloco: { count: d.stats.coursesCompleted }"
           tone="reward"
         />
-        <ck-stat-tile [icon]="icons.quizzes" label="Quizzes passed" [value]="d.stats.quizzesPassed" [hint]="quizHint(d.stats)" tone="magic" />
+        <ck-stat-tile [icon]="icons.quizzes" [label]="'dashboard.stats.quizzesPassed' | transloco" [value]="d.stats.quizzesPassed" [hint]="quizHint(d.stats)" tone="magic" />
       </section>
     } @else {
-      <p class="ck-muted" role="status">Loading your dashboard…</p>
+      <p class="ck-muted" role="status">{{ 'dashboard.loading' | transloco }}</p>
     }
   </div>
 
   <aside class="side">
     @if (progressError()) {
-      <p class="ck-notice error" role="alert">Could not load your XP and missions. Refresh the page to try again.</p>
+      <p class="ck-notice error" role="alert">{{ 'dashboard.progressFailed' | transloco }}</p>
     } @else if (progress(); as p) {
       <ck-card class="level">
-        <h3 class="level-title">My level</h3>
+        <h3 class="level-title">{{ 'dashboard.myLevel' | transloco }}</h3>
         <ck-level-card [level]="p.level" />
       </ck-card>
       <ck-daily-missions [missions]="p.missions.items" />
       <ck-recent-achievements [achievements]="p.achievements" [limit]="3" />
     } @else {
-      <p class="ck-muted" role="status">Loading your XP…</p>
+      <p class="ck-muted" role="status">{{ 'dashboard.loadingXp' | transloco }}</p>
     }
 
   @if (board(); as b) {
@@ -60,16 +60,16 @@
   <section class="games" aria-labelledby="games-title">
     <span class="games-icon" aria-hidden="true"><svg [lucideIcon]="icons.bot" [size]="24" /></span>
     <div>
-      <h3 id="games-title">Robo Maze</h3>
+      <h3 id="games-title">{{ 'dashboard.games.title' | transloco }}</h3>
       @if (games(); as g) {
-        <p class="ck-muted">{{ g.completed === g.total ? 'All ' + g.total + ' levels solved — well done!' : g.completed + ' of ' + g.total + ' levels solved' }}</p>
+        <p class="ck-muted">{{ (g.completed === g.total ? 'dashboard.games.allSolved' : 'dashboard.games.solved') | transloco: { completed: g.completed, total: g.total } }}</p>
       } @else {
-        <p class="ck-muted">Guide Robo to the flag by snapping code blocks together.</p>
+        <p class="ck-muted">{{ 'dashboard.games.blurb' | transloco }}</p>
       }
       @if (nextLevel(); as n) {
-        <a ckButton size="sm" [routerLink]="['/games/maze', n.code]">{{ games()!.completed === 0 ? 'Start playing' : 'Play level ' + n.number }}</a>
+        <a ckButton size="sm" [routerLink]="['/games/maze', n.code]">{{ (games()!.completed === 0 ? 'dashboard.games.start' : 'dashboard.games.playLevel') | transloco: { number: n.number } }}</a>
       } @else {
-        <a ckButton size="sm" variant="secondary" routerLink="/games">See levels</a>
+        <a ckButton size="sm" variant="secondary" routerLink="/games">{{ 'dashboard.games.seeLevels' | transloco }}</a>
       }
     </div>
   </section>

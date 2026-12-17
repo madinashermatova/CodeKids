@@ -9,9 +9,10 @@ import {
 } from '@lucide/angular';
 
 export interface StudentNavItem {
-  readonly label: string;
+  /** Translation keys (dictionaries in src/app/i18n). */
+  readonly labelKey: string;
   /** Shorter label for the bottom tab bar. */
-  readonly shortLabel: string;
+  readonly shortLabelKey: string;
   readonly path: string;
   readonly icon: LucideIconInput;
   /** Shown in the compact bottom tab bar on small screens. */
@@ -20,10 +21,10 @@ export interface StudentNavItem {
 
 /** Student sidebar navigation (docs/PROJECT_SPEC.md §11.1). */
 export const STUDENT_NAV: readonly StudentNavItem[] = [
-  { label: 'Dashboard', shortLabel: 'Home', path: '/dashboard', icon: LucideLayoutDashboard, inTabBar: true },
-  { label: 'My Courses', shortLabel: 'Courses', path: '/courses', icon: LucideBookOpen, inTabBar: true },
-  { label: 'Coding Games', shortLabel: 'Games', path: '/games', icon: LucideGamepad2, inTabBar: true },
-  { label: 'Leaderboard', shortLabel: 'Ranks', path: '/leaderboard', icon: LucideTrophy, inTabBar: true },
-  { label: 'Rewards', shortLabel: 'Rewards', path: '/rewards', icon: LucideMedal, inTabBar: false },
-  { label: 'My Profile', shortLabel: 'Profile', path: '/profile', icon: LucideUserRound, inTabBar: true },
+  { labelKey: 'nav.dashboard', shortLabelKey: 'navShort.dashboard', path: '/dashboard', icon: LucideLayoutDashboard, inTabBar: true },
+  { labelKey: 'nav.courses', shortLabelKey: 'navShort.courses', path: '/courses', icon: LucideBookOpen, inTabBar: true },
+  { labelKey: 'nav.games', shortLabelKey: 'navShort.games', path: '/games', icon: LucideGamepad2, inTabBar: true },
+  { labelKey: 'nav.leaderboard', shortLabelKey: 'navShort.leaderboard', path: '/leaderboard', icon: LucideTrophy, inTabBar: true },
+  { labelKey: 'nav.rewards', shortLabelKey: 'navShort.rewards', path: '/rewards', icon: LucideMedal, inTabBar: false },
+  { labelKey: 'nav.profile', shortLabelKey: 'navShort.profile', path: '/profile', icon: LucideUserRound, inTabBar: true },
 ];

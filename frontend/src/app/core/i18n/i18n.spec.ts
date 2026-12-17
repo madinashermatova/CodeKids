@@ -13,11 +13,15 @@ function keys(tree: object, prefix = ''): string[] {
   return Object.entries(tree).flatMap(([k, v]) => (typeof v === 'object' && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`]));
 }
 
+/** Plural forms only some languages need (Russian has few/many); `one` and `other` are required everywhere. */
+const EXTRA_PLURAL_FORMS = /\.(zero|two|few|many)$/;
+const withoutExtraPlurals = (all: string[]): string[] => all.filter((k) => !EXTRA_PLURAL_FORMS.test(k)).sort();
+
 describe('dictionaries', () => {
   it('have exactly the same keys in en, uz and ru, and no empty text', () => {
-    const base = keys(en).sort();
-    expect(keys(uz).sort()).toEqual(base);
-    expect(keys(ru).sort()).toEqual(base);
+    const base = withoutExtraPlurals(keys(en));
+    expect(withoutExtraPlurals(keys(uz))).toEqual(base);
+    expect(withoutExtraPlurals(keys(ru))).toEqual(base);
     for (const dict of [en, uz, ru]) {
       const flat = (tree: object): string[] => Object.values(tree).flatMap((v) => (typeof v === 'object' && v !== null ? flat(v) : [String(v)]));
       expect(flat(dict).every((text) => text.trim().length > 0)).toBe(true);

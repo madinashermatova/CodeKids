@@ -5,7 +5,11 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from '../../app.routes';
 import { AuthService, SessionUser } from '../../core/auth';
+import en from '../../i18n/en.json';
 import { STUDENT_NAV } from './student-nav';
+
+/** English text of a dictionary key such as "nav.dashboard". */
+const text = (key: string): string => key.split('.').reduce<unknown>((tree, part) => (tree as Record<string, unknown>)[part], en) as string;
 
 // Backend response shapes (docs/API.md), served by HttpTestingController.
 const STUDENT: SessionUser = { id: 's-1', username: 'aziza.k', role: 'STUDENT', displayName: 'Aziza K.' };
@@ -37,7 +41,7 @@ describe('StudentLayout', () => {
   it('renders every student navigation item in the sidebar', async () => {
     const { el } = await setup('/dashboard');
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('nav .nav-link'));
-    expect(links.map((a) => a.textContent?.trim())).toEqual(STUDENT_NAV.map((n) => n.label));
+    expect(links.map((a) => a.textContent?.trim())).toEqual(STUDENT_NAV.map((n) => text(n.labelKey)));
   });
 
   it('marks the active link with aria-current and updates the page title', async () => {
@@ -74,7 +78,7 @@ describe('StudentLayout', () => {
   it('shows only tab-bar items in the bottom navigation', async () => {
     const { el } = await setup('/dashboard');
     const tabs = Array.from(el.querySelectorAll('.tab')).map((t) => t.textContent?.trim());
-    expect(tabs).toEqual(STUDENT_NAV.filter((n) => n.inTabBar).map((n) => n.shortLabel));
+    expect(tabs).toEqual(STUDENT_NAV.filter((n) => n.inTabBar).map((n) => text(n.shortLabelKey)));
   });
 
   it('sends anonymous visitors to the login page with a return URL', async () => {
@@ -92,7 +96,7 @@ describe('StudentLayout', () => {
     http.expectOne('/api/v1/me').flush({
       data: {
         id: 's-1', username: 'aziza.k', role: 'STUDENT', lastLoginAt: null,
-        profile: { firstName: 'Aziza', lastName: 'K', publicDisplayName: 'Aziza Karimova', avatarConfig: { theme: 'fox' }, locale: 'uz' },
+        profile: { firstName: 'Aziza', lastName: 'K', publicDisplayName: 'Aziza Karimova', avatarConfig: { theme: 'fox' }, locale: 'en' },
       },
     });
     await harness.fixture.whenStable();

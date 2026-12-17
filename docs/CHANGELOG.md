@@ -747,3 +747,14 @@
 - `PUT /me/locale` (student only, `en|uz|ru`, strict body, shared `profile` rate-limit budget); route sweeps updated.
 - No migration: `StudentProfile.locale` existed; `/me` and the admin create/update already carried `locale`.
 - Tests: new e2e (valid values, 6 invalid bodies, other profiles untouched, 401, 403); backend unit 147/147, e2e 271/271.
+
+## 2026-12-17 — Phase 11 task 11.3 (shell and sign-in in three languages)
+- Login page, student layout, sidebar, bottom tab bar, browser tab titles (`PageTitleStrategy`, route `data.titleKey`),
+  dashboard and its widgets, level card, medals and leaderboard row read their text from the dictionaries (en/uz/ru).
+- `Translator` service for code: `t`, `tryT`, `plural` (`Intl.PluralRules`; Russian one/few/many/other), `ago`
+  (`Intl.RelativeTimeFormat` in the active language), `error` (by API error `code`, never the server's English message).
+- Achievement and mission texts are chosen by `code` (`achievements.<CODE>.*`, `missions.<CODE>.*`).
+- Account language: after `/me` loads the student's `profile.locale` wins over the device; a switch made while
+  signed in is saved with `PUT /me/locale`.
+- uz/ru texts are Claude drafts and need native review. Admin panel and the remaining student pages (courses, lessons,
+  quizzes, games, rewards page, leaderboard page, profile) follow in 11.4–11.6.

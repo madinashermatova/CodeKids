@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject } from '@angular/core';
+import { Translator } from '../../core/i18n/translator';
 import { LucideDynamicIcon, LucideLock } from '@lucide/angular';
-import { Achievement, TIER_LABEL, iconFor } from './rewards-api';
+import { Achievement, iconFor } from './rewards-api';
 
 /** An achievement as a 3D-style medallion (CSS gradients, original artwork); grey and locked until earned. */
 @Component({
@@ -41,6 +42,9 @@ export class AchievementMedal {
   readonly earned = input(true);
   readonly size = input(64);
   protected readonly lock = LucideLock;
+  private readonly i18n = inject(Translator);
   protected readonly icon = computed(() => iconFor(this.achievement().icon));
-  protected readonly label = computed(() => `${TIER_LABEL[this.achievement().tier]} badge${this.earned() ? '' : ', locked'}`);
+  protected readonly label = computed(() =>
+    this.i18n.t(this.earned() ? 'rewards.badge' : 'rewards.badgeLocked', { tier: this.i18n.t(`rewards.tier.${this.achievement().tier}`) }),
+  );
 }

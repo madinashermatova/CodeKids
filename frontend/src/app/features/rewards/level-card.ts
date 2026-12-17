@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { LucideDynamicIcon, LucideSparkles } from '@lucide/angular';
 import { ProgressBar } from '../../shared/ui';
 import { LevelView } from './rewards-api';
@@ -6,19 +7,19 @@ import { LevelView } from './rewards-api';
 /** Level badge, total XP and progress to the next level (P6-3). */
 @Component({
   selector: 'ck-level-card',
-  imports: [LucideDynamicIcon, ProgressBar],
+  imports: [LucideDynamicIcon, ProgressBar, TranslocoPipe],
   template: `
     @let l = level();
     <div class="level">
       <span class="badge ck-num" aria-hidden="true"><svg [lucideIcon]="icon" [size]="16" />{{ l.level }}</span>
       <div class="text">
-        <p class="title">Level {{ l.level }}</p>
-        <p class="xp ck-num">{{ l.totalXp }} XP</p>
+        <p class="title">{{ 'rewards.level.title' | transloco: { level: l.level } }}</p>
+        <p class="xp ck-num">{{ 'rewards.level.xp' | transloco: { xp: l.totalXp } }}</p>
       </div>
     </div>
-    <ck-progress-bar [value]="percent()" [max]="100" tone="reward" [label]="'Progress to level ' + (l.level + 1)" />
+    <ck-progress-bar [value]="percent()" [max]="100" tone="reward" [label]="'rewards.level.progress' | transloco: { level: l.level + 1 }" />
     <p class="next ck-muted ck-num">
-      @if (l.nextLevelXp !== null) { {{ l.nextLevelXp - l.totalXp }} XP to Level {{ l.level + 1 }} } @else { Top level reached — amazing! }
+      @if (l.nextLevelXp !== null) { {{ 'rewards.level.toNext' | transloco: { xp: l.nextLevelXp - l.totalXp, level: l.level + 1 } }} } @else { {{ 'rewards.level.top' | transloco }} }
     </p>
   `,
   styles: `

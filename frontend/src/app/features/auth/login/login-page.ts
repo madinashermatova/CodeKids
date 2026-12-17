@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
@@ -13,12 +14,12 @@ import { AuthService, homeFor, safeReturnUrl } from '../../../core/auth';
 import { LanguageSwitcher } from '../../../core/i18n';
 import { Mascot } from '../../../shared/illustrations/mascot/mascot';
 import { Button } from '../../../shared/ui';
-import { loginErrorMessage } from './login-messages';
+import { loginErrorKey } from './login-messages';
 
 /** Sign-in for students and the admin (username + password; accounts are created by the admin). */
 @Component({
   selector: 'ck-login-page',
-  imports: [ReactiveFormsModule, LucideDynamicIcon, Button, Mascot, LanguageSwitcher],
+  imports: [ReactiveFormsModule, LucideDynamicIcon, Button, Mascot, LanguageSwitcher, TranslocoPipe],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -68,7 +69,7 @@ export class LoginPage {
       });
       await this.router.navigateByUrl(this.returnUrl ?? homeFor(user.role));
     } catch (e) {
-      this.error.set(loginErrorMessage(e));
+      this.error.set(loginErrorKey(e));
       this.form.controls.password.reset();
       this.passwordInput().nativeElement.focus();
     } finally {

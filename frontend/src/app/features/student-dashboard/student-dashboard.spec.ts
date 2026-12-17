@@ -16,6 +16,7 @@ import { GAMES_URL, LevelView } from '../games/games-api';
 import { LEADERBOARD_URL } from '../leaderboard/leaderboard-api';
 import { PROGRESS_URL, StudentProgress } from '../rewards/rewards-api';
 import { DayActivity } from './models/dashboard.models';
+import { Translator } from '../../core/i18n/translator';
 import { StudentDashboard, formatDuration } from './student-dashboard';
 
 const MAZE_LEVEL: LevelView = {
@@ -56,13 +57,15 @@ async function mount<T>(type: new () => T) {
   return { fixture, el: fixture.nativeElement as HTMLElement };
 }
 
+const tr = (): Translator => TestBed.inject(Translator);
+
 describe('formatDuration', () => {
   it('formats minutes as hours and minutes', () => {
-    expect(formatDuration(0)).toBe('0m');
-    expect(formatDuration(45)).toBe('45m');
-    expect(formatDuration(120)).toBe('2h');
-    expect(formatDuration(1130)).toBe('18h 50m');
-    expect(formatDuration(-5)).toBe('0m');
+    expect(formatDuration(0, tr())).toBe('0m');
+    expect(formatDuration(45, tr())).toBe('45m');
+    expect(formatDuration(120, tr())).toBe('2h');
+    expect(formatDuration(1130, tr())).toBe('18h 50m');
+    expect(formatDuration(-5, tr())).toBe('0m');
   });
 });
 
@@ -154,9 +157,9 @@ describe('StudentDashboard page', () => {
 
   it('shows an error with a retry', async () => {
     const { http, fixture, el } = await open();
-    http.expectOne(DASHBOARD_URL).flush({ error: { code: 'INTERNAL', message: 'Something went wrong.', details: [], requestId: 'r' } }, { status: 500, statusText: 'Server Error' });
+    http.expectOne(DASHBOARD_URL).flush({ error: { code: 'INTERNAL', message: 'Server-side English text', details: [], requestId: 'r' } }, { status: 500, statusText: 'Server Error' });
     await fixture.whenStable();
-    expect(el.querySelector('[role=alert]')?.textContent).toContain('Something went wrong.');
+    expect(el.querySelector('[role=alert]')?.textContent).toContain('Could not load your dashboard.');
     el.querySelector<HTMLButtonElement>('[role=alert] button')!.click();
     http.expectOne(DASHBOARD_URL).flush({ data: DATA });
     await fixture.whenStable();
