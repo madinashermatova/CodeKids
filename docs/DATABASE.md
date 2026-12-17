@@ -190,3 +190,23 @@ References `User` with `ON DELETE RESTRICT`.
 - Business rules enforced in services inside transactions; DB constraints as last line of defence.
 - No derived values stored except justified caches (`totalXp`, leaderboard snapshots).
 - Indexes on every FK and on frequent filters (`status`, `studentId + createdAt`).
+
+## Backup and restore (Phase 10, task 10.6)
+
+- **Backup:** `deploy/backup.sh` — `pg_dump --format=custom` (compressed, restorable per table), file mode 600, a
+  `.sha256` next to it, files older than `KEEP_DAYS` (default 14) removed. Schedule it daily (cron/systemd timer)
+  and copy the directory off the server; where to is decided with the hosting (P10-4). The dump holds student data:
+  treat it like the database.
+  `DATABASE_URL=… BACKUP_DIR=/var/backups/codekids KEEP_DAYS=14 ./deploy/backup.sh`
+- **Restore:** `deploy/restore.sh <dump> <new-db-name>` with `ADMIN_DATABASE_URL` pointing at the maintenance
+  database (`…/postgres`). It verifies the checksum, **refuses an existing database name**, creates the new one,
+  restores, and prints exact row counts per table. To replace production: restore under a new name, compare the
+  counts, stop the API, rename the databases (`ALTER DATABASE … RENAME TO …`), set `DATABASE_URL`, start the API,
+  check `GET /api/v1/health`.
+- Passwords never reach a command line: `pg-env.sh` turns the URL into `PG*` variables (libpq's `PGDATABASE` does
+  not accept a URL). Needs `node` (already required by the API), `pg_dump`/`pg_restore`/`psql` of the server's
+  major version or newer, and `CREATEDB` for restores.
+- **Verified 2026-12-17** on the development database: backup 69 kB → restore into `codekids_restore_check` →
+  all 23 tables had identical row counts (compared with the source); the check database was then dropped.
+  A second restore under an existing name and a missing file were refused. Not verified: scheduling, an off-server
+  copy, a restore on Linux, and the time a restore takes with production-sized data.

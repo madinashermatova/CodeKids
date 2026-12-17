@@ -716,3 +716,8 @@
   dependencies; full report is informational). Read-only token, no secrets, throw-away JWT key per run,
   concurrency cancels superseded runs.
 - The workflow itself has not run on GitHub yet; its steps were verified locally (same commands).
+
+## 2026-12-17 — Phase 10 (task 10.6)
+- `deploy/backup.sh`, `deploy/restore.sh`, `deploy/pg-env.sh`; procedure and verification in DATABASE.md.
+- Restore tested against a real dump of the development database (read-only on the source): 23 tables, identical
+  row counts; refusal paths tested.
