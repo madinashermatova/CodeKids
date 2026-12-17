@@ -22,6 +22,10 @@ nothing below the "Endpoints" heading exists until its phase ships.
 - `429 RATE_LIMITED` on `/auth/*` when a limit is hit; header `Retry-After-<limit>` gives the
   seconds to wait (`loginUser`, `loginIp`, `session`). Responses also carry
   `X-RateLimit-Limit/Remaining/Reset-<limit>` headers.
+- `429 RATE_LIMITED` also on student write routes, per signed-in student (not per IP), sliding
+  one-minute window, standard `Retry-After` header in seconds, counted before validation (since 10.2):
+  video heartbeat 30 · quiz start 10 · quiz submit 10 · game run 30 · avatar change 20. Reads are
+  not limited. Message: "You are doing that too fast. Please wait a moment and try again."
 
 ## Responses
 

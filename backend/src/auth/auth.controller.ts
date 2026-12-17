@@ -10,6 +10,7 @@ import { AvatarDto } from './dto/avatar.dto';
 import { LoginDto } from './dto/login.dto';
 import { Public } from './public.decorator';
 import { Roles } from './roles.decorator';
+import { StudentLimit } from '../common/student-limit';
 import { LIMIT } from './rate-limit';
 import { looksLikeRefreshToken } from './refresh-token';
 import type { IssuedSession } from './session.service';
@@ -105,6 +106,7 @@ export class MeController {
   /** P4-6: students choose only their avatar theme; names and password are changed by the admin. */
   @Roles('STUDENT')
   @Put('avatar')
+  @StudentLimit('profile')
   async setAvatar(@CurrentUser() user: AuthUser, @Body() body: AvatarDto): Promise<{ data: MeView }> {
     return { data: await this.auth.setAvatarTheme(user, body.theme) };
   }

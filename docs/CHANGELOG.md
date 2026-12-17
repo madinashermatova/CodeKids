@@ -685,3 +685,11 @@
   and CORS reviewed with no exploitable issue; `npm audit` findings are all development tooling
   (accepted, reasons written down); four hardening findings F1–F4 assigned to tasks 10.2–10.7.
 - No code changed in 10.1.
+
+## 2026-12-17 — Phase 10 (task 10.2)
+- Per-student rate limits on video heartbeat (30/min), quiz start (10), quiz submit (10), game run (30) and
+  avatar change (20): `@StudentLimit(name)` + global `StudentLimitGuard`, 429 `RATE_LIMITED` with `Retry-After`.
+- Tests: `student-rate-limit.e2e-spec.ts` (4: limit and retry header, isolation between students on one IP,
+  separate buckets, unauthenticated requests still 401) and `student-limit.spec.ts`; `quiz-rewatch` resets the
+  limiter before each simulated viewing (its test clock plays a minute of video in milliseconds).
+  Backend typecheck and build clean; unit 137/137; e2e 270/270 (32 suites).

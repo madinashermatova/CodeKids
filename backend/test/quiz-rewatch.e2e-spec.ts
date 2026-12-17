@@ -44,6 +44,9 @@ describe('Quiz lock and rewatch cycle (e2e, test database)', () => {
 
   /** Plays the video in real time with a heartbeat every 10 s. */
   async function watchAll(lessonId: string) {
+    // The test clock plays a minute of video in milliseconds of wall time; the per-student
+    // heartbeat limit (10.2) counts wall time, so each simulated viewing starts with a clean slate.
+    rateLimits.reset();
     let last = (await beat(lessonId, 0)).body.data;
     for (let pos = 10; pos <= 95; pos += 10) {
       clock.advance(10);

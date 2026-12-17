@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post } from '@nestj
 import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { Roles } from '../auth/roles.decorator';
+import { StudentLimit } from '../common/student-limit';
 import { RunProgramDto } from './games.dto';
 import { GamesService } from './games.service';
 
@@ -23,6 +24,7 @@ export class GamesController {
 
   /** The server replays the program; only a run that reaches the goal is recorded (P8-2). */
   @Post(':code/runs')
+  @StudentLimit('gameRun')
   @HttpCode(HttpStatus.OK)
   async run(@CurrentUser() user: AuthUser, @Param('code') code: string, @Body() body: RunProgramDto) {
     return { data: await this.games.run(user.id, code, body.program) };

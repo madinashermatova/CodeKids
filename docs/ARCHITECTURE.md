@@ -420,7 +420,7 @@ Code-level review against spec §15 and the OWASP top risks. Nothing was run aga
 
 Findings to act on (none is exploitable today, all are hardening):
 - **F1 (→ 10.4)** production env validation is too permissive: `FRONTEND_ORIGIN` may be `http://` (the Origin check and the `Secure` cookie then disagree with the real site) and a placeholder JWT secret such as 32 repeated characters is accepted.
-- **F2 (→ 10.2)** only the auth endpoints are rate-limited; video heartbeats, quiz and game writes are not (a signed-in student could hammer them).
+- **F2 (✅ 10.2)** only the auth endpoints were rate-limited. Now `StudentLimitGuard` (global, after authentication) enforces per-student limits on five write routes marked `@StudentLimit(name)`; the table is `common/student-limit.ts`, counters use the same in-memory throttler storage (P10-2). A classroom behind one IP is therefore unaffected, and one student on two devices shares one budget.
 - **F3 (→ 10.3)** no Content-Security-Policy yet (helmet's default is on, but the app-specific policy for YouTube, MP4 hosts and Blockly is not).
 - **F4 (→ 10.7)** counters of the rate limiter are in memory: correct only with one API instance and a matching `TRUST_PROXY`; stated in the runbook.
 

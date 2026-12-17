@@ -5,6 +5,7 @@ import type { AuthUser } from '../auth/auth.types';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { GamificationService } from '../gamification/gamification.service';
 import { Roles } from '../auth/roles.decorator';
+import { StudentLimit } from '../common/student-limit';
 import { Clock } from './clock';
 import { HeartbeatDto } from './heartbeat.dto';
 import { LearningService } from './learning.service';
@@ -56,6 +57,7 @@ export class LearningController {
   }
 
   @Post('lessons/:id/video/heartbeat')
+  @StudentLimit('heartbeat')
   @HttpCode(HttpStatus.OK)
   async heartbeat(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Body() body: HeartbeatDto) {
     return { data: await this.progress.heartbeat(user.id, id, body.position) };
@@ -68,6 +70,7 @@ export class LearningController {
 
   /** 201 when a new attempt starts (and counts), 200 when the open attempt is resumed. */
   @Post('lessons/:id/quiz/attempts')
+  @StudentLimit('quizStart')
   async startAttempt(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Res({ passthrough: true }) res: Response) {
     const { attempt, resumed } = await this.quizzes.start(user.id, id);
     res.status(resumed ? HttpStatus.OK : HttpStatus.CREATED);
@@ -80,6 +83,7 @@ export class LearningController {
   }
 
   @Post('attempts/:id/submit')
+  @StudentLimit('quizSubmit')
   @HttpCode(HttpStatus.OK)
   async submit(@CurrentUser() user: AuthUser, @Param('id', uuidParam('id')) id: string, @Body() body: SubmitAttemptDto) {
     return { data: await this.quizzes.submit(user.id, id, body.answers) };

@@ -10,6 +10,7 @@ import { JWT_AUDIENCE, JWT_ISSUER } from './auth.types';
 import { PasswordHasher } from './password-hasher';
 import { throttlerOptions } from './rate-limit';
 import { RolesGuard } from './roles.guard';
+import { StudentLimitGuard } from './student-limit.guard';
 import { SessionService } from './session.service';
 
 @Module({
@@ -38,6 +39,7 @@ import { SessionService } from './session.service';
     // Global guards run in this order: authenticate first, then check roles.
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
+    { provide: APP_GUARD, useClass: StudentLimitGuard },
   ],
   exports: [PasswordHasher, SessionService],
 })
