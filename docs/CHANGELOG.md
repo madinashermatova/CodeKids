@@ -635,3 +635,10 @@
 - Browser check (test DB): 2 levels solved through the API → map shows 3 stars on levels 1–2, level 3 next,
   level 4 locked; dashboard card "2 of 12 levels solved · Play level 3"; Rewards shows "First program" and
   "Robo Maze: level 1/2" in Recent XP.
+
+## 2026-12-17 — Phase 8 (task 8.7)
+- Full runs: backend typecheck clean, unit 130/130, e2e 262/262 (30 suites; `MAZE_MASTER` after all
+  12 levels is covered in `games.e2e-spec.ts`); frontend 159/159; build OK, initial bundle 316.7 kB,
+  Blockly only in the lazy `maze-level-page` chunk (756 kB / 162 kB gzip).
+- Not done: a browser run through all 12 levels — port 3000 was held by another project's process
+  (Remotion Studio), so the test backend could not be started; to be repeated once the port is free.

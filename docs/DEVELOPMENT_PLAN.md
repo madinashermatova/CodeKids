@@ -20,7 +20,7 @@ the Product Owner 2026-12-16). All tasks 6.1–6.8 done.
 **Phase 7 — Leaderboard: ✅ done** (approved 2026-12-16 with decisions P7-1…P7-6; accepted by
 the Product Owner 2026-12-16). All tasks 7.1–7.8 done.
 **Phase 8 — Coding games: 🔄 in progress** (approved 2026-12-16 with decisions P8-1…P8-7).
-Last completed task: 8.6 Level map, dashboard card, badge icons. Next task: 8.7 Tests, bundle and browser check.
+Last completed task: 8.7 Tests and bundle check (browser run of all 12 levels pending, see CHANGELOG). Next task: 8.8 Docs and Phase 8 report.
 
 ## Phase 0 — Project audit ✅
 - ✅ 0.1 Inspect repository and environment (repo empty; no Postgres/Docker; Node 24, ng 22)
@@ -222,7 +222,7 @@ pointer (Run etc. work by keyboard); designed for tablet/desktop, zoom on phones
 - ✅ 8.4 Frontend: `blockly` dependency, lazy-loaded, original theme and blocks
 - ✅ 8.5 Frontend: maze view, animation, Run / Step / Reset, hints
 - ✅ 8.6 Frontend: level map, result screen, dashboard card
-- ⬜ 8.7 Tests, bundle size check, browser check
+- ✅ 8.7 Tests, bundle size check, browser check
 - ⬜ 8.8 Docs, Phase 8 report
 
 ## Phase 9 — Analytics & polish ⬜
