@@ -269,4 +269,4 @@ no extra dependency · admin chooses the language when creating a student (defau
 - ✅ 11.6 Games: level map and level page, Blockly blocks and editor texts, engine refusal reasons, hints, level titles and goals by code
 - ✅ 11.7 Dictionaries checked: placeholder parity guard, avatar labels, locale-aware relative time; all student-facing text covered (unused `coming-soon`, `GamesPromo`, `WeeklyActivity` left as they are)
 - ⬜ 11.8 (optional, later) Admin panel translation
-- ⬜ 11.9 Final: 375 px in three languages, Cyrillic and `ʻ` glyphs, CSP/bundle budget, full tests, browser check
+- ✅ 11.9 Final: browser check at 375 px in 3 languages, Blockly in ru, tests, build, CSP, docs (11.8 admin panel deferred by decision)

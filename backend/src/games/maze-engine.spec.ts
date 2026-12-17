@@ -86,7 +86,7 @@ describe('maze engine — checking untrusted programs (P8-2)', () => {
   const l12 = level('maze-12');
   const problems = (input: unknown, l = l12) => {
     const c = checkProgram(input, l);
-    return c.ok ? [] : c.problems;
+    return c.ok ? [] : c.problems.map((p) => p.text);
   };
 
   it('accepts well-formed programs and counts blocks, bodies included', () => {

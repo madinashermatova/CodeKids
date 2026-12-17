@@ -76,7 +76,7 @@ export class GamesService {
     const level = MAZE_LEVELS[index];
     const checked = checkProgram(program, level);
     if (!checked.ok) {
-      throw new AppException('VALIDATION_ERROR', 'This program cannot run.', HttpStatus.BAD_REQUEST, checked.problems.map((issue) => ({ field: 'program', issue })));
+      throw new AppException('VALIDATION_ERROR', 'This program cannot run.', HttpStatus.BAD_REQUEST, checked.problems.map((p) => ({ field: 'program', issue: p.text })));
     }
     const result = runProgram(checked.program, level);
     const nextLevel = MAZE_LEVELS[index + 1]?.code ?? null;

@@ -788,3 +788,11 @@
 - Avatar accessible labels translated. No student-facing page shows an absolute date or a formatted number, so the only `Intl`
   formatter needed is the relative time ("5 minutes ago"), already locale-aware since 11.3.
 - Not translated on purpose: admin panel (P11-6) and unused components (`coming-soon`, `GamesPromo`, `WeeklyActivity`).
+
+## 2026-12-17 — Phase 11 task 11.9 (final checks)
+- Engine refusal reasons carry an English `text` next to `key`/`params`, so the API's `VALIDATION_ERROR` details stay English
+  (docs/API.md) while the browser translates by key; the backend copy of `maze-engine.ts` was kept identical
+  (the copy test caught the drift).
+- Browser check (built app, CSP enforced, test DB): 375 px, uz / ru / en, dashboard, courses, games, leaderboard, rewards, profile —
+  no horizontal overflow, page titles follow the language, account language applied after sign-in and saved on switch;
+  Robo Maze editor in Russian (block texts, tooltips, labels), Cyrillic and Uzbek `oʻ` glyphs render; no new CSP violations.

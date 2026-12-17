@@ -95,7 +95,29 @@ export function countBlocks(program: readonly Instr[]): number {
 export interface Problem {
   readonly key: string;
   readonly params?: Readonly<Record<string, string | number>>;
+  /** The same reason in English: the server's API answers (docs/API.md) use it as `issue`. */
+  readonly text: string;
 }
+
+const ENGLISH: Readonly<Record<string, string>> = {
+  'maze.problem.notList': '{{where}}: must be a list of blocks',
+  'maze.problem.tooDeep': '{{where}}: blocks are nested too deeply (at most {{max}})',
+  'maze.problem.unknownBlock': '{{where}}: unknown block',
+  'maze.problem.unexpectedField': '{{where}}: unexpected field {{field}}',
+  'maze.problem.notAvailable': '{{where}}: the "{{block}}" block is not available in this level',
+  'maze.problem.repeatRange': '{{where}}: repeat 1–{{max}} times',
+  'maze.problem.unknownCondition': '{{where}}: unknown condition',
+  'maze.problem.empty': 'program: add at least one block',
+  'maze.problem.tooMany': 'program: at most {{max}} blocks',
+  'maze.problem.emptyLoop': '{{where}}: put blocks inside the loop',
+  'maze.problem.emptyDo': '{{where}}: put blocks inside "do"',
+};
+
+const issue = (key: string, params?: Readonly<Record<string, string | number>>): Problem => ({
+  key,
+  ...(params ? { params } : {}),
+  text: (ENGLISH[key] ?? key).replace(/\{\{(\w+)\}\}/g, (_, name: string) => String(params?.[name] ?? '')),
+});
 
 export type Checked = { readonly ok: true; readonly program: Instr[]; readonly blocks: number } | { readonly ok: false; readonly problems: Problem[] };
 
@@ -109,11 +131,11 @@ export function checkProgram(input: unknown, level: Level): Checked {
   const allowed = new Set(level.blocks);
   const walk = (list: unknown, depth: number, where: string): Instr[] => {
     if (!Array.isArray(list)) {
-      problems.push({ key: 'maze.problem.notList', params: { where } });
+      problems.push(issue('maze.problem.notList', { where }));
       return [];
     }
     if (depth > LIMITS.maxDepth) {
-      problems.push({ key: 'maze.problem.tooDeep', params: { where, max: LIMITS.maxDepth } });
+      problems.push(issue('maze.problem.tooDeep', { where, max: LIMITS.maxDepth }));
       return [];
     }
     const out: Instr[] = [];
@@ -122,29 +144,29 @@ export function checkProgram(input: unknown, level: Level): Checked {
       const i = raw as Record<string, unknown> | null;
       const op = i && typeof i === 'object' ? i['op'] : undefined;
       if (typeof op !== 'string' || !OPS.includes(op)) {
-        problems.push({ key: 'maze.problem.unknownBlock', params: { where: at } });
+        problems.push(issue('maze.problem.unknownBlock', { where: at }));
         return;
       }
       const keys = Object.keys(i!);
       const extra = keys.filter((k) => !['op', 'times', 'body', 'cond', 'then', 'else'].includes(k));
-      if (extra.length) problems.push({ key: 'maze.problem.unexpectedField', params: { where: at, field: extra[0] } });
-      if (!allowed.has(BLOCK_OF[op])) problems.push({ key: 'maze.problem.notAvailable', params: { where: at, block: BLOCK_OF[op] } });
+      if (extra.length) problems.push(issue('maze.problem.unexpectedField', { where: at, field: extra[0] }));
+      if (!allowed.has(BLOCK_OF[op])) problems.push(issue('maze.problem.notAvailable', { where: at, block: BLOCK_OF[op] }));
       if (op === 'move' || op === 'turnLeft' || op === 'turnRight') out.push({ op });
       else if (op === 'repeat') {
         const times = i!['times'];
-        if (!Number.isInteger(times) || (times as number) < 1 || (times as number) > LIMITS.maxRepeat) problems.push({ key: 'maze.problem.repeatRange', params: { where: at, max: LIMITS.maxRepeat } });
+        if (!Number.isInteger(times) || (times as number) < 1 || (times as number) > LIMITS.maxRepeat) problems.push(issue('maze.problem.repeatRange', { where: at, max: LIMITS.maxRepeat }));
         const body = walk(i!['body'], depth + 1, `${at}.body`);
-        if (Array.isArray(i!['body']) && (i!['body'] as unknown[]).length === 0) problems.push({ key: 'maze.problem.emptyLoop', params: { where: at } });
+        if (Array.isArray(i!['body']) && (i!['body'] as unknown[]).length === 0) problems.push(issue('maze.problem.emptyLoop', { where: at }));
         out.push({ op, times: times as number, body });
       } else if (op === 'whileNotGoal') {
         const body = walk(i!['body'], depth + 1, `${at}.body`);
-        if (Array.isArray(i!['body']) && (i!['body'] as unknown[]).length === 0) problems.push({ key: 'maze.problem.emptyLoop', params: { where: at } });
+        if (Array.isArray(i!['body']) && (i!['body'] as unknown[]).length === 0) problems.push(issue('maze.problem.emptyLoop', { where: at }));
         out.push({ op, body });
       } else {
         const cond = i!['cond'];
-        if (typeof cond !== 'string' || !CONDS.includes(cond)) problems.push({ key: 'maze.problem.unknownCondition', params: { where: at } });
+        if (typeof cond !== 'string' || !CONDS.includes(cond)) problems.push(issue('maze.problem.unknownCondition', { where: at }));
         const then = walk(i!['then'], depth + 1, `${at}.then`);
-        if (Array.isArray(i!['then']) && (i!['then'] as unknown[]).length === 0) problems.push({ key: 'maze.problem.emptyDo', params: { where: at } });
+        if (Array.isArray(i!['then']) && (i!['then'] as unknown[]).length === 0) problems.push(issue('maze.problem.emptyDo', { where: at }));
         const otherwise = i!['else'] === undefined ? undefined : walk(i!['else'], depth + 1, `${at}.else`);
         out.push({ op: 'if', cond: cond as Cond, then, ...(otherwise ? { else: otherwise } : {}) });
       }
@@ -152,9 +174,9 @@ export function checkProgram(input: unknown, level: Level): Checked {
     return out;
   };
   const program = walk(input, 1, 'program');
-  if (Array.isArray(input) && input.length === 0) problems.push({ key: 'maze.problem.empty' });
+  if (Array.isArray(input) && input.length === 0) problems.push(issue('maze.problem.empty'));
   const blocks = countBlocks(program);
-  if (blocks > LIMITS.maxBlocks) problems.push({ key: 'maze.problem.tooMany', params: { max: LIMITS.maxBlocks } });
+  if (blocks > LIMITS.maxBlocks) problems.push(issue('maze.problem.tooMany', { max: LIMITS.maxBlocks }));
   return problems.length ? { ok: false, problems } : { ok: true, program, blocks };
 }
 
