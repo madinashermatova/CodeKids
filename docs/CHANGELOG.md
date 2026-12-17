@@ -742,3 +742,8 @@
 - Frontend initial bundle 316.9 → 339.7 kB (budget 500 kB).
 - Browser: browser language (ru) detected, switching to Oʻzbekcha changed the label and `<html lang="uz-Latn">`,
   the choice survived a reload, no CSP violations.
+
+## 2026-12-17 — Phase 11 (task 11.2)
+- `PUT /me/locale` (student only, `en|uz|ru`, strict body, shared `profile` rate-limit budget); route sweeps updated.
+- No migration: `StudentProfile.locale` existed; `/me` and the admin create/update already carried `locale`.
+- Tests: new e2e (valid values, 6 invalid bodies, other profiles untouched, 401, 403); backend unit 147/147, e2e 271/271.

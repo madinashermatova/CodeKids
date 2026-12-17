@@ -7,6 +7,7 @@ import { AuthenticatedRequest, AuthUser, REFRESH_COOKIE, REFRESH_COOKIE_PATH } f
 import { assertTrustedOrigin, clientMeta } from './client-meta';
 import { CurrentUser } from './current-user.decorator';
 import { AvatarDto } from './dto/avatar.dto';
+import { LocaleDto } from './dto/locale.dto';
 import { LoginDto } from './dto/login.dto';
 import { Public } from './public.decorator';
 import { Roles } from './roles.decorator';
@@ -109,5 +110,13 @@ export class MeController {
   @StudentLimit('profile')
   async setAvatar(@CurrentUser() user: AuthUser, @Body() body: AvatarDto): Promise<{ data: MeView }> {
     return { data: await this.auth.setAvatarTheme(user, body.theme) };
+  }
+
+  /** P11-3: the student chooses the interface language; stored on the account so every device agrees. */
+  @Roles('STUDENT')
+  @Put('locale')
+  @StudentLimit('profile')
+  async setLocale(@CurrentUser() user: AuthUser, @Body() body: LocaleDto): Promise<{ data: MeView }> {
+    return { data: await this.auth.setLocale(user, body.locale) };
   }
 }

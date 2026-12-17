@@ -12,7 +12,7 @@ const MINUTE = 60_000;
  *  - quizStart / quizSubmit: an attempt takes minutes; attempts per set are limited by rules too.
  *  - gameRun: only a program that reaches the goal in the browser is sent; each is replayed
  *    by the server (≤ 200 steps).
- *  - profile: avatar changes.
+ *  - profile: avatar and interface-language changes (one shared budget).
  */
 export const STUDENT_LIMITS = {
   heartbeat: { ttl: MINUTE, limit: 30 },

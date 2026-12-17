@@ -10,6 +10,7 @@ import type { AccessTokenClaims, AuthUser } from './auth.types';
 import { LoginDto } from './dto/login.dto';
 import { PasswordHasher } from './password-hasher';
 import type { AvatarTheme } from './dto/avatar.dto';
+import type { LocaleCode } from './dto/locale.dto';
 import { ClientMeta, IssuedSession, SessionService } from './session.service';
 
 export interface SessionUser {
@@ -143,6 +144,12 @@ export class AuthService {
   /** Replaces avatarConfig with { theme } — other keys are not accepted from students. */
   async setAvatarTheme(user: AuthUser, theme: AvatarTheme): Promise<MeView> {
     await this.prisma.studentProfile.update({ where: { userId: user.id }, data: { avatarConfig: { theme } } });
+    return this.me(user);
+  }
+
+  /** The student's interface language (Phase 11, P11-3). The frontend translates; the server stays neutral. */
+  async setLocale(user: AuthUser, locale: LocaleCode): Promise<MeView> {
+    await this.prisma.studentProfile.update({ where: { userId: user.id }, data: { locale } });
     return this.me(user);
   }
 

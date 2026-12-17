@@ -262,7 +262,7 @@ P11-6 admin panel stays English (11.8 optional, later) · P11-7 `uz`/`ru` dictio
 marked "needs native review" until a native speaker approves them; plurals via a small `Intl.PluralRules` helper,
 no extra dependency · admin chooses the language when creating a student (default `uz`).
 - ✅ 11.1 Foundation: Transloco, language service, persistence, `<html lang>`, switcher, key-coverage check
-- ⬜ 11.2 Backend: `PUT /me/locale`, `locale` in `/me`, language on student creation, tests
+- ✅ 11.2 Backend: `PUT /me/locale` (`locale` was already in `/me`; admin create/update already accepted `locale`), tests
 - ⬜ 11.3 Shell and sign-in: login, student layout, dashboard, shared components, error-code table
 - ⬜ 11.4 Learning flow: courses, lesson page, player, quiz
 - ⬜ 11.5 Gamification: rewards, leaderboard, profile, achievement and mission names by code

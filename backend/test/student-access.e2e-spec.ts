@@ -110,7 +110,7 @@ describe('Student access sweep (e2e, test database)', () => {
   it('every student route is declared STUDENT-only; only GET /me is open to any signed-in user', () => {
     const routes = studentRoutes();
     expect(routes.map((r) => r.key).sort()).toEqual(
-      expect.arrayContaining(['GET /courses', 'GET /courses/:slug', 'GET /lessons/:id', 'GET /lessons/:id/video/progress', 'POST /lessons/:id/video/heartbeat', 'GET /me/dashboard', 'PUT /me/avatar']),
+      expect.arrayContaining(['GET /courses', 'GET /courses/:slug', 'GET /lessons/:id', 'GET /lessons/:id/video/progress', 'POST /lessons/:id/video/heartbeat', 'GET /me/dashboard', 'PUT /me/avatar', 'PUT /me/locale']),
     );
     const wrong = routes.filter((r) => JSON.stringify(r.roles) !== JSON.stringify(['STUDENT'])).map((r) => r.key);
     expect(wrong).toEqual([]);
@@ -196,6 +196,7 @@ describe('Student access sweep (e2e, test database)', () => {
       await as(token).get('/leaderboard?period=ALL_TIME').expect(200),
       await as(token).get('/me').expect(200),
       await http().put('/api/v1/me/avatar').set('Authorization', `Bearer ${token}`).send({ theme: 'cat' }).expect(200),
+      await http().put('/api/v1/me/locale').set('Authorization', `Bearer ${token}`).send({ locale: 'ru' }).expect(200),
     ];
     for (const res of bodies) expect(JSON.stringify(res.body)).not.toMatch(SECRET);
   });
@@ -210,6 +211,7 @@ describe('Student access sweep (e2e, test database)', () => {
       'POST /lessons/:id/quiz/attempts',
       'POST /lessons/:id/video/heartbeat',
       'PUT /me/avatar',
+      'PUT /me/locale',
     ]);
     expect(studentRoutes().filter((r) => /xp|reward|achievement|mission/i.test(r.path)).map((r) => r.key)).toEqual([]);
     // Extra fields claiming XP are refused, and nothing is paid.

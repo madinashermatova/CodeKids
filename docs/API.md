@@ -112,6 +112,14 @@ Body `{ "theme": "robot" | "coder-boy" | "coder-girl" | "fox" | "cat" | "astrona
 is the only profile field a student may change (P4-6); any other body field → `400
 VALIDATION_ERROR`, nothing saved. Admin → `403 FORBIDDEN`.
 
+### `PUT /api/v1/me/locale` — `STUDENT` · since 11.2
+Body `{ "locale": "en" | "uz" | "ru" }` → `{ data: Me }`; `profile.locale` now holds the choice.
+Sets the student's interface language (P11-3); the server stays language-neutral and the frontend
+translates by error/achievement/mission/level `code`. Any other value or extra field → `400
+VALIDATION_ERROR`, nothing saved. Admin → `403`, anonymous → `401`. Shares the 20/min `profile`
+rate-limit budget with the avatar route. The admin chooses a student's initial language when creating
+the account (`locale`, default `uz`) and can change it later.
+
 ### Admin — students · `SUPER_ADMIN` only · since 3.2
 
 Only accounts with role `STUDENT` are reachable; the admin's own id returns `404`. Responses

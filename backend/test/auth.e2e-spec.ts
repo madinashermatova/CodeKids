@@ -155,6 +155,33 @@ describe('Auth (e2e, test database)', () => {
       expect((await put({ theme: 'fox' }, admin).expect(403)).body.error.code).toBe('FORBIDDEN');
     });
 
+    it('a student chooses the interface language; only en, uz and ru, only their own (P11-3)', async () => {
+      const { accessToken } = (await login().expect(200)).body.data;
+      const other = await prisma.user.findUniqueOrThrow({ where: { username: ADMIN.username } });
+      const put = (body: object, token = accessToken) => http().put('/api/v1/me/locale').set('Authorization', `Bearer ${token}`).send(body);
+      const before = await prisma.studentProfile.findMany({ select: { userId: true, locale: true }, orderBy: { userId: 'asc' } });
+
+      for (const locale of ['ru', 'uz', 'en']) {
+        const res = await put({ locale }).expect(200);
+        expect(res.body.data.profile.locale).toBe(locale);
+        const me = (await http().get('/api/v1/me').set('Authorization', `Bearer ${accessToken}`).expect(200)).body.data;
+        expect(me.profile).toMatchObject({ locale, firstName: 'Aziza', avatarConfig: expect.anything() });
+      }
+
+      // Anything else is refused and changes nothing.
+      for (const bad of [{ locale: 'de' }, { locale: 'RU' }, { locale: '' }, { locale: null }, {}, { locale: 'ru', firstName: 'Hacker' }]) {
+        expect((await put(bad).expect(400)).body.error.code).toBe('VALIDATION_ERROR');
+      }
+      const after = await prisma.studentProfile.findMany({ select: { userId: true, locale: true }, orderBy: { userId: 'asc' } });
+      expect(after.filter((p) => before.find((b) => b.userId === p.userId)?.locale !== p.locale)).toHaveLength(1); // only Aziza's moved, and the failed attempts left her on 'en'
+      expect((await prisma.studentProfile.findFirstOrThrow({ where: { firstName: 'Aziza' } })).locale).toBe('en');
+
+      await http().put('/api/v1/me/locale').send({ locale: 'ru' }).expect(401);
+      const admin = (await login(ADMIN).expect(200)).body.data.accessToken;
+      expect((await put({ locale: 'ru' }, admin).expect(403)).body.error.code).toBe('FORBIDDEN');
+      expect(other.role).toBe('SUPER_ADMIN');
+    });
+
     it('rejects a token signed with another key or a forged role', async () => {
       const { accessToken } = (await login().expect(200)).body.data;
       const [h, p] = accessToken.split('.');
