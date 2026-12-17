@@ -225,7 +225,7 @@ pointer (Run etc. work by keyboard); designed for tablet/desktop, zoom on phones
 - ✅ 8.7 Tests, bundle size check, browser check
 - ✅ 8.8 Docs, Phase 8 report
 
-## Phase 9 — Analytics & polish ✅ built, awaiting acceptance
+## Phase 9 — Analytics & polish ✅ done, accepted 2026-12-17
 Decisions (approved 2026-12-17): P9-1 charts are our own SVG/CSS, no chart library · P9-2 i18n
 (uz/ru/en, `@jsverse/transloco`) is **not** part of Phase 9 — separate phase, to be planned ·
 P9-3 statistics are computed per request from existing tables, cached 60 s, no migration ·
@@ -236,4 +236,17 @@ P9-4 no CSV export for now.
 - ✅ 9.4 Polish pass: loading/error/empty states, mobile and keyboard, reduced motion, hard-coded values
 - ✅ 9.5 Tests, bundle check, docs, Phase 9 report (browser check of 8.7/9.3/9.4 still open: port 3000 busy)
 
-## Phase 10 — Security, testing & deployment ⬜
+## Phase 10 — Security, testing & deployment 🔄
+Decisions (approved 2026-12-17): P10-1 target = one Linux VPS, reverse proxy (Nginx/Caddy), API and
+Angular static files on one origin; no paid service chosen or account created without the PO · P10-2
+rate-limit counters stay in memory (one API instance, no Redis) · P10-3 CI on GitHub Actions · P10-4
+daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18n is a separate phase.
+- ✅ 10.1 Security review (dependency audit, auth, cookies, authz, injection, errors, secrets) → ARCHITECTURE §11c
+- ⬜ 10.2 Rate limits for heartbeat, quiz and game writes (per student) + tests (F2)
+- ⬜ 10.3 CSP (Report-Only first, then enforced) and security headers, checked in the browser (F3)
+- ⬜ 10.4 Production configuration: stricter env validation (F1), migrate-deploy procedure, health, logging
+- ⬜ 10.5 CI (GitHub Actions)
+- ⬜ 10.6 Backup and restore script + restore test on the test database
+- ⬜ 10.7 Deployment guide and runbook (no real deployment without PO approval)
+- ⬜ 10.8 Final full test run, browser checks (incl. 8.7 / 9.3 / 9.4), Phase 10 report
+

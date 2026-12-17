@@ -402,6 +402,28 @@ the level definition.
   platform with the 60 s cache, to be re-measured in Phase 10.
 - Not in Phase 9: i18n (uz/ru/en) — separate phase (P9-2); CSV export (P9-4).
 
+## 11c. Security review (Phase 10, task 10.1 — 2026-12-17)
+
+Code-level review against spec §15 and the OWASP top risks. Nothing was run against a deployed system.
+
+| Area | Result |
+|---|---|
+| Passwords | argon2 hashing, password policy, no registration endpoint, one SUPER_ADMIN (DB-enforced) — OK |
+| Tokens | HS256 pinned with issuer/audience on sign and verify; the guard also checks the session family in the DB (logout/deactivation immediate); role read from the DB — OK |
+| Refresh cookie | `httpOnly`, `SameSite=Strict`, `Secure` when `NODE_ENV=production`, restricted `path`, Origin check on refresh/logout — OK |
+| Authorization | default-deny global guard + `@Roles`; route-inventory and admin access sweeps fail on any unreviewed route; student routes take the student id from the token only, never from the URL — OK |
+| Injection | no `*Unsafe` raw SQL; the 8 raw queries are tagged templates with bound `::uuid` parameters; DTOs whitelist and reject unknown fields — OK |
+| Errors and logs | one filter: unexpected errors become a generic `INTERNAL_ERROR` with a request id, stacks only in the server log; no `console.*`; env validation never echoes values — OK |
+| Secrets | no secrets in tracked files (`git grep`), only `backend/.env.example` is tracked — OK |
+| CORS | none, same-origin design — OK |
+| Dependencies | `npm audit`: 22 findings (3 high, 18 moderate, 1 low), all in development tooling: `prisma` CLI → `effect` (ReDoS in `Schema.TemplateLiteral`, high; used by the CLI's config loader, never by the API at run time), `jest` → `glob`/`minimatch`, `@nestjs/cli` → `minimatch`. Installed versions of `jest` and `@nestjs/cli` are already the latest; the "fixes" npm offers are downgrades (`prisma@6.12.0`) and were not applied. Re-check at every release; do not install dev tooling in the production image |
+
+Findings to act on (none is exploitable today, all are hardening):
+- **F1 (→ 10.4)** production env validation is too permissive: `FRONTEND_ORIGIN` may be `http://` (the Origin check and the `Secure` cookie then disagree with the real site) and a placeholder JWT secret such as 32 repeated characters is accepted.
+- **F2 (→ 10.2)** only the auth endpoints are rate-limited; video heartbeats, quiz and game writes are not (a signed-in student could hammer them).
+- **F3 (→ 10.3)** no Content-Security-Policy yet (helmet's default is on, but the app-specific policy for YouTube, MP4 hosts and Blockly is not).
+- **F4 (→ 10.7)** counters of the rate limiter are in memory: correct only with one API instance and a matching `TRUST_PROXY`; stated in the runbook.
+
 ## 12. Environments
 
 - `development`: local PostgreSQL, `.env` (git-ignored) based on `.env.example`.

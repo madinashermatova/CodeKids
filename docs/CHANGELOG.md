@@ -679,3 +679,9 @@
 - Final runs: backend typecheck clean, unit 136/136, e2e 266/266 (31 suites); frontend 162/162; build OK,
   initial bundle 316.9 kB. ARCHITECTURE gained section 11b (admin analytics); README status updated.
 - Open: browser check of the Robo Maze run (8.7), Analytics page (9.3) and polish (9.4).
+
+## 2026-12-17 — Phase 10 (task 10.1)
+- Security review recorded in ARCHITECTURE §11c: auth, cookies, authorization, injection, errors, secrets
+  and CORS reviewed with no exploitable issue; `npm audit` findings are all development tooling
+  (accepted, reasons written down); four hardening findings F1–F4 assigned to tasks 10.2–10.7.
+- No code changed in 10.1.
