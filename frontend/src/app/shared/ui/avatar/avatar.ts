@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Translator } from '../../../core/i18n/translator';
 import {
   LucideBot,
   LucideCat,
@@ -54,10 +55,11 @@ export class Avatar {
   /** Optional level shown as a small corner badge. */
   readonly level = input<number | null>(null);
 
+  private readonly i18n = inject(Translator);
   protected readonly icon = computed(() => THEME_ICON[this.theme()]);
   protected readonly iconSize = computed(() => ICON_SIZE[this.size()]);
   protected readonly ariaLabel = computed(() => {
     const lvl = this.level();
-    return lvl === null ? `${this.name()} avatar` : `${this.name()} avatar, level ${lvl}`;
+    return lvl === null ? this.i18n.t('avatar.label', { name: this.name() }) : this.i18n.t('avatar.labelLevel', { name: this.name(), level: lvl });
   });
 }

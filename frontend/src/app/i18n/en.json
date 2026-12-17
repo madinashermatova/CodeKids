@@ -672,5 +672,9 @@
         "goal": "Keep a hand on the right wall: if there is a path on the right, take it."
       }
     }
+  },
+  "avatar": {
+    "label": "{{name}} avatar",
+    "labelLevel": "{{name}} avatar, level {{level}}"
   }
 }

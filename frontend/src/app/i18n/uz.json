@@ -672,5 +672,9 @@
         "goal": "Qoʻlingizni oʻng devorda tuting: oʻngda yoʻl boʻlsa, oʻsha yoʻlga kiring."
       }
     }
+  },
+  "avatar": {
+    "label": "{{name}} avatari",
+    "labelLevel": "{{name}} avatari, {{level}}-daraja"
   }
 }

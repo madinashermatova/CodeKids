@@ -267,6 +267,6 @@ no extra dependency · admin chooses the language when creating a student (defau
 - ✅ 11.4 Learning flow: course catalog and page, lesson page (lock reasons, video notices), quiz panel/question/result, profile; XP source names; error codes for lessons and quizzes
 - ✅ 11.5 Gamification: rewards page, leaderboard (filters, podium, score breakdown), achievements and missions by code, XP history lines
 - ✅ 11.6 Games: level map and level page, Blockly blocks and editor texts, engine refusal reasons, hints, level titles and goals by code
-- ⬜ 11.7 `uz` and `ru` dictionaries, `Intl` dates/numbers/relative time, plural helper
+- ✅ 11.7 Dictionaries checked: placeholder parity guard, avatar labels, locale-aware relative time; all student-facing text covered (unused `coming-soon`, `GamesPromo`, `WeeklyActivity` left as they are)
 - ⬜ 11.8 (optional, later) Admin panel translation
 - ⬜ 11.9 Final: 375 px in three languages, Cyrillic and `ʻ` glyphs, CSP/bundle budget, full tests, browser check

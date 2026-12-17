@@ -29,6 +29,30 @@ describe('dictionaries', () => {
   });
 });
 
+describe('placeholders', () => {
+  /** "{{count}}" and "%1" tokens of a text, sorted. */
+  const tokens = (text: string): string[] => (text.match(/\{\{\s*\w+\s*\}\}|%\d/g) ?? []).map((t) => t.replace(/\s/g, '')).sort();
+  const flat = (tree: object, prefix = ''): [string, string][] =>
+    Object.entries(tree).flatMap(([k, v]) => (typeof v === 'object' && v !== null ? flat(v, `${prefix}${k}.`) : [[`${prefix}${k}`, String(v)] as [string, string]]));
+
+  it('every uz and ru text uses the same {{values}} and %n slots as the English text', () => {
+    const base = new Map(flat(en));
+    const problems: string[] = [];
+    for (const [name, dict] of [['uz', uz], ['ru', ru]] as const) {
+      for (const [key, text] of flat(dict)) {
+        // Extra plural forms (few/many) copy the "other" form's values.
+        const reference = base.get(key) ?? base.get(key.replace(/\.(zero|two|few|many)$/, '.other'));
+        if (reference === undefined) continue;
+        const expected = tokens(reference);
+        const actual = tokens(text);
+        // A plural form may drop {{count}} when the number is written out in words; none do today.
+        if (expected.join() !== actual.join()) problems.push(`${name}:${key} has ${actual.join(' ')} but en has ${expected.join(' ')}`);
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+});
+
 describe('server-defined catalogs', () => {
   // Codes defined in backend/src/gamification/xp-rules.ts; a new server code needs a dictionary entry (else the key shows).
   const ACHIEVEMENTS = ['FIRST_LESSON', 'FIRST_QUIZ', 'FIRST_TRY', 'PERFECT_SCORE', 'FIVE_LESSONS', 'COMEBACK', 'STREAK_3', 'COURSE_COMPLETE', 'FIRST_PROGRAM', 'MAZE_MASTER'];

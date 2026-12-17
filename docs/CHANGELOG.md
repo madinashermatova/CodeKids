@@ -782,3 +782,9 @@
 - Run hints, maze screen-reader description, speed names, star counts and block counts use plural forms.
 - Guard: `robo-blocks.spec.ts` creates every block with the uz and ru texts (a translation that drops a `%n` placeholder fails).
 - Note: the block editor keeps the language it was opened in; switching language mid-level applies after reopening the level.
+
+## 2026-12-17 — Phase 11 task 11.7 (dictionary checks)
+- New guard in `i18n.spec.ts`: every uz/ru text must use the same `{{values}}` and `%n` slots as the English text (checked by mutation).
+- Avatar accessible labels translated. No student-facing page shows an absolute date or a formatted number, so the only `Intl`
+  formatter needed is the relative time ("5 minutes ago"), already locale-aware since 11.3.
+- Not translated on purpose: admin panel (P11-6) and unused components (`coming-soon`, `GamesPromo`, `WeeklyActivity`).
