@@ -642,3 +642,7 @@
   Blockly only in the lazy `maze-level-page` chunk (756 kB / 162 kB gzip).
 - Not done: a browser run through all 12 levels — port 3000 was held by another project's process
   (Remotion Studio), so the test backend could not be started; to be repeated once the port is free.
+
+## 2026-12-17 — Phase 8 (task 8.8)
+- Docs aligned with the shipped design: ARCHITECTURE principle now says the server replays every
+  program; API "planned groups" removed; README status; DEVELOPMENT_PLAN marks Phase 8 as built.

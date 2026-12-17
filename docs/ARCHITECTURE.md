@@ -19,8 +19,10 @@ their phase starts.
 
 - The SPA never decides anything business-critical; it renders state returned by the API.
 - Video bytes never touch PostgreSQL.
-- Coding games execute **in the browser** inside a constrained interpreter (no server-side
-  execution of student programs). The server only validates and records results.
+- Coding games: the student builds a block program in the browser, which is converted to a JSON
+  instruction list. The browser runs it only to animate; the server **replays** it in a pure,
+  bounded interpreter (no `eval`, no student code is ever executed as code) and alone decides
+  the result, stars and XP (see section 11).
 
 ## 2. Repository
 

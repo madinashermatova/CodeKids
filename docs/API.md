@@ -458,6 +458,4 @@ so parallel starts / submits never duplicate (P5-8).
   numbered from 1 (since 5.4). If the admin lowers `attemptsPerSet` below what the set already used,
   the next start locks the quiz.
 
-Planned groups:
-`me/progress`,
-`leaderboard`, `me/rewards`, `coding-games`.
+Planned groups: none for Phase 8 — `coding-games` shipped as `/games/maze/*` (see above).
