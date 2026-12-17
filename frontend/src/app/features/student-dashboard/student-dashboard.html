@@ -57,19 +57,21 @@
     <ck-leaderboard-preview [top]="b.entries" [currentStudent]="b.you.row" />
   }
 
-  <section class="soon" aria-labelledby="soon-title">
-    <h3 id="soon-title">Coming soon</h3>
-    <ul role="list">
-      @for (s of comingSoon; track s.title) {
-        <li>
-          <span class="soon-icon" aria-hidden="true"><svg [lucideIcon]="s.icon" [size]="22" /></span>
-          <span>
-            <strong>{{ s.title }}</strong>
-            <span class="ck-muted">{{ s.text }}</span>
-          </span>
-        </li>
+  <section class="games" aria-labelledby="games-title">
+    <span class="games-icon" aria-hidden="true"><svg [lucideIcon]="icons.bot" [size]="24" /></span>
+    <div>
+      <h3 id="games-title">Robo Maze</h3>
+      @if (games(); as g) {
+        <p class="ck-muted">{{ g.completed === g.total ? 'All ' + g.total + ' levels solved — well done!' : g.completed + ' of ' + g.total + ' levels solved' }}</p>
+      } @else {
+        <p class="ck-muted">Guide Robo to the flag by snapping code blocks together.</p>
       }
-    </ul>
+      @if (nextLevel(); as n) {
+        <a ckButton size="sm" [routerLink]="['/games/maze', n.code]">{{ games()!.completed === 0 ? 'Start playing' : 'Play level ' + n.number }}</a>
+      } @else {
+        <a ckButton size="sm" variant="secondary" routerLink="/games">See levels</a>
+      }
+    </div>
   </section>
   </aside>
 </div>

@@ -625,3 +625,13 @@
   program"; level 2 unlocked with the turn block; 375 px without horizontal overflow.
 - Fixed during the check: the speed list showed "slow" instead of the selected "normal"; the
   level kicker now reads "Steps in order / Loops / Conditions".
+
+## 2026-12-17 — Phase 8 (task 8.6)
+- `/games` level map (`features/games/map/games-page`): levels grouped by concept with stars,
+  locked/next/solved states, progress bar and a "Play level n" button; replaces the "Coming soon" page.
+- Dashboard: the "Coming soon" card became a live "Robo Maze" card (progress + next level link).
+- Rewards: icons "puzzle" and "crown" for the two game badges; `GAME` XP source shown as "Robo Maze: level n".
+- Tests: frontend 159/159 (map grouping/states/error-retry, dashboard card); build OK, initial bundle 316.7 kB.
+- Browser check (test DB): 2 levels solved through the API → map shows 3 stars on levels 1–2, level 3 next,
+  level 4 locked; dashboard card "2 of 12 levels solved · Play level 3"; Rewards shows "First program" and
+  "Robo Maze: level 1/2" in Recent XP.

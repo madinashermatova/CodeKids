@@ -12,6 +12,7 @@ import { ConvertResult } from './blockly/robo-blocks';
 import { RoboWorkspace } from './blockly/robo-workspace';
 import type { Level } from './engine/maze-engine';
 import { GAMES_URL, LevelView } from './games-api';
+import { GamesPage } from './map/games-page';
 import { hintFor } from './maze/hints';
 import { MazeLevelPage } from './maze/maze-level-page';
 
@@ -133,5 +134,61 @@ describe('Robo Maze level page', () => {
     http.expectOne(`${GAMES_URL}/maze-05`).flush({ error: { code: 'LEVEL_LOCKED', message: 'Solve the previous level first.', details: [], requestId: 'r' } }, { status: 403, statusText: 'Forbidden' });
     await settle();
     expect(el().textContent).toContain('This level is still locked');
+  });
+});
+
+describe('Coding games level map', () => {
+  async function open() {
+    localStorage.clear();
+    TestBed.configureTestingModule({
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting()],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    const login = TestBed.inject(AuthService).login({ username: STUDENT.username, password: 'pw' });
+    http.expectOne('/api/v1/auth/login').flush({ data: { accessToken: 't-1', expiresIn: 900, user: STUDENT } });
+    await login;
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/games');
+    await new Promise((r) => setTimeout(r));
+    await harness.fixture.whenStable();
+    expect(harness.fixture.debugElement.query((d) => d.componentInstance instanceof GamesPage)).toBeTruthy();
+    const settle = async () => {
+      await new Promise((r) => setTimeout(r));
+      await harness.fixture.whenStable();
+    };
+    return { http, settle, el: () => harness.fixture.nativeElement as HTMLElement };
+  }
+  const lv = (n: number, concept: LevelView['concept'], state: LevelView['state'], stars: number | null = null): LevelView =>
+    ({ ...LEVEL1, code: `maze-${String(n).padStart(2, '0')}`, number: n, title: `Level ${n} title`, concept, state, stars });
+
+  it('groups levels by concept, shows stars and locks, and links to the next open level', async () => {
+    const { http, settle, el } = await open();
+    http.expectOne(GAMES_URL).flush({ data: { completed: 2, total: 4, levels: [lv(1, 'sequence', 'COMPLETED', 3), lv(2, 'sequence', 'COMPLETED', 2), lv(3, 'loops', 'OPEN'), lv(4, 'conditions', 'LOCKED')] } });
+    await settle();
+    expect([...el().querySelectorAll('.group h3')].map((h) => h.textContent)).toEqual(['Steps in order', 'Loops', 'Conditions']);
+    expect(el().querySelector('.summary')?.textContent).toContain('2 of 4 levels solved · 5 of 12 stars');
+    expect(el().querySelector('.intro a')?.textContent).toContain('Play level 3');
+    expect(el().querySelector('.intro a')?.getAttribute('href')).toBe('/games/maze/maze-03');
+    const tiles = [...el().querySelectorAll('.tile')];
+    expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
+      'Level 1, Level 1 title, solved with 3 of 3 stars',
+      'Level 2, Level 2 title, solved with 2 of 3 stars',
+      'Level 3, Level 3 title, open',
+      'Level 4, Level 4 title, locked',
+    ]);
+    expect(tiles[1].querySelectorAll('.star.on').length).toBe(2);
+    expect(tiles[2].classList).toContain('next');
+    expect(tiles[3].tagName).toBe('SPAN'); // a locked level is not a link
+  });
+
+  it('shows an error with a retry', async () => {
+    const { http, settle, el } = await open();
+    http.expectOne(GAMES_URL).flush({ error: { code: 'INTERNAL', message: 'Something went wrong.', details: [], requestId: 'r' } }, { status: 500, statusText: 'Server Error' });
+    await settle();
+    expect(el().querySelector('[role=alert]')?.textContent).toContain('Something went wrong.');
+    (el().querySelector('[role=alert] button') as HTMLButtonElement).click();
+    http.expectOne(GAMES_URL).flush({ data: { completed: 0, total: 1, levels: [lv(1, 'sequence', 'OPEN')] } });
+    await settle();
+    expect(el().querySelector('.intro a')?.textContent).toContain('Start playing');
   });
 });

@@ -35,14 +35,23 @@ export interface RunView {
   readonly nextLevel: string | null;
 }
 
+/** Child-friendly names of the engine's concepts. */
+export const CONCEPT_LABEL: Readonly<Record<Level['concept'], string>> = { sequence: 'Steps in order', loops: 'Loops', conditions: 'Conditions' };
+
+export interface LevelsView {
+  readonly levels: readonly LevelView[];
+  readonly completed: number;
+  readonly total: number;
+}
+
 export const GAMES_URL = `${API_BASE}/games/maze/levels`;
 
 @Injectable({ providedIn: 'root' })
 export class GamesApi {
   private readonly http = inject(HttpClient);
 
-  levels(): Observable<{ levels: LevelView[]; completed: number; total: number }> {
-    return this.http.get<ApiResponse<{ levels: LevelView[]; completed: number; total: number }>>(GAMES_URL).pipe(map((r) => r.data));
+  levels(): Observable<LevelsView> {
+    return this.http.get<ApiResponse<LevelsView>>(GAMES_URL).pipe(map((r) => r.data));
   }
 
   level(code: string): Observable<LevelView> {

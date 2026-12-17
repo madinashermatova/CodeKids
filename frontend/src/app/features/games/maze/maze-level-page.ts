@@ -9,7 +9,7 @@ import { AchievementMedal } from '../../rewards/achievement-medal';
 import { RoboWorkspace } from '../blockly/robo-workspace';
 import { ConvertResult } from '../blockly/robo-blocks';
 import { Frame, Outcome, RunResult, checkProgram, runProgram, starsFor } from '../engine/maze-engine';
-import { GamesApi, LevelView, RunView, asLevel } from '../games-api';
+import { GamesApi, LevelView, RunView, asLevel, CONCEPT_LABEL } from '../games-api';
 import { hintFor } from './hints';
 import { MazeView } from './maze-view';
 
@@ -71,7 +71,7 @@ export class MazeLevelPage {
   protected readonly speed = signal<Speed>('normal');
   protected readonly speeds = Object.keys(SPEEDS) as Speed[];
   protected readonly stars = [1, 2, 3];
-  protected readonly conceptLabel = { sequence: 'Steps in order', loops: 'Loops', conditions: 'Conditions' } as const;
+  protected readonly conceptLabel = CONCEPT_LABEL;
   protected readonly icons = { run: LucidePlay, step: LucideStepForward, reset: LucideRotateCcw, clear: LucideTrash2, star: LucideStar, xp: LucideZap, lock: LucideLock };
 
   private timer: ReturnType<typeof setInterval> | null = null;

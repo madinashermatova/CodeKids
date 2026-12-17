@@ -2,10 +2,6 @@ import { Routes } from '@angular/router';
 import { authGuard, guestGuard, roleGuard } from './core/auth';
 
 // Guards are UX only — the API enforces every rule again.
-// Sections not built yet render ComingSoon.
-const comingSoon = () =>
-  import('./shared/components/coming-soon/coming-soon').then((m) => m.ComingSoon);
-
 export const routes: Routes = [
   {
     path: 'login',
@@ -54,7 +50,7 @@ export const routes: Routes = [
       { path: 'lessons', pathMatch: 'full', redirectTo: 'courses' },
       { path: 'lessons/:id', loadComponent: () => import('./features/lessons/lesson-page').then((m) => m.LessonPage), data: { title: 'Lesson' }, title: 'Lesson · CodeKids Academy' },
       { path: 'games/maze/:code', loadComponent: () => import('./features/games/maze/maze-level-page').then((m) => m.MazeLevelPage), data: { title: 'Robo Maze' }, title: 'Robo Maze · CodeKids Academy' },
-      { path: 'games', loadComponent: comingSoon, data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
+      { path: 'games', loadComponent: () => import('./features/games/map/games-page').then((m) => m.GamesPage), data: { title: 'Coding Games' }, title: 'Coding Games · CodeKids Academy' },
       { path: 'leaderboard', loadComponent: () => import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage), data: { title: 'Leaderboard' }, title: 'Leaderboard · CodeKids Academy' },
       { path: 'rewards', loadComponent: () => import('./features/rewards/rewards-page').then((m) => m.RewardsPage), data: { title: 'Rewards' }, title: 'Rewards · CodeKids Academy' },
       { path: 'profile', loadComponent: () => import('./features/profile/profile-page').then((m) => m.ProfilePage), data: { title: 'My Profile' }, title: 'My Profile · CodeKids Academy' },

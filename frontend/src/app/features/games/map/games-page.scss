@@ -1,0 +1,144 @@
+:host {
+  display: block;
+}
+
+.page {
+  display: grid;
+  gap: var(--ck-space-6);
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ck-space-5);
+
+  h2 {
+    margin: 0 0 var(--ck-space-1);
+  }
+
+  p {
+    margin: 0 0 var(--ck-space-3);
+  }
+}
+
+.bot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--ck-radius-card);
+  background: var(--ck-color-primary-soft);
+  color: var(--ck-color-primary);
+}
+
+.grow {
+  flex: 1;
+  min-width: 220px;
+}
+
+.summary {
+  margin: var(--ck-space-2) 0 0 !important;
+  font-size: var(--ck-text-sm);
+}
+
+.group h3 {
+  margin: 0 0 var(--ck-space-3);
+  font-size: var(--ck-text-lg);
+}
+
+.levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tile {
+  display: grid;
+  gap: var(--ck-space-1);
+  justify-items: center;
+  min-height: 112px;
+  padding: var(--ck-space-4) var(--ck-space-3);
+  border: 1px solid var(--ck-color-border);
+  border-radius: var(--ck-radius-card);
+  background: var(--ck-color-surface);
+  color: var(--ck-color-text);
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: var(--ck-color-primary);
+    transform: translateY(-2px);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: var(--ck-focus-ring);
+  }
+}
+
+.tile.done {
+  border-color: var(--ck-color-success);
+  background: var(--ck-tint-success);
+}
+
+.tile.next {
+  border: 2px solid var(--ck-color-primary);
+  box-shadow: var(--ck-shadow-md);
+}
+
+.tile.locked {
+  border-style: dashed;
+  background: var(--ck-color-surface-muted);
+  color: var(--ck-color-text-muted);
+
+  &:hover {
+    border-color: var(--ck-color-border);
+    transform: none;
+  }
+}
+
+.num {
+  font-family: var(--ck-font-display);
+  font-size: var(--ck-text-xl);
+  font-weight: 800;
+}
+
+.name {
+  font-size: var(--ck-text-sm);
+}
+
+.stars {
+  display: flex;
+  gap: 2px;
+  color: var(--ck-color-border-strong);
+}
+
+.star {
+  display: inline-flex;
+}
+
+.star.on svg {
+  color: var(--ck-color-reward);
+  fill: var(--ck-color-reward);
+}
+
+.ck-notice {
+  align-items: center;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

@@ -12,10 +12,16 @@ import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
 import { DASHBOARD_URL, DashboardView } from './dashboard-api';
+import { GAMES_URL, LevelView } from '../games/games-api';
 import { LEADERBOARD_URL } from '../leaderboard/leaderboard-api';
 import { PROGRESS_URL, StudentProgress } from '../rewards/rewards-api';
 import { DayActivity } from './models/dashboard.models';
 import { StudentDashboard, formatDuration } from './student-dashboard';
+
+const MAZE_LEVEL: LevelView = {
+  code: 'maze-01', number: 1, title: 'First steps', concept: 'sequence', grid: ['S..G'], startDir: 'E', blocks: ['move'],
+  optimalBlocks: 3, goal: 'Reach the flag.', state: 'OPEN', stars: null, bestBlocks: null,
+};
 
 // Test fixtures for the widgets kept for later phases (not shown on the page since 4.6).
 const TOP: LeaderboardEntry[] = [
@@ -110,8 +116,17 @@ describe('StudentDashboard page', () => {
     expect(el.querySelector('ck-daily-missions ck-badge')?.textContent?.trim()).toBe('1/3 done');
     // Newest earned badge first; locked ones are not "recent".
     expect([...el.querySelectorAll('ck-recent-achievements .title')].map((t) => t.textContent)).toEqual(['Perfect score', 'First steps']);
-    expect(el.querySelector('.soon')?.textContent).toContain('Coding games');
-    expect(el.querySelector('.soon')?.textContent).not.toContain('Leaderboard');
+    // Robo Maze card from GET /games/maze/levels (Phase 8): progress and a link to the next level.
+    expect(el.querySelector('.games a')?.getAttribute('href')).toBe('/games');
+    http.expectOne(GAMES_URL).flush({ data: { completed: 1, total: 12, levels: [
+      { ...MAZE_LEVEL, code: 'maze-01', number: 1, state: 'COMPLETED', stars: 3, bestBlocks: 3 },
+      { ...MAZE_LEVEL, code: 'maze-02', number: 2, state: 'OPEN' },
+      { ...MAZE_LEVEL, code: 'maze-03', number: 3, state: 'LOCKED' },
+    ] } });
+    await fixture.whenStable();
+    expect(el.querySelector('.games')?.textContent).toContain('1 of 12 levels solved');
+    expect(el.querySelector('.games a')?.textContent).toContain('Play level 2');
+    expect(el.querySelector('.games a')?.getAttribute('href')).toBe('/games/maze/maze-02');
     // This week's top 3 from GET /leaderboard (Phase 7), plus the student's own row below.
     const board = http.expectOne((r) => r.url === LEADERBOARD_URL);
     expect(board.request.params.get('limit')).toBe('3');

@@ -1,0 +1,55 @@
+<div class="page">
+  <ck-card padding="lg" class="intro">
+    <span class="bot" aria-hidden="true"><svg [lucideIcon]="icons.bot" [size]="40" /></span>
+    <div class="grow">
+      <h2>Robo Maze</h2>
+      <p class="ck-muted">Snap code blocks together to guide Robo to the flag. Fewer blocks earn more stars.</p>
+      @if (data(); as d) {
+        <ck-progress-bar [value]="d.completed" [max]="d.total" [label]="d.completed + ' of ' + d.total + ' levels solved'" tone="success" />
+        <p class="summary">{{ d.completed }} of {{ d.total }} levels solved · {{ totalStars() }} of {{ d.total * 3 }} stars</p>
+      }
+    </div>
+    @if (next(); as n) {
+      <a ckButton [routerLink]="['/games/maze', n.code]">{{ data()!.completed === 0 ? 'Start playing' : 'Play level ' + n.number }}</a>
+    }
+  </ck-card>
+
+  @if (error(); as message) {
+    <div class="ck-notice error" role="alert">
+      <svg [lucideIcon]="icons.alert" [size]="18" />
+      <span class="grow">{{ message }}</span>
+      <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+    </div>
+  } @else if (data()) {
+    @for (g of groups(); track g.concept) {
+      <section class="group" [attr.aria-labelledby]="'g-' + g.concept">
+        <h3 [id]="'g-' + g.concept">{{ g.title }}</h3>
+        <ol role="list" class="levels">
+          @for (l of g.levels; track l.code) {
+            <li>
+              @if (l.state === 'LOCKED') {
+                <span class="tile locked" [attr.aria-label]="label(l)">
+                  <span class="num">{{ l.number }}</span>
+                  <svg [lucideIcon]="icons.lock" [size]="18" aria-hidden="true" />
+                  <span class="name">{{ l.title }}</span>
+                </span>
+              } @else {
+                <a class="tile" [class.done]="l.state === 'COMPLETED'" [class.next]="l.code === next()?.code" [routerLink]="['/games/maze', l.code]" [attr.aria-label]="label(l)">
+                  <span class="num">{{ l.number }}</span>
+                  <span class="stars" aria-hidden="true">
+                    @for (s of stars; track s) {
+                      <span class="star" [class.on]="s <= (l.stars ?? 0)"><svg [lucideIcon]="icons.star" [size]="16" /></span>
+                    }
+                  </span>
+                  <span class="name">{{ l.title }}</span>
+                </a>
+              }
+            </li>
+          }
+        </ol>
+      </section>
+    }
+  } @else {
+    <p class="ck-muted" role="status">Loading levels…</p>
+  }
+</div>

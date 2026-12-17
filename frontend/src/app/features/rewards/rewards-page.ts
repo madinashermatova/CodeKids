@@ -54,6 +54,10 @@ export class RewardsPage {
       const m = d?.missions.items.find((i) => i.code === code);
       if (m) return `Mission: ${m.title}`;
     }
+    if (x.source === 'GAME') {
+      const n = /^maze-(\d+)$/.exec(x.sourceId);
+      if (n) return `Robo Maze: level ${Number(n[1])}`;
+    }
     return this.sourceLabel[x.source];
   }
 

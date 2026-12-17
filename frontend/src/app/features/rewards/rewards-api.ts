@@ -3,6 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import {
   LucideBookOpen,
   LucideCircleCheckBig,
+  LucideCrown,
+  LucidePuzzle,
   LucideCirclePlay,
   LucideFlame,
   LucideFootprints,
@@ -21,7 +23,7 @@ import { API_BASE, ApiResponse } from '../../core/api/api';
 // (docs/API.md "Student — XP, achievements, missions", Phase 6). The server decides every
 // number; the client only shows them.
 
-export type XpSource = 'LESSON' | 'QUIZ_FIRST_TRY' | 'MODULE' | 'COURSE' | 'MISSION' | 'ACHIEVEMENT';
+export type XpSource = 'LESSON' | 'QUIZ_FIRST_TRY' | 'MODULE' | 'COURSE' | 'MISSION' | 'ACHIEVEMENT' | 'GAME';
 export type AchievementTier = 'BRONZE' | 'SILVER' | 'GOLD';
 
 export interface LevelView {
@@ -77,6 +79,8 @@ const ICONS: Readonly<Record<string, LucideIconInput>> = {
   trophy: LucideTrophy,
   'circle-play': LucideCirclePlay,
   'list-checks': LucideListChecks,
+  puzzle: LucidePuzzle,
+  crown: LucideCrown,
 };
 export const iconFor = (name: string): LucideIconInput => ICONS[name] ?? LucideMedal;
 
@@ -89,6 +93,7 @@ export const XP_SOURCE_LABEL: Record<XpSource, string> = {
   COURSE: 'Course completed',
   MISSION: 'Daily mission',
   ACHIEVEMENT: 'Achievement',
+  GAME: 'Robo Maze level',
 };
 
 @Injectable({ providedIn: 'root' })

@@ -131,7 +131,9 @@ missions" (3 rows with icon, title, "+10 XP" chip, "Done for today"/"Not done ye
 "New missions every day at midnight (Tashkent time)"), "Recent achievements" (3 newest earned
 medals, "All rewards" link), "This week's top" (since 7.6: top 3 from `GET /leaderboard`, the
 student's own row after a "···" gap when lower, or "Complete a lesson this week to join the
-board"; hidden if the request fails) and the dashed "Coming soon" card (coding games only). Below 1280px
+board"; hidden if the request fails) and, since 8.6, the "Robo Maze" card ("n of 12 levels solved" and
+"Start playing" / "Play level n" to the next open level, or "See levels"; without the numbers it still links to
+`/games`). Below 1280px
 everything stacks. Loading text and error alerts (the side column fails on its own). No sample
 data. The prototype widgets still waiting for APIs (weekly activity, leaderboard preview, games
 promo) stay in `components/` with their tests, unused.
@@ -291,6 +293,17 @@ linked to its control with `aria-describedby` or announced with `role="alert"`.
 Admin student progress (since 6.7): the stats list adds "Level n · X XP" and "Missions today
 n/3", and a "Badges" row shows earned medals (36px) with titles, or "None yet". The admin
 dashboard's "Learning statistics" card adds "XP earned" and "Badges earned".
+
+## Screen — Coding games hub (task 8.6)
+
+Route `/games`, data from `GET /games/maze/levels`. Intro card: bot tile, "Robo Maze", one-line
+goal, progress bar ("n of 12 levels solved · s of 36 stars") and a primary button ("Start playing" /
+"Play level n") to the first open level. Below, the levels grouped by concept (Steps in order,
+Loops, Conditions) as a grid of 140 px tiles: number, three stars (reward colour when earned),
+title. States: solved = success tint, next = 2 px primary border, locked = dashed muted tile with a
+lock and no link. Each tile has an aria-label ("Level 3, …, open"). Hover lift is off with reduced
+motion. Loading text and an error alert with "Try again". Rewards: the "puzzle" and "crown" badge
+icons are mapped, and XP history reads "Robo Maze: level n".
 
 ## Screen — Robo Maze level (task 8.5)
 

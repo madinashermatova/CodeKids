@@ -9,7 +9,7 @@ import {
   LucideListChecks,
   LucidePlay,
   LucideRefreshCw,
-  LucideGamepad2,
+  LucideBot,
 } from '@lucide/angular';
 import { Subscription } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
@@ -17,6 +17,7 @@ import { CurrentIdentity } from '../../core/auth';
 import { Button, Card, StatTile } from '../../shared/ui';
 import { LevelCard } from '../rewards/level-card';
 import { ProgressApi, StudentProgress } from '../rewards/rewards-api';
+import { GamesApi, LevelsView } from '../games/games-api';
 import { LeaderboardApi } from '../leaderboard/leaderboard-api';
 import { LeaderboardView } from '../leaderboard/models/leaderboard.models';
 import { ContinueLearning } from './components/continue-learning/continue-learning';
@@ -43,8 +44,8 @@ export function formatDuration(totalMinutes: number): string {
 
 /**
  * Screen 1 — Student Dashboard on GET /me/dashboard (task 4.6) and GET /me/progress (6.6):
- * real data only. Level, missions and badges are live; the leaderboard is "coming soon"
- * until Phase 7.
+ * real data only: level, missions, badges, the weekly leaderboard (Phase 7) and Robo Maze
+ * progress (Phase 8).
  */
 @Component({
   selector: 'ck-student-dashboard',
@@ -57,6 +58,7 @@ export class StudentDashboard {
   private readonly api = inject(DashboardApi);
   private readonly progressApi = inject(ProgressApi);
   private readonly leaderboardApi = inject(LeaderboardApi);
+  private readonly gamesApi = inject(GamesApi);
   protected readonly identity = inject(CurrentIdentity).identity;
 
   protected readonly data = signal<DashboardView | null>(null);
@@ -64,6 +66,7 @@ export class StudentDashboard {
   protected readonly progress = signal<StudentProgress | null>(null);
   protected readonly progressError = signal(false);
   protected readonly board = signal<LeaderboardView | null>(null);
+  protected readonly games = signal<LevelsView | null>(null);
 
   protected readonly icons = {
     lessons: LucideBookOpen,
@@ -73,9 +76,11 @@ export class StudentDashboard {
     quizzes: LucideListChecks,
     alert: LucideCircleAlert,
     retry: LucideRefreshCw,
+    bot: LucideBot,
   };
 
-  protected readonly comingSoon = [{ icon: LucideGamepad2, title: 'Coding games', text: 'Solve puzzles by snapping code blocks together.' }] as const;
+  /** Next open Robo Maze level, for the games card. */
+  protected readonly nextLevel = computed(() => this.games()?.levels.find((l) => l.state === 'OPEN') ?? null);
 
   protected readonly watchTime = computed(() => formatDuration(this.data()?.stats.watchMinutes ?? 0));
   protected readonly quizHint = quizHint;
@@ -99,6 +104,8 @@ export class StudentDashboard {
     this.subs.add(this.progressApi.get().subscribe({ next: (p) => this.progress.set(p), error: () => this.progressError.set(true) }));
     // The preview is optional: if it fails the card is simply not shown.
     this.subs.add(this.leaderboardApi.get('WEEK', null, 3).subscribe({ next: (b) => this.board.set(b), error: () => this.board.set(null) }));
+    // Same for the games card: without the numbers it still links to /games.
+    this.subs.add(this.gamesApi.levels().subscribe({ next: (g) => this.games.set(g), error: () => this.games.set(null) }));
     this.subs.add(
       this.api.get().subscribe({
         next: (d) => this.data.set(d),
