@@ -1,3 +1,4 @@
+import { provideTestTransloco } from '../../core/i18n/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -37,7 +38,7 @@ describe('Leaderboard page (real API)', () => {
   async function open() {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting()],
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting(), ...provideTestTransloco()],
     });
     const http = TestBed.inject(HttpTestingController);
     const login = TestBed.inject(AuthService).login({ username: STUDENT.username, password: 'pw' });
@@ -85,7 +86,7 @@ describe('Leaderboard page (real API)', () => {
     expect(all.request.params.get('period')).toBe('ALL_TIME');
     all.flush({ data: { ...WEEK, board: 'ALL_TIME' } });
     await settle();
-    const select = el().querySelector('select')!;
+    const select = el().querySelector<HTMLSelectElement>('ck-leaderboard-page select')!;
     select.value = 'html-basics';
     select.dispatchEvent(new Event('change'));
     await settle();

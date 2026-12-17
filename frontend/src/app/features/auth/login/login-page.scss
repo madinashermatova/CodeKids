@@ -48,7 +48,7 @@
 }
 
 .brand {
-  margin-bottom: var(--ck-space-8);
+  margin: 0;
   font: 800 var(--ck-text-lg) / 1 var(--ck-font-display);
   color: var(--ck-color-ink);
 
@@ -164,4 +164,13 @@ input {
     content: '• ';
     color: var(--ck-color-danger);
   }
+}
+
+.panel-top {
+  margin-bottom: var(--ck-space-8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ck-space-3);
+  flex-wrap: wrap;
 }

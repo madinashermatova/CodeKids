@@ -72,6 +72,8 @@ jobs:
         run: npm run build:frontend
       - name: CSP guard
         run: npm run check:csp --workspace frontend
+      - name: Translation keys
+        run: npm run check:i18n --workspace frontend
 
   audit:
     name: Dependency audit

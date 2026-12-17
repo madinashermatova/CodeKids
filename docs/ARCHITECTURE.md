@@ -86,7 +86,16 @@ cross-feature data (e.g. the current student) — each headed with a ⚠️ MOCK
 removed when the real API lands.
 
 ### i18n
-All user-facing strings will go through translation keys with an `en` dictionary. The Phase 1
+**Status (Phase 11, task 11.1):** `@jsverse/transloco` is installed and wired; `core/i18n` holds `LanguageService`
+(signal `current`, `tag` for `Intl`, `localStorage` key `ck.language`, sets `<html lang>`: `en`, `uz-Latn`, `ru`),
+`LanguageSwitcher` (native `<select>`, each language in its own name; on the login page and the student topbar) and
+the dictionary loader (JSON files in `src/app/i18n/` bundled as lazy chunks, so the CSP needs no new source).
+Start-up order: stored language → browser language → English; the dictionary is loaded before the first screen
+renders. Missing keys fall back to English. Guards: `i18n.spec.ts` (en/uz/ru have identical keys, none empty),
+`npm run check:i18n` (every key used in code exists in `en.json`; runs in CI). Specs get the real dictionaries
+through `src/test-setup.ts`. Screens are moved to keys in tasks 11.3–11.6; until then they still show English literals.
+
+Original design notes: all user-facing strings will go through translation keys with an `en` dictionary. The Phase 1
 prototype uses English literals; they are moved to keys when the i18n library is chosen at the
 start of Phase 2. Uzbek (`uz-Latn`) and Russian (`ru`) dictionaries added
 later without code changes. **[decision, Phase 2]** library choice: Angular built-in `$localize`

@@ -735,3 +735,10 @@
   levels solved with the optimal programs against the live server (3 stars each, levels unlocked in order, badges
   "First program" and "Maze master" appeared on the student dashboard). Blockly UI was exercised on level 1–2 earlier
   and on level 1 under CSP; levels 3–12 were not played by dragging blocks.
+
+## 2026-12-17 — Phase 11 (task 11.1)
+- Transloco 8.4.1 added (approved P11-1); language service, switcher (login page, student topbar), dictionaries
+  `en`/`uz`/`ru` (switcher texts only so far), `check:i18n`, test setup with real dictionaries, CI step.
+- Frontend initial bundle 316.9 → 339.7 kB (budget 500 kB).
+- Browser: browser language (ru) detected, switching to Oʻzbekcha changed the label and `<html lang="uz-Latn">`,
+  the choice survived a reload, no CSP violations.

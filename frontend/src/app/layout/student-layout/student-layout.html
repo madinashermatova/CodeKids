@@ -29,6 +29,7 @@
       <h1 class="page-title">{{ pageTitle() }}</h1>
 
       <div class="topbar-actions">
+        <ck-language-switcher />
         @let me = identity();
         <div class="user-chip">
           <ck-avatar [name]="me.displayName" [theme]="me.avatarTheme" />

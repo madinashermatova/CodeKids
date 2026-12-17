@@ -250,3 +250,23 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.7 Deployment guide and runbook (`docs/DEPLOYMENT.md`, `deploy/` configs); written only, nothing deployed
 - ✅ 10.8 Final full test run and browser checks, Phase 10 report (accepted 2026-12-17)
 
+
+## Phase 11 — Multilingual interface (i18n: en, uz, ru) 🔄
+Decisions (approved 2026-12-17): P11-1 library `@jsverse/transloco` (runtime switching, no reload) ·
+P11-2 languages `en`, `uz` (Latin), `ru`; before sign-in: browser language if supported, else English ·
+P11-3 student choice stored in `StudentProfile.locale` (`PUT /me/locale`), before sign-in in `localStorage`;
+account language wins after sign-in · P11-4 backend stays language-neutral: errors, achievements,
+missions and maze levels are translated in the frontend by their `code`, English text stays the fallback ·
+P11-5 admin-authored content (courses, lessons, questions) is NOT translated in this phase (P3-6 continues) ·
+P11-6 admin panel stays English (11.8 optional, later) · P11-7 `uz`/`ru` dictionaries are drafted by Claude and
+marked "needs native review" until a native speaker approves them; plurals via a small `Intl.PluralRules` helper,
+no extra dependency · admin chooses the language when creating a student (default `uz`).
+- ✅ 11.1 Foundation: Transloco, language service, persistence, `<html lang>`, switcher, key-coverage check
+- ⬜ 11.2 Backend: `PUT /me/locale`, `locale` in `/me`, language on student creation, tests
+- ⬜ 11.3 Shell and sign-in: login, student layout, dashboard, shared components, error-code table
+- ⬜ 11.4 Learning flow: courses, lesson page, player, quiz
+- ⬜ 11.5 Gamification: rewards, leaderboard, profile, achievement and mission names by code
+- ⬜ 11.6 Games: map, maze level page, Blockly blocks and hints
+- ⬜ 11.7 `uz` and `ru` dictionaries, `Intl` dates/numbers/relative time, plural helper
+- ⬜ 11.8 (optional, later) Admin panel translation
+- ⬜ 11.9 Final: 375 px in three languages, Cyrillic and `ʻ` glyphs, CSP/bundle budget, full tests, browser check

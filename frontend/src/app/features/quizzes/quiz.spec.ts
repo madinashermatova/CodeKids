@@ -1,3 +1,4 @@
+import { provideTestTransloco } from '../../core/i18n/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -68,7 +69,7 @@ describe('Lesson quiz (real API)', () => {
   async function openLesson(state: QuizState = READY) {
     localStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting()],
+      providers: [provideRouter(routes), provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])), provideHttpClientTesting(), ...provideTestTransloco()],
     });
     const http = TestBed.inject(HttpTestingController);
     const login = TestBed.inject(AuthService).login({ username: STUDENT.username, password: 'pw' });
