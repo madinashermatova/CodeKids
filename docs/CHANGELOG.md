@@ -654,3 +654,12 @@
 - Tests: `analytics-rules.spec.ts` (6) and `admin-analytics.e2e-spec.ts` (4: 401/403, empty
   platform, exact numbers over seeded history incl. privacy check, cache). Backend typecheck and
   build clean; unit 136/136; e2e 266/266 (31 suites; the admin access sweep covers the new route).
+
+## 2026-12-17 — Phase 9 (task 9.3)
+- Admin "Analytics" page (`/admin/analytics`, sidebar item): own SVG bar chart of daily active students,
+  per-course lesson table, hardest questions, Robo Maze solves per level, inactive students; loading,
+  error/retry and empty states. No new dependency.
+- Tests: frontend 162/162 (new `analytics.spec.ts`: full page, empty data, error + retry); build OK,
+  initial bundle 316.9 kB, lazy `analytics-page` chunk 12.4 kB (4.0 kB transfer).
+- Not done: browser check — port 3000 is still held by another project's process, so the backend
+  could not be started.

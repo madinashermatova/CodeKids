@@ -294,6 +294,20 @@ Admin student progress (since 6.7): the stats list adds "Level n · X XP" and "M
 n/3", and a "Badges" row shows earned medals (36px) with titles, or "None yet". The admin
 dashboard's "Learning statistics" card adds "XP earned" and "Badges earned".
 
+## Screen — Admin Analytics (task 9.3)
+
+Route `/admin/analytics` (sidebar "Analytics", chart-column icon), data from `GET /admin/analytics`.
+Stacked cards: **Activity · last 30 days** — own SVG bar chart (`ck-bar-chart`, primary colour,
+one bar per Tashkent day = active students, grid lines, first/last date, a `<title>` tooltip per bar
+and one `aria-label` sentence for the whole picture; no chart library, P9-1), a note with the
+30-day totals, or "No learning activity…" when everything is zero; **Courses** — per course
+"n started · n completed" and a table (lesson, started, completed with %, quiz attempts, average
+score, waiting to rewatch; horizontal scroll on narrow screens, `th scope`, visually hidden
+caption); **Hardest questions** (prompt, lesson, answers, danger progress bar with "% wrong") and
+**Robo Maze** (12 success bars of solves, count and mean stars) side by side from `lg`;
+**Students to check in on** (public display names, "last seen …/never"). Loading text, error alert
+with "Try again", empty explanations for each card. "Updated … · refreshed at most once a minute".
+
 ## Screen — Coding games hub (task 8.6)
 
 Route `/games`, data from `GET /games/maze/levels`. Intro card: bot tile, "Robo Maze", one-line

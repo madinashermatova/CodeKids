@@ -232,7 +232,7 @@ P9-3 statistics are computed per request from existing tables, cached 60 s, no m
 P9-4 no CSV export for now.
 - ✅ 9.1 Analytics API (`GET /admin/analytics`: activity, courses, hard questions, games, inactive students)
 - ✅ 9.2 Backend tests with exact numbers (rules unit tests + `admin-analytics.e2e-spec.ts`)
-- ⬜ 9.3 Admin "Analytics" page (`/admin/analytics`, sidebar item, SVG charts)
+- ✅ 9.3 Admin "Analytics" page (`/admin/analytics`, sidebar item, SVG charts)
 - ⬜ 9.4 Polish pass: loading/error/empty states, mobile and keyboard, reduced motion, hard-coded values
 - ⬜ 9.5 Tests, bundle check, browser check, docs, Phase 9 report
 

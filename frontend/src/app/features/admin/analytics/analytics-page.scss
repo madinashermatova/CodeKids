@@ -1,0 +1,148 @@
+@use 'breakpoints' as bp;
+
+:host {
+  display: grid;
+  gap: var(--ck-space-6);
+}
+
+h2 {
+  margin: 0 0 var(--ck-space-3);
+  font-size: var(--ck-text-lg);
+}
+
+h3 {
+  margin: 0;
+  font-size: var(--ck-text-md);
+}
+
+.note {
+  margin: var(--ck-space-3) 0;
+  font-size: var(--ck-text-sm);
+}
+
+.state {
+  margin: 0;
+}
+
+.columns {
+  display: grid;
+  gap: var(--ck-space-4);
+
+  @include bp.up(lg) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.course {
+  margin-top: var(--ck-space-5);
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--ck-space-1) var(--ck-space-4);
+    margin-bottom: var(--ck-space-2);
+  }
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ck-text-sm);
+
+  th,
+  td {
+    padding: var(--ck-space-2) var(--ck-space-3);
+    border-bottom: 1px solid var(--ck-color-border);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  th:first-child {
+    text-align: left;
+    white-space: normal;
+  }
+
+  thead th {
+    color: var(--ck-color-text-muted);
+    font-weight: 600;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.hard,
+.levels,
+.inactive {
+  display: grid;
+  gap: var(--ck-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hard li {
+  display: grid;
+  gap: var(--ck-space-1);
+}
+
+.prompt,
+.meta,
+.pct {
+  margin: 0;
+}
+
+.meta,
+.pct {
+  font-size: var(--ck-text-sm);
+}
+
+.levels li {
+  display: grid;
+  grid-template-columns: 24px 1fr 32px 52px;
+  align-items: center;
+  gap: var(--ck-space-3);
+}
+
+.lv {
+  font-weight: 700;
+}
+
+.count {
+  text-align: right;
+}
+
+.stars {
+  font-size: var(--ck-text-sm);
+  text-align: right;
+}
+
+.inactive li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--ck-space-1) var(--ck-space-3);
+  padding-bottom: var(--ck-space-2);
+  border-bottom: 1px solid var(--ck-color-border);
+}
+
+.generated {
+  margin: 0;
+  font-size: var(--ck-text-sm);
+}

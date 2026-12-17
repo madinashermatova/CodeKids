@@ -32,6 +32,7 @@ export const routes: Routes = [
           { path: ':courseId/lessons/:lessonId', loadComponent: () => import('./features/admin/courses/lesson-edit').then((m) => m.LessonEditPage), data: { title: 'Lesson' }, title: 'Lesson · Admin · CodeKids Academy' },
         ],
       },
+      { path: 'analytics', loadComponent: () => import('./features/admin/analytics/analytics-page').then((m) => m.AnalyticsPage), data: { title: 'Analytics' }, title: 'Analytics · Admin · CodeKids Academy' },
       { path: 'ranking', loadComponent: () => import('./features/admin/ranking/ranking-settings-page').then((m) => m.RankingSettingsPage), data: { title: 'Ranking settings' }, title: 'Ranking settings · Admin · CodeKids Academy' },
       { path: 'audit', loadComponent: () => import('./features/admin/audit/audit-log').then((m) => m.AuditLogPage), data: { title: 'Audit log' }, title: 'Audit log · Admin · CodeKids Academy' },
       { path: '**', redirectTo: '' },

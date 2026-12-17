@@ -1,0 +1,105 @@
+@if (loading() && !data()) {
+  <p class="state" role="status">Loading the analytics…</p>
+} @else if (error(); as message) {
+  <ck-card class="state error" role="alert">
+    <svg [lucideIcon]="icons.alert" [size]="22" />
+    <p>{{ message }}</p>
+    <button ckButton variant="secondary" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="18" /> Try again</button>
+  </ck-card>
+} @else if (data(); as d) {
+  <ck-card>
+    <h2>Activity · last {{ d.windowDays }} days</h2>
+    @if (hasActivity()) {
+      <ck-bar-chart [bars]="activityBars()" description="Active students per day" />
+      <p class="ck-muted note">Bars show students who finished a video, submitted a quiz or completed a lesson that day. In total {{ totals().lessons }} lessons completed and {{ totals().attempts }} quiz attempts.</p>
+    } @else {
+      <p class="ck-muted">No learning activity in the last {{ d.windowDays }} days yet.</p>
+    }
+  </ck-card>
+
+  <ck-card>
+    <h2>Courses</h2>
+    @if (d.courses.length === 0) {
+      <p class="ck-muted">No published courses yet.</p>
+    }
+    @for (c of d.courses; track c.id) {
+      <section class="course" [attr.aria-labelledby]="'c-' + c.id">
+        <header>
+          <h3 [id]="'c-' + c.id">{{ c.title }}</h3>
+          <span class="ck-muted">{{ c.students.started }} started · {{ c.students.completed }} completed</span>
+        </header>
+        <div class="scroll">
+          <table>
+            <caption class="sr-only">Lessons of {{ c.title }}</caption>
+            <thead>
+              <tr><th scope="col">Lesson</th><th scope="col">Started</th><th scope="col">Completed</th><th scope="col">Quiz attempts</th><th scope="col">Average score</th><th scope="col">Waiting to rewatch</th></tr>
+            </thead>
+            <tbody>
+              @for (l of c.lessons; track l.id) {
+                <tr>
+                  <th scope="row">{{ l.title }}</th>
+                  <td class="ck-num">{{ l.started }}</td>
+                  <td class="ck-num">{{ l.completed }} <span class="ck-muted">({{ percent(l.completed, l.started) }}%)</span></td>
+                  <td class="ck-num">{{ l.quizAttempts }}</td>
+                  <td class="ck-num">{{ l.averageScore === null ? '—' : l.averageScore + ' %' }}</td>
+                  <td class="ck-num">{{ l.lockedNow }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
+  </ck-card>
+
+  <div class="columns">
+    <ck-card>
+      <h2>Hardest questions</h2>
+      @if (d.hardQuestions.length === 0) {
+        <p class="ck-muted">Shown once a question has at least 3 answers and some were wrong.</p>
+      } @else {
+        <ol class="hard">
+          @for (q of d.hardQuestions; track q.questionId) {
+            <li>
+              <p class="prompt">{{ q.prompt }}</p>
+              <p class="ck-muted meta">{{ q.lessonTitle }} · {{ q.answers }} answers</p>
+              <ck-progress-bar [value]="q.wrongPercent" [label]="q.wrongPercent + '% answered wrongly'" tone="danger" size="sm" />
+              <p class="pct">{{ q.wrongPercent }}% wrong</p>
+            </li>
+          }
+        </ol>
+      }
+    </ck-card>
+
+    <ck-card>
+      <h2>Robo Maze</h2>
+      <p class="ck-muted note">{{ d.games.studentsPlaying }} {{ d.games.studentsPlaying === 1 ? 'student has' : 'students have' }} solved at least one level.</p>
+      <ol class="levels">
+        @for (l of d.games.levels; track l.code) {
+          <li>
+            <span class="lv">{{ l.number }}</span>
+            <ck-progress-bar [value]="l.solved" [max]="mostSolved()" [label]="'Level ' + l.number + ' ' + l.title + ' solved by ' + l.solved" tone="success" size="sm" />
+            <span class="ck-num count">{{ l.solved }}</span>
+            <span class="ck-muted stars">{{ l.averageStars === null ? '—' : l.averageStars + ' ★' }}</span>
+          </li>
+        }
+      </ol>
+    </ck-card>
+  </div>
+
+  <ck-card>
+    <h2>Students to check in on</h2>
+    @if (d.inactive.total === 0) {
+      <p class="ck-muted">Every active student has been around in the last {{ d.inactive.thresholdDays }} days.</p>
+    } @else {
+      <p class="ck-muted note">{{ d.inactive.total }} active {{ d.inactive.total === 1 ? 'account has' : 'accounts have' }} done nothing for {{ d.inactive.thresholdDays }}+ days{{ d.inactive.total > d.inactive.students.length ? ' (showing the longest idle)' : '' }}.</p>
+      <ul class="inactive">
+        @for (s of d.inactive.students; track s.id) {
+          <li><strong>{{ s.publicDisplayName }}</strong> <span class="ck-muted">last seen {{ ago(s.lastActivityAt) }}</span></li>
+        }
+      </ul>
+    }
+  </ck-card>
+
+  <p class="ck-muted generated">Updated <time [attr.datetime]="d.generatedAt">{{ ago(d.generatedAt) }}</time> · refreshed at most once a minute</p>
+}
