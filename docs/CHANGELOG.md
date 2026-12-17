@@ -772,3 +772,13 @@
 - Rewards page, leaderboard page, filters, podium: translated; period names by key, counts by plural forms.
 - Score-breakdown parts and hints come from the dictionary; XP history lines ("Badge: …", "Mission: …", "Robo Maze: level N") built from keys.
 - Guard: `i18n.spec.ts` checks every achievement code and mission code (from `xp-rules.ts`) has texts in en/uz/ru.
+
+## 2026-12-17 — Phase 11 task 11.6 (games in three languages)
+- Robo Maze level map and level page translated; level titles and goals come from the dictionary by level `code`
+  (`maze.levels.<code>.*`), the server's English text is only the fallback.
+- Blockly: block texts are built from the dictionary when a block is created (`setBlockTranslator`), including the
+  dropdown choices; Blockly's own UI texts load per language (`blockly/msg/{en,uz,ru}`, lazy).
+- The engine's refusal reasons are now `{ key, params }` (`maze.problem.*`) instead of English sentences.
+- Run hints, maze screen-reader description, speed names, star counts and block counts use plural forms.
+- Guard: `robo-blocks.spec.ts` creates every block with the uz and ru texts (a translation that drops a `%n` placeholder fails).
+- Note: the block editor keeps the language it was opened in; switching language mid-level applies after reopening the level.

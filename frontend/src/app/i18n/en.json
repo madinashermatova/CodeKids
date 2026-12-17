@@ -521,5 +521,156 @@
     "xpBadge": "Badge: {{title}}",
     "xpMission": "Mission: {{title}}",
     "xpMaze": "Robo Maze: level {{number}}"
+  },
+  "maze": {
+    "title": "Robo Maze",
+    "intro": "Snap code blocks together to guide Robo to the flag. Fewer blocks earn more stars.",
+    "loadingLevels": "Loading levels…",
+    "loadLevelsFailed": "Could not load the levels.",
+    "loadLevelFailed": "Could not load this level.",
+    "saveFailed": "Could not save your result. Run it again.",
+    "solvedOf": "{{completed}} of {{total}} levels solved",
+    "summary": "{{completed}} of {{total}} levels solved · {{stars}} of {{maxStars}} stars",
+    "concept": {
+      "sequence": "Steps in order",
+      "loops": "Loops",
+      "conditions": "Conditions"
+    },
+    "tileLocked": "Level {{number}}, {{title}}, locked",
+    "tileSolved": "Level {{number}}, {{title}}, solved with {{stars}} of 3 stars",
+    "tileOpen": "Level {{number}}, {{title}}, open",
+    "levelLocked": "This level is still locked",
+    "backToLevels": "Back to levels",
+    "allLevels": "All levels",
+    "nextLevel": "Next level",
+    "loadingLevel": "Loading level…",
+    "kicker": "Robo Maze · Level {{number}} of {{total}} · {{concept}}",
+    "controls": "Run controls",
+    "run": "Run",
+    "step": "Step",
+    "reset": "Reset",
+    "speed": "Speed",
+    "speedName": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "blockCount": {
+      "one": "{{count}} block",
+      "other": "{{count}} blocks"
+    },
+    "bestPossible": "best possible {{count}}",
+    "yourBest": "your best {{count}}",
+    "checking": "Checking your solution…",
+    "starsOf3": "{{stars}} of 3 stars",
+    "solved": "Level solved!",
+    "solvedAgain": "Solved again!",
+    "threeStars": "Can you do it with {{blocks}} for 3 stars?",
+    "clearBlocks": "Clear all blocks",
+    "editorLabel": "Block editor: drag blocks under “when Run is pressed”",
+    "view": "Maze {{cols}} by {{rows}}. Robo is in column {{column}}, row {{row}}, facing {{facing}}.",
+    "viewCrash": "Maze {{cols}} by {{rows}}. Robo is in column {{column}}, row {{row}}, facing {{facing}}, bumped into a wall.",
+    "facing": {
+      "N": "up",
+      "E": "right",
+      "S": "down",
+      "W": "left"
+    },
+    "hint": {
+      "empty": "Drag blocks from the left and snap them under “when Run is pressed”.",
+      "crash": "Robo bumped into a wall. Try a turn before that step.",
+      "stopped": "Robo stopped before the flag. Add more steps or turns.",
+      "limit": "Robo is going round in circles. Check what the loop does each time.",
+      "goal": "Robo reached the flag!",
+      "loose": {
+        "one": "({{count}} block is not attached under “when Run is pressed” and did not run.)",
+        "other": "({{count}} blocks are not attached under “when Run is pressed” and did not run.)"
+      }
+    },
+    "problem": {
+      "notList": "{{where}}: must be a list of blocks",
+      "tooDeep": "{{where}}: blocks are nested too deeply (at most {{max}})",
+      "unknownBlock": "{{where}}: unknown block",
+      "unexpectedField": "{{where}}: unexpected field {{field}}",
+      "notAvailable": "{{where}}: the “{{block}}” block is not available in this level",
+      "repeatRange": "{{where}}: repeat 1–{{max}} times",
+      "unknownCondition": "{{where}}: unknown condition",
+      "empty": "program: add at least one block",
+      "tooMany": "program: at most {{max}} blocks",
+      "emptyLoop": "{{where}}: put blocks inside the loop",
+      "emptyDo": "{{where}}: put blocks inside “do”"
+    },
+    "block": {
+      "start": "when Run is pressed",
+      "startTip": "Robo follows the blocks under this one.",
+      "move": "move forward",
+      "moveTip": "One step forward.",
+      "turn": "turn %1",
+      "left": "left ↺",
+      "right": "right ↻",
+      "turnTip": "Turn on the spot.",
+      "repeat": "repeat %1 times %2 %3",
+      "repeatTip": "Do the blocks inside several times (1–10).",
+      "until": "repeat until the flag %1 %2",
+      "untilTip": "Keep doing the blocks inside until Robo reaches the flag.",
+      "if": "if %1 %2 do %3",
+      "ifTip": "Only do the blocks inside when the check is true.",
+      "ifElse": "if %1 %2 do %3 else %4",
+      "ifElseTip": "Do the first blocks when the check is true, otherwise the second.",
+      "wallAhead": "wall ahead",
+      "pathAhead": "path ahead",
+      "pathLeft": "path on the left",
+      "pathRight": "path on the right"
+    },
+    "levels": {
+      "maze-01": {
+        "title": "First steps",
+        "goal": "Help Robo reach the flag. Each \"move\" block takes one step forward."
+      },
+      "maze-02": {
+        "title": "Round the corner",
+        "goal": "Robo can turn left and right. Turn at the corner to reach the flag."
+      },
+      "maze-03": {
+        "title": "Left, right, left",
+        "goal": "Plan each turn before you run the program."
+      },
+      "maze-04": {
+        "title": "Staircase",
+        "goal": "A long way down the stairs. Do you notice a pattern?"
+      },
+      "maze-05": {
+        "title": "Long corridor",
+        "goal": "Use \"repeat\" so you do not need seven \"move\" blocks."
+      },
+      "maze-06": {
+        "title": "Corner loop",
+        "goal": "Two straight lines and one turn — loops make it short."
+      },
+      "maze-07": {
+        "title": "Stairs again",
+        "goal": "The staircase from level 4 — now put the repeating steps inside a loop."
+      },
+      "maze-08": {
+        "title": "There and back",
+        "goal": "Go along, down and all the way back."
+      },
+      "maze-09": {
+        "title": "Until the flag",
+        "goal": "Too long to count! \"Repeat until the flag\" keeps going until Robo arrives."
+      },
+      "maze-10": {
+        "title": "Turn at the wall",
+        "goal": "If there is a wall ahead, turn. Otherwise, move."
+      },
+      "maze-11": {
+        "title": "Look ahead",
+        "goal": "This time the path bends to the left."
+      },
+      "maze-12": {
+        "title": "Maze master",
+        "goal": "Keep a hand on the right wall: if there is a path on the right, take it."
+      }
+    }
   }
 }

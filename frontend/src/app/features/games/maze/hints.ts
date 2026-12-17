@@ -1,18 +1,19 @@
+import { Translator } from '../../../core/i18n/translator';
 import type { Outcome } from '../engine/maze-engine';
 
-/** Plain-language feedback after a run (P8-6). Never reveals the solution. */
-export function hintFor(outcome: Outcome | 'empty', loose: number): string {
-  const extra = loose > 0 ? ` (${loose} ${loose === 1 ? 'block is' : 'blocks are'} not attached under “when Run is pressed” and did not run.)` : '';
+/** Plain-language feedback after a run (P8-6), in the active language. Never reveals the solution. */
+export function hintFor(outcome: Outcome | 'empty', loose: number, i18n: Translator): string {
+  const extra = loose > 0 ? ` ${i18n.plural('maze.hint.loose', loose)}` : '';
   switch (outcome) {
     case 'empty':
-      return `Drag blocks from the left and snap them under “when Run is pressed”.${extra}`;
+      return `${i18n.t('maze.hint.empty')}${extra}`;
     case 'crash':
-      return `Robo bumped into a wall. Try a turn before that step.${extra}`;
+      return `${i18n.t('maze.hint.crash')}${extra}`;
     case 'stopped':
-      return `Robo stopped before the flag. Add more steps or turns.${extra}`;
+      return `${i18n.t('maze.hint.stopped')}${extra}`;
     case 'limit':
-      return `Robo is going round in circles. Check what the loop does each time.${extra}`;
+      return `${i18n.t('maze.hint.limit')}${extra}`;
     case 'goal':
-      return 'Robo reached the flag!';
+      return i18n.t('maze.hint.goal');
   }
 }

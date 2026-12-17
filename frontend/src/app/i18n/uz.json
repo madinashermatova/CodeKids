@@ -521,5 +521,156 @@
     "xpBadge": "Nishon: {{title}}",
     "xpMission": "Vazifa: {{title}}",
     "xpMaze": "Robo labirint: {{number}}-daraja"
+  },
+  "maze": {
+    "title": "Robo labirint",
+    "intro": "Kod bloklarini yigʻib, Roboni bayroqqa olib boring. Bloklar qancha kam boʻlsa, yulduzlar shuncha koʻp.",
+    "loadingLevels": "Darajalar yuklanmoqda…",
+    "loadLevelsFailed": "Darajalarni yuklab boʻlmadi.",
+    "loadLevelFailed": "Bu darajani yuklab boʻlmadi.",
+    "saveFailed": "Natijangizni saqlab boʻlmadi. Qayta ishga tushiring.",
+    "solvedOf": "{{total}} darajadan {{completed}} tasi yechildi",
+    "summary": "{{total}} darajadan {{completed}} tasi yechildi · {{maxStars}} yulduzdan {{stars}} tasi",
+    "concept": {
+      "sequence": "Qadamlar tartibi",
+      "loops": "Sikllar",
+      "conditions": "Shartlar"
+    },
+    "tileLocked": "{{number}}-daraja, {{title}}, yopiq",
+    "tileSolved": "{{number}}-daraja, {{title}}, 3 yulduzdan {{stars}} tasi bilan yechilgan",
+    "tileOpen": "{{number}}-daraja, {{title}}, ochiq",
+    "levelLocked": "Bu daraja hali yopiq",
+    "backToLevels": "Darajalarga qaytish",
+    "allLevels": "Barcha darajalar",
+    "nextLevel": "Keyingi daraja",
+    "loadingLevel": "Daraja yuklanmoqda…",
+    "kicker": "Robo labirint · {{total}} darajadan {{number}}-daraja · {{concept}}",
+    "controls": "Ishga tushirish tugmalari",
+    "run": "Ishga tushirish",
+    "step": "Qadam",
+    "reset": "Boshidan",
+    "speed": "Tezlik",
+    "speedName": {
+      "slow": "Sekin",
+      "normal": "Oddiy",
+      "fast": "Tez"
+    },
+    "blockCount": {
+      "one": "{{count}} blok",
+      "other": "{{count}} blok"
+    },
+    "bestPossible": "eng yaxshisi {{count}}",
+    "yourBest": "sizning eng yaxshingiz {{count}}",
+    "checking": "Yechimingiz tekshirilmoqda…",
+    "starsOf3": "3 yulduzdan {{stars}} tasi",
+    "solved": "Daraja yechildi!",
+    "solvedAgain": "Yana yechildi!",
+    "threeStars": "3 yulduz uchun {{blocks}} bilan uddalay olasizmi?",
+    "clearBlocks": "Barcha bloklarni tozalash",
+    "editorLabel": "Blok muharriri: bloklarni “Ishga tushirilganda” ostiga torting",
+    "view": "Labirint {{cols}} × {{rows}}. Robo {{column}}-ustun, {{row}}-qatorda, {{facing}} qaragan.",
+    "viewCrash": "Labirint {{cols}} × {{rows}}. Robo {{column}}-ustun, {{row}}-qatorda, {{facing}} qaragan, devorga urildi.",
+    "facing": {
+      "N": "yuqoriga",
+      "E": "oʻngga",
+      "S": "pastga",
+      "W": "chapga"
+    },
+    "hint": {
+      "empty": "Bloklarni chapdan tortib, “Ishga tushirilganda” ostiga ulang.",
+      "crash": "Robo devorga urildi. Shu qadamdan oldin burilishni sinab koʻring.",
+      "stopped": "Robo bayroqqa yetmay toʻxtadi. Koʻproq qadam yoki burilish qoʻshing.",
+      "limit": "Robo aylanib yuribdi. Sikl har safar nima qilishini tekshiring.",
+      "goal": "Robo bayroqqa yetdi!",
+      "loose": {
+        "one": "({{count}} ta blok “Ishga tushirilganda” ostiga ulanmagan va ishlamadi.)",
+        "other": "({{count}} ta blok “Ishga tushirilganda” ostiga ulanmagan va ishlamadi.)"
+      }
+    },
+    "problem": {
+      "notList": "{{where}}: bloklar roʻyxati boʻlishi kerak",
+      "tooDeep": "{{where}}: bloklar juda chuqur joylashgan (eng koʻpi {{max}})",
+      "unknownBlock": "{{where}}: nomaʼlum blok",
+      "unexpectedField": "{{where}}: kutilmagan maydon {{field}}",
+      "notAvailable": "{{where}}: “{{block}}” bloki bu darajada mavjud emas",
+      "repeatRange": "{{where}}: 1–{{max}} marta takrorlang",
+      "unknownCondition": "{{where}}: nomaʼlum shart",
+      "empty": "dastur: kamida bitta blok qoʻshing",
+      "tooMany": "dastur: eng koʻpi {{max}} ta blok",
+      "emptyLoop": "{{where}}: sikl ichiga bloklar qoʻying",
+      "emptyDo": "{{where}}: “bajar” ichiga bloklar qoʻying"
+    },
+    "block": {
+      "start": "Ishga tushirilganda",
+      "startTip": "Robo shu blok ostidagi bloklarga amal qiladi.",
+      "move": "oldinga yur",
+      "moveTip": "Bir qadam oldinga.",
+      "turn": "%1 bur",
+      "left": "chapga ↺",
+      "right": "oʻngga ↻",
+      "turnTip": "Joyida burilish.",
+      "repeat": "%1 marta takrorla %2 %3",
+      "repeatTip": "Ichidagi bloklarni bir necha marta bajaring (1–10).",
+      "until": "bayroqqacha takrorla %1 %2",
+      "untilTip": "Robo bayroqqa yetguncha ichidagi bloklarni bajaravering.",
+      "if": "agar %1 %2 bajar %3",
+      "ifTip": "Ichidagi bloklarni faqat shart toʻgʻri boʻlsa bajaring.",
+      "ifElse": "agar %1 %2 bajar %3 aks holda %4",
+      "ifElseTip": "Shart toʻgʻri boʻlsa birinchi bloklarni, aks holda ikkinchisini bajaring.",
+      "wallAhead": "oldinda devor",
+      "pathAhead": "oldinda yoʻl",
+      "pathLeft": "chapda yoʻl",
+      "pathRight": "oʻngda yoʻl"
+    },
+    "levels": {
+      "maze-01": {
+        "title": "Birinchi qadamlar",
+        "goal": "Roboga bayroqqa yetishda yordam bering. Har bir “yur” bloki bir qadam oldinga yuradi."
+      },
+      "maze-02": {
+        "title": "Burchak atrofida",
+        "goal": "Robo chapga va oʻngga burila oladi. Bayroqqa yetish uchun burchakda buriling."
+      },
+      "maze-03": {
+        "title": "Chap, oʻng, chap",
+        "goal": "Dasturni ishga tushirishdan oldin har bir burilishni rejalashtiring."
+      },
+      "maze-04": {
+        "title": "Zina",
+        "goal": "Zinadan uzun yoʻl. Qonuniyatni payqayapsizmi?"
+      },
+      "maze-05": {
+        "title": "Uzun yoʻlak",
+        "goal": "Yettita “yur” blokiga hojat qolmasligi uchun “takrorla” dan foydalaning."
+      },
+      "maze-06": {
+        "title": "Burchak sikli",
+        "goal": "Ikki toʻgʻri chiziq va bitta burilish — sikllar uni qisqa qiladi."
+      },
+      "maze-07": {
+        "title": "Yana zina",
+        "goal": "4-darajadagi zina — endi takrorlanuvchi qadamlarni sikl ichiga joylang."
+      },
+      "maze-08": {
+        "title": "U yoqqa va qaytib",
+        "goal": "Oldinga, pastga va butun yoʻl ortga qaytib yuring."
+      },
+      "maze-09": {
+        "title": "Bayroqqacha",
+        "goal": "Sanash uchun juda uzun! “Bayroqqacha takrorla” Robo yetib borguncha davom etadi."
+      },
+      "maze-10": {
+        "title": "Devordan burilish",
+        "goal": "Oldinda devor boʻlsa, buriling. Boʻlmasa, yuring."
+      },
+      "maze-11": {
+        "title": "Oldinga qarang",
+        "goal": "Bu safar yoʻl chapga egiladi."
+      },
+      "maze-12": {
+        "title": "Labirint ustasi",
+        "goal": "Qoʻlingizni oʻng devorda tuting: oʻngda yoʻl boʻlsa, oʻsha yoʻlga kiring."
+      }
+    }
   }
 }

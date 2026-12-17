@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, inject } from '@angular/core';
+import { Translator } from '../../../core/i18n/translator';
 import { LucideBot, LucideDynamicIcon, LucideFlag, LucideNavigation2 } from '@lucide/angular';
 import type { Frame, Level } from '../engine/maze-engine';
 
@@ -81,6 +82,7 @@ const ROTATE: Record<Frame['dir'], number> = { N: 0, E: 90, S: 180, W: 270 };
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MazeView {
+  private readonly i18n = inject(Translator);
   readonly level = input.required<Level>();
   readonly frame = input.required<Frame>();
 
@@ -90,7 +92,7 @@ export class MazeView {
   protected readonly rotation = computed(() => ROTATE[this.frame().dir]);
   protected readonly description = computed(() => {
     const f = this.frame();
-    const facing = { N: 'up', E: 'right', S: 'down', W: 'left' }[f.dir];
-    return `Maze ${this.cols()} by ${this.rows()}. Robo is in column ${f.x + 1}, row ${f.y + 1}, facing ${facing}${f.action === 'crash' ? ', bumped into a wall' : ''}.`;
+    const facing = this.i18n.t(`maze.facing.${f.dir}`);
+    return this.i18n.t(f.action === 'crash' ? 'maze.viewCrash' : 'maze.view', { cols: this.cols(), rows: this.rows(), column: f.x + 1, row: f.y + 1, facing });
   });
 }

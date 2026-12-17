@@ -1,4 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { Translator } from '../../../core/i18n/translator';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideDynamicIcon, LucideLock, LucidePlay, LucideRotateCcw, LucideStar, LucideStepForward, LucideTrash2, LucideZap } from '@lucide/angular';
@@ -8,8 +10,8 @@ import { Button, Card } from '../../../shared/ui';
 import { AchievementMedal } from '../../rewards/achievement-medal';
 import { RoboWorkspace } from '../blockly/robo-workspace';
 import { ConvertResult } from '../blockly/robo-blocks';
-import { Frame, Outcome, RunResult, checkProgram, runProgram, starsFor } from '../engine/maze-engine';
-import { GamesApi, LevelView, RunView, asLevel, CONCEPT_LABEL } from '../games-api';
+import { Frame, Outcome, Problem, RunResult, checkProgram, runProgram, starsFor } from '../engine/maze-engine';
+import { GamesApi, LevelView, RunView, asLevel, conceptKey } from '../games-api';
 import { hintFor } from './hints';
 import { MazeView } from './maze-view';
 
@@ -23,12 +25,13 @@ type Speed = keyof typeof SPEEDS;
  */
 @Component({
   selector: 'ck-maze-level-page',
-  imports: [RouterLink, LucideDynamicIcon, Button, Card, RoboWorkspace, MazeView, AchievementMedal],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, RoboWorkspace, MazeView, AchievementMedal, TranslocoPipe],
   templateUrl: './maze-level-page.html',
   styleUrl: './maze-level-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MazeLevelPage {
+  protected readonly i18n = inject(Translator);
   private readonly api = inject(GamesApi);
   private readonly code = toSignal(inject(ActivatedRoute).paramMap.pipe(map((p) => p.get('code') ?? '')), { requireSync: true });
   private readonly workspace = viewChild(RoboWorkspace);
@@ -48,7 +51,7 @@ export class MazeLevelPage {
     const c = checkProgram(this.program().program, l);
     return c.ok ? c.blocks : null;
   });
-  protected readonly problems = signal<string[]>([]);
+  protected readonly problems = signal<Problem[]>([]);
   private run: RunResult | null = null;
   protected readonly frameIndex = signal(0);
   private readonly frames = signal<readonly Frame[]>([]);
@@ -63,7 +66,7 @@ export class MazeLevelPage {
   protected readonly outcome = signal<Outcome | 'empty' | null>(null);
   protected readonly hint = computed(() => {
     const o = this.outcome();
-    return o ? hintFor(o, this.program().loose) : null;
+    return o ? hintFor(o, this.program().loose, this.i18n) : null;
   });
   protected readonly result = signal<RunView | null>(null);
   protected readonly submitting = signal(false);
@@ -71,7 +74,7 @@ export class MazeLevelPage {
   protected readonly speed = signal<Speed>('normal');
   protected readonly speeds = Object.keys(SPEEDS) as Speed[];
   protected readonly stars = [1, 2, 3];
-  protected readonly conceptLabel = CONCEPT_LABEL;
+  protected readonly conceptKey = conceptKey;
   protected readonly icons = { run: LucidePlay, step: LucideStepForward, reset: LucideRotateCcw, clear: LucideTrash2, star: LucideStar, xp: LucideZap, lock: LucideLock };
 
   private timer: ReturnType<typeof setInterval> | null = null;
@@ -85,6 +88,22 @@ export class MazeLevelPage {
     inject(DestroyRef).onDestroy(() => this.stop());
   }
 
+  protected levelTitle(v: LevelView): string {
+    return this.i18n.tryT(`maze.levels.${v.code}.title`, v.title);
+  }
+
+  protected levelGoal(v: LevelView): string {
+    return this.i18n.tryT(`maze.levels.${v.code}.goal`, v.goal);
+  }
+
+  protected problemText(p: Problem): string {
+    return this.i18n.t(p.key, p.params);
+  }
+
+  protected blockCount(n: number): string {
+    return this.i18n.plural('maze.blockCount', n);
+  }
+
   protected async load(code: string): Promise<void> {
     this.view.set(null);
     this.locked.set(false);
@@ -94,7 +113,7 @@ export class MazeLevelPage {
       this.view.set(await firstValueFrom(this.api.level(code)));
     } catch (e) {
       if (e instanceof ApiError && e.code === 'LEVEL_LOCKED') this.locked.set(true);
-      else this.loadError.set(e instanceof ApiError ? e.message : 'Could not load this level.');
+      else this.loadError.set(this.i18n.error(e, 'maze.loadLevelFailed'));
     }
   }
 
@@ -183,7 +202,7 @@ export class MazeLevelPage {
       const r = this.result();
       if (v && r?.best) this.view.set({ ...v, state: 'COMPLETED', stars: r.best.stars, bestBlocks: r.best.bestBlocks });
     } catch (e) {
-      this.submitError.set(e instanceof ApiError ? e.message : 'Could not save your result. Run it again.');
+      this.submitError.set(this.i18n.error(e, 'maze.saveFailed'));
     } finally {
       this.submitting.set(false);
     }

@@ -1,11 +1,17 @@
 import * as Blockly from 'blockly/core';
+import en from '../../../i18n/en.json';
+import ru from '../../../i18n/ru.json';
+import uz from '../../../i18n/uz.json';
 import { checkProgram, runProgram } from '../engine/maze-engine';
 import { levelByCode } from '../engine/maze-levels';
 import { START, START_STATE, defineRoboBlocks, toProgram, toolboxFor } from './robo-blocks';
 
+/** English text of a dictionary key such as "maze.block.move". */
+const text = (key: string): string => key.split('.').reduce<unknown>((tree, part) => (tree as Record<string, unknown>)[part], en) as string;
+
 /** Workspace → engine JSON on a headless Blockly workspace (no rendering needed). */
 describe('Robo blocks', () => {
-  beforeAll(() => defineRoboBlocks());
+  beforeAll(() => defineRoboBlocks(text));
 
   const load = (blocks: object[]) => {
     const ws = new Blockly.Workspace();
@@ -65,5 +71,21 @@ describe('Robo blocks', () => {
       (toolboxFor(allowed) as { contents: { type: string }[] }).contents.map((c) => c.type);
     expect(types(['move'])).toEqual(['robo_move']);
     expect(types(['move', 'turn', 'while', 'if'])).toEqual(['robo_move', 'robo_turn', 'robo_until_goal', 'robo_if', 'robo_if_else']);
+  });
+
+  it('creates every block with its uz and ru texts (each translation keeps all %n placeholders)', () => {
+    const lookup = (dict: object) => (key: string): string => key.split('.').reduce<unknown>((tree, part) => (tree as Record<string, unknown>)[part], dict) as string;
+    try {
+      for (const dict of [uz, ru]) {
+        defineRoboBlocks(lookup(dict));
+        const ws = new Blockly.Workspace();
+        for (const type of [START, 'robo_move', 'robo_turn', 'robo_repeat', 'robo_until_goal', 'robo_if', 'robo_if_else']) {
+          expect(() => ws.newBlock(type)).not.toThrow();
+        }
+        ws.dispose();
+      }
+    } finally {
+      defineRoboBlocks(text);
+    }
   });
 });

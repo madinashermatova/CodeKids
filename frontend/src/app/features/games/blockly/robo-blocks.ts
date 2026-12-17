@@ -18,73 +18,96 @@ export const BLOCKS_FOR: Record<BlockType, readonly string[]> = {
   if: ['robo_if', 'robo_if_else'],
 };
 
-const CONDITIONS: [string, Cond][] = [
-  ['wall ahead', 'wallAhead'],
-  ['path ahead', 'pathAhead'],
-  ['path on the left', 'pathLeft'],
-  ['path on the right', 'pathRight'],
+/** Text for a dictionary key; the page sets it before the editor opens (identity by default, for tests). */
+let tr: (key: string) => string = (key) => key;
+
+/** Block texts follow the active language: read when a block is created, so call this before the editor opens. */
+export function setBlockTranslator(translate: (key: string) => string): void {
+  tr = translate;
+}
+
+const conditions = (): [string, Cond][] => [
+  [tr('maze.block.wallAhead'), 'wallAhead'],
+  [tr('maze.block.pathAhead'), 'pathAhead'],
+  [tr('maze.block.pathLeft'), 'pathLeft'],
+  [tr('maze.block.pathRight'), 'pathRight'],
+];
+
+type BlockSpec = Record<string, unknown> & { type: string };
+
+/** Block definitions with the current language's texts (message0 keeps its %1 placeholders). */
+const specs = (): BlockSpec[] => [
+  { type: START, message0: tr('maze.block.start'), nextStatement: null, style: 'robo_start', deletable: false, tooltip: tr('maze.block.startTip') },
+  { type: 'robo_move', message0: tr('maze.block.move'), previousStatement: null, nextStatement: null, style: 'robo_motion', tooltip: tr('maze.block.moveTip') },
+  {
+    type: 'robo_turn',
+    message0: tr('maze.block.turn'),
+    args0: [{ type: 'field_dropdown', name: 'DIR', options: [[tr('maze.block.left'), 'LEFT'], [tr('maze.block.right'), 'RIGHT']] }],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'robo_motion',
+    tooltip: tr('maze.block.turnTip'),
+  },
+  {
+    type: 'robo_repeat',
+    message0: tr('maze.block.repeat'),
+    args0: [{ type: 'field_number', name: 'TIMES', value: 2, min: 1, max: 10, precision: 1 }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'robo_loop',
+    tooltip: tr('maze.block.repeatTip'),
+  },
+  {
+    type: 'robo_until_goal',
+    message0: tr('maze.block.until'),
+    args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'robo_loop',
+    tooltip: tr('maze.block.untilTip'),
+  },
+  {
+    type: 'robo_if',
+    message0: tr('maze.block.if'),
+    args0: [{ type: 'field_dropdown', name: 'COND', options: conditions() }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'robo_logic',
+    tooltip: tr('maze.block.ifTip'),
+  },
+  {
+    type: 'robo_if_else',
+    message0: tr('maze.block.ifElse'),
+    args0: [
+      { type: 'field_dropdown', name: 'COND', options: conditions() },
+      { type: 'input_dummy' },
+      { type: 'input_statement', name: 'DO' },
+      { type: 'input_statement', name: 'ELSE' },
+    ],
+    previousStatement: null,
+    nextStatement: null,
+    style: 'robo_logic',
+    tooltip: tr('maze.block.ifElseTip'),
+  },
 ];
 
 let defined = false;
 
-/** Registers the block definitions once per page. */
-export function defineRoboBlocks(): void {
+/**
+ * Registers the blocks once per page. Each block builds its definition when it is created, so the
+ * texts always match the language set by `setBlockTranslator`.
+ */
+export function defineRoboBlocks(translate?: (key: string) => string): void {
+  if (translate) tr = translate;
   if (defined) return;
   defined = true;
-  Blockly.common.defineBlocksWithJsonArray([
-    { type: START, message0: 'when Run is pressed', nextStatement: null, style: 'robo_start', deletable: false, tooltip: 'Robo follows the blocks under this one.' },
-    { type: 'robo_move', message0: 'move forward', previousStatement: null, nextStatement: null, style: 'robo_motion', tooltip: 'One step forward.' },
-    {
-      type: 'robo_turn',
-      message0: 'turn %1',
-      args0: [{ type: 'field_dropdown', name: 'DIR', options: [['left ↺', 'LEFT'], ['right ↻', 'RIGHT']] }],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'robo_motion',
-      tooltip: 'Turn on the spot.',
-    },
-    {
-      type: 'robo_repeat',
-      message0: 'repeat %1 times %2 %3',
-      args0: [{ type: 'field_number', name: 'TIMES', value: 2, min: 1, max: 10, precision: 1 }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'robo_loop',
-      tooltip: 'Do the blocks inside several times (1–10).',
-    },
-    {
-      type: 'robo_until_goal',
-      message0: 'repeat until the flag %1 %2',
-      args0: [{ type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'robo_loop',
-      tooltip: 'Keep doing the blocks inside until Robo reaches the flag.',
-    },
-    {
-      type: 'robo_if',
-      message0: 'if %1 %2 do %3',
-      args0: [{ type: 'field_dropdown', name: 'COND', options: CONDITIONS }, { type: 'input_dummy' }, { type: 'input_statement', name: 'DO' }],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'robo_logic',
-      tooltip: 'Only do the blocks inside when the check is true.',
-    },
-    {
-      type: 'robo_if_else',
-      message0: 'if %1 %2 do %3 else %4',
-      args0: [
-        { type: 'field_dropdown', name: 'COND', options: CONDITIONS },
-        { type: 'input_dummy' },
-        { type: 'input_statement', name: 'DO' },
-        { type: 'input_statement', name: 'ELSE' },
-      ],
-      previousStatement: null,
-      nextStatement: null,
-      style: 'robo_logic',
-      tooltip: 'Do the first blocks when the check is true, otherwise the second.',
-    },
-  ]);
+  for (const { type } of specs()) {
+    Blockly.Blocks[type] = {
+      init(this: Blockly.Block) {
+        this.jsonInit(specs().find((x) => x.type === type)!);
+      },
+    };
+  }
 }
 
 /** Toolbox (flyout) with only the blocks this level allows. */

@@ -1,8 +1,10 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, input, output, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject, input, output, viewChild } from '@angular/core';
 import * as Blockly from 'blockly/core';
-import * as En from 'blockly/msg/en';
+import { Translator } from '../../../core/i18n/translator';
+import { LanguageService } from '../../../core/i18n/language.service';
+import type { Language } from '../../../core/i18n/languages';
 import { LIMITS, type Level } from '../engine/maze-engine';
-import { ConvertResult, START_STATE, defineRoboBlocks, roboTheme, toProgram, toolboxFor } from './robo-blocks';
+import { ConvertResult, START_STATE, defineRoboBlocks, setBlockTranslator, roboTheme, toProgram, toolboxFor } from './robo-blocks';
 
 /**
  * The Blockly editor for one Robo Maze level (P8-1). Lives only in the lazy games chunk.
@@ -11,7 +13,7 @@ import { ConvertResult, START_STATE, defineRoboBlocks, roboTheme, toProgram, too
  */
 @Component({
   selector: 'ck-robo-workspace',
-  template: `<div #host class="host" role="application" aria-label="Block editor: drag blocks under “when Run is pressed”"></div>`,
+  template: `<div #host class="host" role="application" [attr.aria-label]="i18n.t('maze.editorLabel')"></div>`,
   styles: `
     :host { display: block; }
     .host { width: 100%; height: 100%; min-height: 360px; border-radius: var(--ck-radius-card); overflow: hidden; }
@@ -25,8 +27,14 @@ export class RoboWorkspace implements AfterViewInit, OnDestroy {
   private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
   private workspace: Blockly.WorkspaceSvg | null = null;
 
-  ngAfterViewInit(): void {
-    Blockly.setLocale(En as unknown as { [key: string]: string });
+  protected readonly i18n = inject(Translator);
+  private readonly language = inject(LanguageService);
+
+  async ngAfterViewInit(): Promise<void> {
+    // Blockly's own texts (trash can, zoom, context menu) come in the active language; English is the fallback.
+    Blockly.setLocale(await blocklyMessages(this.language.current()));
+    if (!this.host().nativeElement.isConnected) return;
+    setBlockTranslator((key) => this.i18n.t(key));
     defineRoboBlocks();
     this.workspace = Blockly.inject(this.host().nativeElement, {
       toolbox: toolboxFor(this.level().blocks),
@@ -67,4 +75,13 @@ export class RoboWorkspace implements AfterViewInit, OnDestroy {
   private emit(): void {
     if (this.workspace) this.programChange.emit(toProgram(this.workspace));
   }
+}
+
+type Messages = { [key: string]: string };
+
+/** Blockly's built-in UI texts for a language (separate lazy chunks, loaded only when needed). */
+async function blocklyMessages(language: Language): Promise<Messages> {
+  const module =
+    language === 'uz' ? await import('blockly/msg/uz') : language === 'ru' ? await import('blockly/msg/ru') : await import('blockly/msg/en');
+  return module as unknown as Messages;
 }

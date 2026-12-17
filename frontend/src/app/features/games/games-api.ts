@@ -35,8 +35,8 @@ export interface RunView {
   readonly nextLevel: string | null;
 }
 
-/** Child-friendly names of the engine's concepts. */
-export const CONCEPT_LABEL: Readonly<Record<Level['concept'], string>> = { sequence: 'Steps in order', loops: 'Loops', conditions: 'Conditions' };
+/** Translation key of a concept's child-friendly name. */
+export const conceptKey = (concept: Level['concept']): string => `maze.concept.${concept}`;
 
 export interface LevelsView {
   readonly levels: readonly LevelView[];

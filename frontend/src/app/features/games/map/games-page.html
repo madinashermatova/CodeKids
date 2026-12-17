@@ -2,15 +2,15 @@
   <ck-card padding="lg" class="intro">
     <span class="bot" aria-hidden="true"><svg [lucideIcon]="icons.bot" [size]="40" /></span>
     <div class="grow">
-      <h2>Robo Maze</h2>
-      <p class="ck-muted">Snap code blocks together to guide Robo to the flag. Fewer blocks earn more stars.</p>
+      <h2>{{ 'maze.title' | transloco }}</h2>
+      <p class="ck-muted">{{ 'maze.intro' | transloco }}</p>
       @if (data(); as d) {
-        <ck-progress-bar [value]="d.completed" [max]="d.total" [label]="d.completed + ' of ' + d.total + ' levels solved'" tone="success" />
-        <p class="summary">{{ d.completed }} of {{ d.total }} levels solved · {{ totalStars() }} of {{ d.total * 3 }} stars</p>
+        <ck-progress-bar [value]="d.completed" [max]="d.total" [label]="'maze.solvedOf' | transloco: { completed: d.completed, total: d.total }" tone="success" />
+        <p class="summary">{{ 'maze.summary' | transloco: { completed: d.completed, total: d.total, stars: totalStars(), maxStars: d.total * 3 } }}</p>
       }
     </div>
     @if (next(); as n) {
-      <a ckButton [routerLink]="['/games/maze', n.code]">{{ data()!.completed === 0 ? 'Start playing' : 'Play level ' + n.number }}</a>
+      <a ckButton [routerLink]="['/games/maze', n.code]">{{ (data()!.completed === 0 ? 'dashboard.games.start' : 'dashboard.games.playLevel') | transloco: { number: n.number } }}</a>
     }
   </ck-card>
 
@@ -18,12 +18,12 @@
     <div class="ck-notice error" role="alert">
       <svg [lucideIcon]="icons.alert" [size]="18" />
       <span class="grow">{{ message }}</span>
-      <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> Try again</button>
+      <button ckButton variant="secondary" size="sm" type="button" (click)="load()"><svg [lucideIcon]="icons.retry" [size]="16" /> {{ 'common.tryAgain' | transloco }}</button>
     </div>
   } @else if (data()) {
     @for (g of groups(); track g.concept) {
       <section class="group" [attr.aria-labelledby]="'g-' + g.concept">
-        <h3 [id]="'g-' + g.concept">{{ g.title }}</h3>
+        <h3 [id]="'g-' + g.concept">{{ g.titleKey | transloco }}</h3>
         <ol role="list" class="levels">
           @for (l of g.levels; track l.code) {
             <li>
@@ -31,7 +31,7 @@
                 <span class="tile locked" [attr.aria-label]="label(l)">
                   <span class="num">{{ l.number }}</span>
                   <svg [lucideIcon]="icons.lock" [size]="18" aria-hidden="true" />
-                  <span class="name">{{ l.title }}</span>
+                  <span class="name">{{ levelTitle(l) }}</span>
                 </span>
               } @else {
                 <a class="tile" [class.done]="l.state === 'COMPLETED'" [class.next]="l.code === next()?.code" [routerLink]="['/games/maze', l.code]" [attr.aria-label]="label(l)">
@@ -41,7 +41,7 @@
                       <span class="star" [class.on]="s <= (l.stars ?? 0)"><svg [lucideIcon]="icons.star" [size]="16" /></span>
                     }
                   </span>
-                  <span class="name">{{ l.title }}</span>
+                  <span class="name">{{ levelTitle(l) }}</span>
                 </a>
               }
             </li>
@@ -50,6 +50,6 @@
       </section>
     }
   } @else {
-    <p class="ck-muted" role="status">Loading levels…</p>
+    <p class="ck-muted" role="status">{{ 'maze.loadingLevels' | transloco }}</p>
   }
 </div>

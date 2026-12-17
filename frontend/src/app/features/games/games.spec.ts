@@ -1,3 +1,4 @@
+import { Translator } from '../../core/i18n/translator';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { Component, input, output } from '@angular/core';
@@ -26,11 +27,11 @@ const prog = (n: number): ConvertResult => ({ program: Array.from({ length: n },
 
 describe('Robo Maze hints', () => {
   it('explains each outcome in plain words and mentions loose blocks', () => {
-    expect(hintFor('crash', 0)).toContain('bumped into a wall');
-    expect(hintFor('stopped', 0)).toContain('stopped before the flag');
-    expect(hintFor('limit', 0)).toContain('round in circles');
-    expect(hintFor('empty', 2)).toContain('2 blocks are not attached');
-    expect(hintFor('goal', 0)).toBe('Robo reached the flag!');
+    expect(hintFor('crash', 0, TestBed.inject(Translator))).toContain('bumped into a wall');
+    expect(hintFor('stopped', 0, TestBed.inject(Translator))).toContain('stopped before the flag');
+    expect(hintFor('limit', 0, TestBed.inject(Translator))).toContain('round in circles');
+    expect(hintFor('empty', 2, TestBed.inject(Translator))).toContain('2 blocks are not attached');
+    expect(hintFor('goal', 0, TestBed.inject(Translator))).toBe('Robo reached the flag!');
   });
 });
 
@@ -171,10 +172,10 @@ describe('Coding games level map', () => {
     expect(el().querySelector('.intro a')?.getAttribute('href')).toBe('/games/maze/maze-03');
     const tiles = [...el().querySelectorAll('.tile')];
     expect(tiles.map((t) => t.getAttribute('aria-label'))).toEqual([
-      'Level 1, Level 1 title, solved with 3 of 3 stars',
-      'Level 2, Level 2 title, solved with 2 of 3 stars',
-      'Level 3, Level 3 title, open',
-      'Level 4, Level 4 title, locked',
+      'Level 1, First steps, solved with 3 of 3 stars',
+      'Level 2, Round the corner, solved with 2 of 3 stars',
+      'Level 3, Left, right, left, open',
+      'Level 4, Staircase, locked',
     ]);
     expect(tiles[1].querySelectorAll('.star.on').length).toBe(2);
     expect(tiles[2].classList).toContain('next');
@@ -185,7 +186,7 @@ describe('Coding games level map', () => {
     const { http, settle, el } = await open();
     http.expectOne(GAMES_URL).flush({ error: { code: 'INTERNAL', message: 'Something went wrong.', details: [], requestId: 'r' } }, { status: 500, statusText: 'Server Error' });
     await settle();
-    expect(el().querySelector('[role=alert]')?.textContent).toContain('Something went wrong.');
+    expect(el().querySelector('[role=alert]')?.textContent).toContain('Could not load the levels.');
     (el().querySelector('[role=alert] button') as HTMLButtonElement).click();
     http.expectOne(GAMES_URL).flush({ data: { completed: 0, total: 1, levels: [lv(1, 'sequence', 'OPEN')] } });
     await settle();

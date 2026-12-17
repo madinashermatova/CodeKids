@@ -1,23 +1,23 @@
 @if (locked()) {
   <ck-card padding="lg" class="center">
     <svg [lucideIcon]="icons.lock" [size]="32" aria-hidden="true" />
-    <h2>This level is still locked</h2>
-    <p class="ck-muted">Solve the previous level first.</p>
-    <a ckButton routerLink="/games">Back to levels</a>
+    <h2>{{ 'maze.levelLocked' | transloco }}</h2>
+    <p class="ck-muted">{{ 'errors.codes.LEVEL_LOCKED' | transloco }}</p>
+    <a ckButton routerLink="/games">{{ 'maze.backToLevels' | transloco }}</a>
   </ck-card>
 } @else if (loadError(); as err) {
   <div class="ck-notice error" role="alert">
     <span class="grow">{{ err }}</span>
-    <button ckButton variant="secondary" size="sm" type="button" (click)="load(view()?.code ?? '')">Try again</button>
+    <button ckButton variant="secondary" size="sm" type="button" (click)="load(view()?.code ?? '')">{{ 'common.tryAgain' | transloco }}</button>
   </div>
 } @else if (view(); as v) {
   <header class="head">
     <div>
-      <p class="kicker ck-muted">Robo Maze · Level {{ v.number }} of 12 · {{ conceptLabel[v.concept] }}</p>
-      <h2>{{ v.title }}</h2>
-      <p class="goal">{{ v.goal }}</p>
+      <p class="kicker ck-muted">{{ 'maze.kicker' | transloco: { number: v.number, total: 12, concept: (conceptKey(v.concept) | transloco) } }}</p>
+      <h2>{{ levelTitle(v) }}</h2>
+      <p class="goal">{{ levelGoal(v) }}</p>
     </div>
-    <a routerLink="/games" class="back">All levels</a>
+    <a routerLink="/games" class="back">{{ 'maze.allLevels' | transloco }}</a>
   </header>
 
   <div class="layout">
@@ -28,26 +28,26 @@
     <div class="side">
       <ck-maze-view [level]="level()!" [frame]="frame()" />
 
-      <div class="controls" role="group" aria-label="Run controls">
-        <button ckButton type="button" [disabled]="playing() || submitting()" (click)="play()"><svg [lucideIcon]="icons.run" [size]="16" /> Run</button>
-        <button ckButton variant="secondary" type="button" [disabled]="playing() || submitting()" (click)="step()"><svg [lucideIcon]="icons.step" [size]="16" /> Step</button>
-        <button ckButton variant="ghost" type="button" [disabled]="submitting()" (click)="resetRun()"><svg [lucideIcon]="icons.reset" [size]="16" /> Reset</button>
+      <div class="controls" role="group" [attr.aria-label]="'maze.controls' | transloco">
+        <button ckButton type="button" [disabled]="playing() || submitting()" (click)="play()"><svg [lucideIcon]="icons.run" [size]="16" /> {{ 'maze.run' | transloco }}</button>
+        <button ckButton variant="secondary" type="button" [disabled]="playing() || submitting()" (click)="step()"><svg [lucideIcon]="icons.step" [size]="16" /> {{ 'maze.step' | transloco }}</button>
+        <button ckButton variant="ghost" type="button" [disabled]="submitting()" (click)="resetRun()"><svg [lucideIcon]="icons.reset" [size]="16" /> {{ 'maze.reset' | transloco }}</button>
         <label class="speed">
-          <span>Speed</span>
+          <span>{{ 'maze.speed' | transloco }}</span>
           <select [value]="speed()" (change)="setSpeed($event)">
-            @for (s of speeds; track s) { <option [value]="s" [selected]="s === speed()">{{ s }}</option> }
+            @for (s of speeds; track s) { <option [value]="s" [selected]="s === speed()">{{ ('maze.speedName.' + s) | transloco }}</option> }
           </select>
         </label>
       </div>
 
       <p class="meta ck-num ck-muted">
-        {{ blocks() ?? 0 }} {{ blocks() === 1 ? 'block' : 'blocks' }} · best possible {{ v.optimalBlocks }}
-        @if (v.bestBlocks !== null) { · your best {{ v.bestBlocks }} }
+        {{ blockCount(blocks() ?? 0) }} · {{ 'maze.bestPossible' | transloco: { count: v.optimalBlocks } }}
+        @if (v.bestBlocks !== null) { · {{ 'maze.yourBest' | transloco: { count: v.bestBlocks } }} }
       </p>
 
       @if (problems().length) {
         <ul class="ck-notice error problems" role="alert">
-          @for (p of problems(); track $index) { <li>{{ p }}</li> }
+          @for (p of problems(); track $index) { <li>{{ problemText(p) }}</li> }
         </ul>
       }
 
@@ -56,38 +56,38 @@
       }
 
       @if (submitting()) {
-        <p class="ck-muted" role="status">Checking your solution…</p>
+        <p class="ck-muted" role="status">{{ 'maze.checking' | transloco }}</p>
       } @else if (submitError(); as err) {
         <p class="ck-notice error" role="alert">{{ err }}</p>
       } @else if (result(); as r) {
         <ck-card padding="md" class="result">
-          <p class="stars" [attr.aria-label]="(r.stars ?? 0) + ' of 3 stars'">
+          <p class="stars" [attr.aria-label]="'maze.starsOf3' | transloco: { stars: r.stars ?? 0 }">
             @for (s of stars; track s) { <span class="star" [class.on]="s <= (r.stars ?? 0)" aria-hidden="true"><svg [lucideIcon]="icons.star" [size]="28" /></span> }
           </p>
-          <p class="result-title">{{ r.firstCompletion ? 'Level solved!' : 'Solved again!' }}</p>
+          <p class="result-title">{{ (r.firstCompletion ? 'maze.solved' : 'maze.solvedAgain') | transloco }}</p>
           @if ((r.stars ?? 0) < 3) {
-            <p class="ck-muted small">Can you do it with {{ v.optimalBlocks }} blocks for 3 stars?</p>
+            <p class="ck-muted small">{{ 'maze.threeStars' | transloco: { blocks: blockCount(v.optimalBlocks) } }}</p>
           }
           @if (r.rewards && r.rewards.xpAwarded > 0) {
             <p class="xp ck-num"><svg [lucideIcon]="icons.xp" [size]="16" /> +{{ r.rewards.xpAwarded }} XP</p>
           }
           @for (a of r.rewards?.achievements ?? []; track a.code) {
-            <p class="badge"><ck-achievement-medal [achievement]="a" [size]="40" /> <span><strong>{{ a.title }}</strong> {{ a.description }}</span></p>
+            <p class="badge"><ck-achievement-medal [achievement]="a" [size]="40" /> <span><strong>{{ ('achievements.' + a.code + '.title') | transloco }}</strong> {{ ('achievements.' + a.code + '.description') | transloco }}</span></p>
           }
           <div class="actions">
             @if (r.nextLevel; as next) {
-              <a ckButton [routerLink]="['/games/maze', next]">Next level</a>
+              <a ckButton [routerLink]="['/games/maze', next]">{{ 'maze.nextLevel' | transloco }}</a>
             } @else {
-              <a ckButton routerLink="/games">All levels</a>
+              <a ckButton routerLink="/games">{{ 'maze.allLevels' | transloco }}</a>
             }
-            <button ckButton variant="ghost" type="button" (click)="resetRun()">Try again</button>
+            <button ckButton variant="ghost" type="button" (click)="resetRun()">{{ 'common.tryAgain' | transloco }}</button>
           </div>
         </ck-card>
       }
 
-      <button class="link-btn" type="button" (click)="clearBlocks()"><svg [lucideIcon]="icons.clear" [size]="14" /> Clear all blocks</button>
+      <button class="link-btn" type="button" (click)="clearBlocks()"><svg [lucideIcon]="icons.clear" [size]="14" /> {{ 'maze.clearBlocks' | transloco }}</button>
     </div>
   </div>
 } @else {
-  <p class="ck-muted" role="status">Loading level…</p>
+  <p class="ck-muted" role="status">{{ 'maze.loadingLevel' | transloco }}</p>
 }
