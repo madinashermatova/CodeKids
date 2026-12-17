@@ -3,8 +3,8 @@
 A gamified programming-education platform for children and teenagers: video lessons,
 mandatory quizzes, coding games, XP, levels, rewards and leaderboards.
 
-> Status: **Phase 8 — Coding games** (Robo Maze: 12 levels, built, awaiting acceptance); next:
-> Phase 9 — Analytics & polish. See
+> Status: **Phase 9 — Analytics & polish** (admin analytics built, awaiting acceptance); next:
+> Phase 10 — Security, testing & deployment. See
 > [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Repository layout

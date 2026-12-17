@@ -225,7 +225,7 @@ pointer (Run etc. work by keyboard); designed for tablet/desktop, zoom on phones
 - ✅ 8.7 Tests, bundle size check, browser check
 - ✅ 8.8 Docs, Phase 8 report
 
-## Phase 9 — Analytics & polish 🔄
+## Phase 9 — Analytics & polish ✅ built, awaiting acceptance
 Decisions (approved 2026-12-17): P9-1 charts are our own SVG/CSS, no chart library · P9-2 i18n
 (uz/ru/en, `@jsverse/transloco`) is **not** part of Phase 9 — separate phase, to be planned ·
 P9-3 statistics are computed per request from existing tables, cached 60 s, no migration ·
@@ -234,6 +234,6 @@ P9-4 no CSV export for now.
 - ✅ 9.2 Backend tests with exact numbers (rules unit tests + `admin-analytics.e2e-spec.ts`)
 - ✅ 9.3 Admin "Analytics" page (`/admin/analytics`, sidebar item, SVG charts)
 - ✅ 9.4 Polish pass: loading/error/empty states, mobile and keyboard, reduced motion, hard-coded values
-- ⬜ 9.5 Tests, bundle check, browser check, docs, Phase 9 report
+- ✅ 9.5 Tests, bundle check, docs, Phase 9 report (browser check of 8.7/9.3/9.4 still open: port 3000 busy)
 
 ## Phase 10 — Security, testing & deployment ⬜

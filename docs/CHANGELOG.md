@@ -674,3 +674,8 @@
 - Tests: frontend 162/162, build OK (initial 316.9 kB). Not done: visual/mobile/keyboard check in the
   browser (port 3000 held by another project's process).
 - Found, left alone: `GamesPromo` and `WeeklyActivity` prototype components are no longer used by any page.
+
+## 2026-12-17 — Phase 9 (task 9.5)
+- Final runs: backend typecheck clean, unit 136/136, e2e 266/266 (31 suites); frontend 162/162; build OK,
+  initial bundle 316.9 kB. ARCHITECTURE gained section 11b (admin analytics); README status updated.
+- Open: browser check of the Robo Maze run (8.7), Analytics page (9.3) and polish (9.4).

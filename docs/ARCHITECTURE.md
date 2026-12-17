@@ -389,6 +389,19 @@ the level definition.
 - Achievements are now 10 (`FIRST_PROGRAM`, `MAZE_MASTER` added, P8-5); the all-time
   leaderboard's badge part divides by the number of definitions, so it is badges / 10.
 
+## 11b. Admin analytics (Phase 9, decisions P9-1…P9-4)
+
+- `backend/src/admin/analytics/`: `analytics-rules.ts` (pure: Tashkent day series, wrong-answer
+  rate, inactivity rule; unit-tested), `AdminAnalyticsService` (reads existing tables only — no
+  migration, no aggregate tables; result cached 60 s, clock injected for tests) and
+  `GET /admin/analytics` behind `@Roles('SUPER_ADMIN')`. Students appear by public display name
+  only. The admin access sweep covers the route automatically.
+- Frontend `features/admin/analytics/`: `AnalyticsApi`, `ck-bar-chart` (own SVG, token colours,
+  accessible description and per-bar tooltips) and the page. No chart library (P9-1).
+- Limits: the course section loads every lesson-progress row into memory; fine for a school-size
+  platform with the 60 s cache, to be re-measured in Phase 10.
+- Not in Phase 9: i18n (uz/ru/en) — separate phase (P9-2); CSV export (P9-4).
+
 ## 12. Environments
 
 - `development`: local PostgreSQL, `.env` (git-ignored) based on `.env.example`.
