@@ -693,3 +693,11 @@
   separate buckets, unauthenticated requests still 401) and `student-limit.spec.ts`; `quiz-rewatch` resets the
   limiter before each simulated viewing (its test clock plays a minute of video in milliseconds).
   Backend typecheck and build clean; unit 137/137; e2e 270/270 (32 suites).
+
+## 2026-12-17 — Phase 10 (task 10.3)
+- `deploy/security-headers.conf`: CSP (Report-Only line active, enforcing line ready), nosniff, Referrer-Policy,
+  Permissions-Policy, HSTS (commented until HTTPS).
+- Production build no longer inlines critical CSS, so `index.html` has no inline script (`angular.json`).
+- `frontend/scripts/check-csp.mjs` + `npm run check:csp` guard the build against policy drift.
+- Browser check with the policy enforced: login, dashboard, YouTube lesson, Robo Maze (Blockly) clean; injected
+  script and `eval` blocked. Admin pages not yet checked.
