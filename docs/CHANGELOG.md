@@ -715,7 +715,7 @@
   frontend job (tests, production build, `check:csp`), audit job (gate: critical advisories in production
   dependencies; full report is informational). Read-only token, no secrets, throw-away JWT key per run,
   concurrency cancels superseded runs.
-- The workflow itself has not run on GitHub yet; its steps were verified locally (same commands).
+- The workflow itself had not run on GitHub yet when this was written; it has since (see Phase 13.1).
 
 ## 2026-12-17 — Phase 10 (task 10.6)
 - `deploy/backup.sh`, `deploy/restore.sh`, `deploy/pg-env.sh`; procedure and verification in DATABASE.md.
@@ -805,4 +805,10 @@
   Level 10 (if/else) was not completed by hand: dropping blocks into its narrow branch slots with scripted drags was unreliable (tooling, not an app error).
   The engine's refusal message for an empty branch showed correctly in Uzbek.
 - `docs/I18N_REVIEW.md`: all texts in one table for native-speaker review.
+
+## 2026-12-18 — Phase 13 task 13.1 (deployment review, offline)
+- Confirmed from GitHub's public API: CI ran 14 times; the two failures (8eb7a2d, b611232) were the backend/frontend engine copy drift, fixed in 78808f7; latest runs pass.
+- Repository is **public**: checked tracked files and history for `.env`, keys and credentials: none (only `backend/.env.example`).
+- Fixed `deploy/nginx-codekids.conf` (`http2 on;` unsupported by Nginx 1.24), `deploy/Caddyfile` (HSTS now off until the first real HTTPS check), `docs/DEPLOYMENT.md` (hex DB password, Caddy recommended, status).
+- Shell scripts pass `bash -n`. Nginx, Caddy and systemd could not be run here (not installed on this PC).
 

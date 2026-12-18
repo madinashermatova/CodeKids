@@ -1,6 +1,6 @@
 # Deployment guide and runbook (Phase 10, task 10.7)
 
-**Status: written, not executed.** Nothing has been deployed, no account or domain has been created and no
+**Status: written, not executed on a server.** (Phase 13.1 reviewed it offline and fixed three problems, see §8.) Nothing has been deployed, no account or domain has been created and no
 paid service chosen. Everything below is a plan for **one Linux VPS** (decision P10-1): Nginx or Caddy serves
 the Angular static files and proxies `/api/` to the NestJS API on `127.0.0.1:3000`, PostgreSQL on the same
 machine. Placeholders: `codekids.example` (domain), `codekids` (Linux user, database, role).
@@ -46,6 +46,8 @@ ufw allow OpenSSH && ufw allow 80,443/tcp && ufw enable
   REFRESH_TOKEN_TTL_DAYS=7
   TRUST_PROXY=1
   ```
+  Use a **hex or base64url** database password (`openssl rand -hex 24`): the file is also `source`d by a shell in §3
+  and the password sits inside a URL, so characters like `@ : / # & $ !` would break one or the other.
   The API **refuses to start** in production if `FRONTEND_ORIGIN` is not a bare `https://` origin, the secret or
   database URL look like placeholders, or `TRUST_PROXY` is 0 (task 10.4). `TRUST_PROXY=1` means exactly one proxy
   (Nginx/Caddy) in front: more would let clients forge their IP for rate limits, fewer would make every student
@@ -153,6 +155,11 @@ Rollback:
 | Scale beyond one API instance | needs a shared rate-limit store first (P10-2 keeps counters in memory) |
 
 ## 8. Known gaps (honest list)
+
+- **Phase 13.1 offline review fixed:** (1) `deploy/nginx-codekids.conf` used `http2 on;`, which Nginx 1.24 (Ubuntu 24.04) rejects: now
+  `listen 443 ssl http2;`; (2) `deploy/Caddyfile` sent HSTS from day one, against §4 step 5: now commented; (3) the database-password
+  note above. **Caddy is the recommended web server** (automatic certificates); Nginx stays as the alternative.
+- CI **has** run on GitHub since 2026-12-17 (public repository): two early runs failed on real drift (engine copy test), later runs pass.
 
 - Nothing here has run on a real server; expect small fixes at first install.
 - No monitoring/alerting service is chosen (uptime check of `/api/v1/health` is the minimum; a free external

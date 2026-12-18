@@ -247,7 +247,7 @@ daily `pg_dump` + retention, storage place decided with the hosting · P10-5 i18
 - ✅ 10.2 Rate limits for heartbeat, quiz and game writes (per student) + tests (F2)
 - ✅ 10.3 CSP and security headers (`deploy/security-headers.conf`, `npm run check:csp`); student pages verified enforced in the browser, admin pages still to check before switching from Report-Only (F3)
 - ✅ 10.4 Production configuration: stricter env validation (F1), migrate-deploy procedure, health, logging
-- ✅ 10.5 CI (GitHub Actions, `.github/workflows/ci.yml`; first real run happens on the next push)
+- ✅ 10.5 CI (GitHub Actions, `.github/workflows/ci.yml`; first real runs 2026-12-17: two early failures were real drift in the engine copy test, fixed; later runs green)
 - ✅ 10.6 Backup and restore scripts (`deploy/backup.sh`, `restore.sh`, `pg-env.sh`); restore verified against the dev database's dump (identical row counts)
 - ✅ 10.7 Deployment guide and runbook (`docs/DEPLOYMENT.md`, `deploy/` configs); written only, nothing deployed
 - ✅ 10.8 Final full test run and browser checks, Phase 10 report (accepted 2026-12-17)
@@ -281,4 +281,16 @@ P12-3 browser check of Robo Maze levels · P12-4 translation review sheet for na
 - ✅ 12.3 Robo Maze: all 12 levels run through Blockly blocks → program → engine (new spec); levels 1, 5, 9 played by hand in the built app
 - ✅ 12.4 `docs/I18N_REVIEW.md` (key / en / uz / ru table) for native-speaker review
 - ✅ 12.5 Final run and report (open: level 10–12 hand play, native review of uz/ru)
+
+## Phase 13 — Real deployment 🔄
+Decisions (approved 2026-12-18): P13-1 one Linux VPS (provider by the PO) · P13-2 Caddy recommended, Nginx alternative ·
+P13-3 one domain/subdomain, API and frontend on one origin · P13-4 daily `pg_dump`, 14 days, stored off-server (PO decides where) ·
+P13-5 CSP enforcing and HSTS only after the first real HTTPS check, with PO consent · P13-6 empty production database,
+one SUPER_ADMIN, no demo data. Claude creates no accounts, pays nothing and puts nothing on production alone.
+- ✅ 13.1 Offline review of runbook/configs/CI; fixes: Nginx `http2`, Caddy HSTS, DB password note; CI confirmed running on GitHub
+- ⬜ 13.2 Server setup (PO needs VPS, domain, backup place)
+- ⬜ 13.3 First release (migrate, seed SUPER_ADMIN typed by the PO)
+- ⬜ 13.4 Verification (DEPLOYMENT.md §4)
+- ⬜ 13.5 Real backup + restore proof
+- ⬜ 13.6 CSP/HSTS decision, docs, report
 

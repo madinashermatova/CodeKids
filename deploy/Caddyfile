@@ -10,7 +10,8 @@ codekids.example {
 		X-Content-Type-Options nosniff
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
-		Strict-Transport-Security "max-age=31536000"
+		# HSTS stays off until the first real HTTPS check passes (docs/DEPLOYMENT.md §4 step 5); then enable:
+		# Strict-Transport-Security "max-age=31536000"
 		-Server
 	}
 
