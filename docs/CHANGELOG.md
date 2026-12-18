@@ -796,3 +796,13 @@
 - Browser check (built app, CSP enforced, test DB): 375 px, uz / ru / en, dashboard, courses, games, leaderboard, rewards, profile —
   no horizontal overflow, page titles follow the language, account language applied after sign-in and saved on switch;
   Robo Maze editor in Russian (block texts, tooltips, labels), Cyrillic and Uzbek `oʻ` glyphs render; no new CSP violations.
+
+## 2026-12-17 — Phase 12 (clean-up and quality)
+- Removed unused code: `GamesPromo`, `WeeklyActivity` (and its spec), `coming-soon`, `TIER_LABEL`, `XP_SOURCE_LABEL`, dashboard view models.
+- Language selector shows short codes (EN / UZ / RU) below 640 px so page titles are no longer cut off.
+- New spec: every one of the 12 Robo Maze levels is built from Blockly blocks, converted and run to the flag; every solution's blocks are offered by its level toolbox.
+- Browser check (built app, CSP enforced, test DB): levels 1 (moves), 5 (repeat 7) and 9 (repeat until flag) solved by dragging blocks; server accepted the run (+XP, badge).
+  Level 10 (if/else) was not completed by hand: dropping blocks into its narrow branch slots with scripted drags was unreliable (tooling, not an app error).
+  The engine's refusal message for an empty branch showed correctly in Uzbek.
+- `docs/I18N_REVIEW.md`: all texts in one table for native-speaker review.
+

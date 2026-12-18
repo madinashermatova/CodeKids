@@ -272,3 +272,13 @@ no extra dependency · admin chooses the language when creating a student (defau
 - ✅ 11.7 Dictionaries checked: placeholder parity guard, avatar labels, locale-aware relative time; all student-facing text covered (unused `coming-soon`, `GamesPromo`, `WeeklyActivity` left as they are)
 - ⬜ 11.8 (optional, later) Admin panel translation
 - ✅ 11.9 Final: browser check at 375 px in 3 languages, Blockly in ru, tests, build, CSP, docs (11.8 admin panel deferred by decision)
+
+## Phase 12 — Clean-up & quality ✅ done
+Decisions (approved 2026-12-17): P12-1 delete unused components/constants · P12-2 compact language selector on phones ·
+P12-3 browser check of Robo Maze levels · P12-4 translation review sheet for native speakers.
+- ✅ 12.1 Removed `GamesPromo`, `WeeklyActivity`, `coming-soon`, `TIER_LABEL`, `XP_SOURCE_LABEL` and the dead dashboard view models
+- ✅ 12.2 Language selector shows EN / UZ / RU on screens narrower than 640 px (page title keeps its room)
+- ✅ 12.3 Robo Maze: all 12 levels run through Blockly blocks → program → engine (new spec); levels 1, 5, 9 played by hand in the built app
+- ✅ 12.4 `docs/I18N_REVIEW.md` (key / en / uz / ru table) for native-speaker review
+- ✅ 12.5 Final run and report (open: level 10–12 hand play, native review of uz/ru)
+

@@ -10,12 +10,10 @@ import { DailyMissions } from './components/daily-missions/daily-missions';
 import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
 import { LeaderboardPreview } from './components/leaderboard-preview/leaderboard-preview';
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
-import { WeeklyActivity } from './components/weekly-activity/weekly-activity';
 import { DASHBOARD_URL, DashboardView } from './dashboard-api';
 import { GAMES_URL, LevelView } from '../games/games-api';
 import { LEADERBOARD_URL } from '../leaderboard/leaderboard-api';
 import { PROGRESS_URL, StudentProgress } from '../rewards/rewards-api';
-import { DayActivity } from './models/dashboard.models';
 import { Translator } from '../../core/i18n/translator';
 import { StudentDashboard, formatDuration } from './student-dashboard';
 
@@ -200,27 +198,6 @@ describe('DailyMissions', () => {
     expect(el.querySelectorAll('.mission.done').length).toBe(2);
     expect(el.querySelector('.mission:not(.done) .title')?.textContent).toBe('Take a quiz');
     expect(el.querySelector('.mission .xp')?.textContent).toContain('+10 XP');
-  });
-});
-
-describe('WeeklyActivity', () => {
-  const days: DayActivity[] = [
-    { day: 'Mon', minutes: 0, isToday: false },
-    { day: 'Tue', minutes: 50, isToday: false },
-    { day: 'Wed', minutes: 25, isToday: true },
-  ];
-
-  @Component({ imports: [WeeklyActivity], template: `<ck-weekly-activity [days]="days" />` })
-  class Host {
-    readonly days = days;
-  }
-
-  it('scales bars to the busiest day and highlights today', async () => {
-    const { el } = await mount(Host);
-    const bars = Array.from(el.querySelectorAll<HTMLElement>('.bar')).map((b) => b.style.height);
-    expect(bars).toEqual(['6%', '100%', '50%']);
-    expect(el.querySelector('.col.today .day')?.textContent).toBe('Wed');
-    expect(el.querySelector('.total')?.textContent).toContain('75 min');
   });
 });
 

@@ -84,18 +84,6 @@ const ICONS: Readonly<Record<string, LucideIconInput>> = {
 };
 export const iconFor = (name: string): LucideIconInput => ICONS[name] ?? LucideMedal;
 
-export const TIER_LABEL: Record<AchievementTier, string> = { BRONZE: 'Bronze', SILVER: 'Silver', GOLD: 'Gold' };
-
-export const XP_SOURCE_LABEL: Record<XpSource, string> = {
-  LESSON: 'Lesson completed',
-  QUIZ_FIRST_TRY: 'First-try bonus',
-  MODULE: 'Module completed',
-  COURSE: 'Course completed',
-  MISSION: 'Daily mission',
-  ACHIEVEMENT: 'Achievement',
-  GAME: 'Robo Maze level',
-};
-
 @Injectable({ providedIn: 'root' })
 export class ProgressApi {
   private readonly http = inject(HttpClient);
