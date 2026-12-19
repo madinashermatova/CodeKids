@@ -1,11 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { Badge, CkTone } from '../../../shared/ui';
-import { ContentStatus, CourseLevel } from './content-api';
+import { ContentStatus, CourseLevel, CourseTrack } from './content-api';
 
 const STATUS: Record<ContentStatus, { label: string; tone: CkTone }> = {
   DRAFT: { label: 'Draft', tone: 'neutral' },
   PUBLISHED: { label: 'Published', tone: 'success' },
   ARCHIVED: { label: 'Archived', tone: 'reward' },
+};
+
+export const TRACK_LABEL: Record<CourseTrack, string> = {
+  HTML: 'HTML',
+  CSS: 'CSS',
+  JAVASCRIPT: 'JavaScript',
+  TYPESCRIPT: 'TypeScript',
+  GIT: 'Git',
+  GITHUB: 'GitHub',
+  COMPUTER_LITERACY: 'Computer basics',
 };
 
 export const LEVEL_LABEL: Record<CourseLevel, string> = {

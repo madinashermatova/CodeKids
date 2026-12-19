@@ -168,3 +168,24 @@ h3 {
   font-size: var(--ck-text-sm);
   font-weight: var(--ck-weight-semibold);
 }
+
+.motion-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ck-space-3);
+  cursor: pointer;
+
+  input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--ck-color-primary);
+    flex-shrink: 0;
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ck-space-1);
+  }
+}

@@ -27,8 +27,15 @@
   border-radius: inherit;
   background: var(--tone);
   transition: width var(--ck-duration-slow) var(--ck-ease-out);
+  // Fills in from the left when it appears.
+  animation: fill-in 900ms var(--ck-ease-out) 200ms both;
 }
 
 :host(.tone-primary) .fill {
   background: linear-gradient(90deg, var(--ck-color-primary), var(--ck-color-accent));
+}
+
+@keyframes fill-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }

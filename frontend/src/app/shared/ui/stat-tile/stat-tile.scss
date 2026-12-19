@@ -48,3 +48,15 @@
   font-size: var(--ck-text-xs);
   color: var(--ck-color-text-muted);
 }
+
+// The number pops in a moment after its tile arrives.
+.value {
+  display: inline-block;
+  transform-origin: left center;
+  animation: pop 520ms var(--ck-ease-spring) 320ms both;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}

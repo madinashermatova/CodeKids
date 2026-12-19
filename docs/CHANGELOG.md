@@ -817,3 +817,9 @@
 - Contrast check in the built app (dark): no text under 4.5:1 on dashboard, courses, games, leaderboard, rewards, profile.
 - Backend: `npm run db:seed:demo` creates `demo.admin` / `demo.student` (public sample passwords — repository is public, so the command refuses production and non-local databases). If the database already has its one SUPER_ADMIN, only the student is added.
 - Tests: frontend 196 pass; backend unit 152 pass; demo-seed and identity-seed e2e 9 pass.
+
+## 2026-12-19 — Phase 15 (code-studio look)
+- DB: migration `20261219100000_course_track` (enum `CourseTrack`, nullable `Course.track`). Applied to the `_test` database only; the dev database still needs `npx prisma migrate deploy` (PO).
+- Backend: `track` in admin course create/update/detail/list and student catalog/course; e2e test for set/validate/clear.
+- Frontend: `MotionService`, `TrackBadge`, `TrackStrip`; hero terminal greeting; animations; JetBrains Mono (self-hosted); profile "Animations" switch; admin course form "Track".
+- Tests: frontend 202 pass.

@@ -1,6 +1,17 @@
 <section class="hero" aria-labelledby="hero-title">
+  <!-- Decorative code symbols drift slowly in the background; hidden from assistive technology. -->
+  <ul class="symbols" aria-hidden="true">
+    <li>&lt;/&gt;</li>
+    <li>&#123; &#125;</li>
+    <li>=&gt;</li>
+    <li>#</li>
+    <li>git</li>
+    <li>;</li>
+  </ul>
+
   <div class="copy">
-    <h2 id="hero-title">{{ greeting() }}, {{ firstName() }}! 👋</h2>
+    <p class="prompt" aria-hidden="true"><span class="path">~/codekids</span> <span class="sigil">$</span> hello</p>
+    <h2 id="hero-title" class="typed" [style.--chars]="text().length">{{ text() }}</h2>
     <p class="sub">{{ message() }}</p>
   </div>
 

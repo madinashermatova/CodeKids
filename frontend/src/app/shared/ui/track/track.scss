@@ -1,0 +1,41 @@
+@use 'tones';
+
+@include tones.host-classes;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ck-space-2);
+  color: var(--ck-color-text);
+  font-family: var(--ck-font-display);
+  font-weight: var(--ck-weight-bold);
+  white-space: nowrap;
+}
+
+.chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 var(--ck-space-1);
+  border-radius: var(--ck-radius-control);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  font-family: var(--ck-font-mono);
+  font-size: var(--ck-text-xs);
+  font-weight: var(--ck-weight-bold);
+}
+
+:host(.size-sm) {
+  font-size: var(--ck-text-xs);
+
+  .chip {
+    min-width: 22px;
+    height: 22px;
+    font-size: 10px;
+  }
+}
+
+:host(.size-md) {
+  font-size: var(--ck-text-sm);
+}

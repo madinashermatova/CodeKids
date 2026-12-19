@@ -17,6 +17,8 @@ export class DashboardHero {
   /** Injected for testability; defaults to the current time. */
   readonly now = input<Date>(new Date());
 
+  protected readonly text = computed(() => `${this.greeting()}, ${this.firstName()}!`);
+
   protected readonly greeting = computed(() => {
     const h = this.now().getHours();
     if (h < 12) return this.i18n.t('dashboard.greeting.morning');

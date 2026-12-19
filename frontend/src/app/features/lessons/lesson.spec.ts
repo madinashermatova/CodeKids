@@ -43,6 +43,7 @@ const COURSE: CourseView = {
   title: 'HTML Basics',
   description: '',
   level: 'BEGINNER',
+  track: null,
   coverImageUrl: null,
   moduleCount: 1,
   lessonCount: 3,

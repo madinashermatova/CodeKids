@@ -1,4 +1,4 @@
-import type { ContentStatus, CourseLevel, VideoProvider } from '../../generated/prisma/enums';
+import type { ContentStatus, CourseLevel, CourseTrack, VideoProvider } from '../../generated/prisma/enums';
 import type { Playback } from '../../video/video-providers';
 
 // Response shapes of the admin content API (docs/API.md "Admin — content").
@@ -8,6 +8,7 @@ export interface CourseSummary {
   readonly slug: string;
   readonly title: string;
   readonly level: CourseLevel;
+  readonly track: CourseTrack | null;
   readonly status: ContentStatus;
   readonly sortOrder: number;
   readonly publishedAt: string | null;
@@ -51,6 +52,7 @@ export interface CourseDetail {
   readonly title: string;
   readonly description: string;
   readonly level: CourseLevel;
+  readonly track: CourseTrack | null;
   readonly coverImageUrl: string | null;
   readonly status: ContentStatus;
   readonly sortOrder: number;

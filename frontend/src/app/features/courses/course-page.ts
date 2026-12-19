@@ -6,14 +6,14 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideArrowLeft, LucideCircleAlert, LucideCircleCheck, LucideClock, LucideDynamicIcon, LucideLayers, LucideLock, LucideRefreshCw } from '@lucide/angular';
 import { Subscription, map } from 'rxjs';
 import { ApiError } from '../../core/api/api-error';
-import { Badge, Button, ProgressBar } from '../../shared/ui';
+import { Badge, Button, ProgressBar, TrackBadge } from '../../shared/ui';
 import { CourseCover } from './course-cover';
 import { CourseLesson, CourseView, LESSON_STATE, LearningApi, duration, levelKey } from './learning-api';
 
 /** Student → one course: prerequisites, modules and lesson states from GET /courses/:slug. */
 @Component({
   selector: 'ck-course-page',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TranslocoPipe],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TrackBadge, TranslocoPipe],
   templateUrl: './course-page.html',
   styleUrl: './course-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

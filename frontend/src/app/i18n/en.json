@@ -505,7 +505,11 @@
     "coursesCompleted": "Courses completed",
     "noCourses": "You have not started a course yet.",
     "findOne": "Find one to start",
-    "soon": "Avatar accessories are coming soon."
+    "soon": "Avatar accessories are coming soon.",
+    "animations": {
+      "title": "Animations",
+      "hint": "Moving effects on the home page. Turn off if your device feels slow."
+    }
   },
   "rewardsPage": {
     "loading": "Loading your rewards…",
@@ -680,5 +684,17 @@
   "theme": {
     "toDark": "Switch to dark mode",
     "toLight": "Switch to light mode"
+  },
+  "tracks": {
+    "title": "My tracks",
+    "none": "No track",
+    "HTML": "HTML",
+    "CSS": "CSS",
+    "JAVASCRIPT": "JavaScript",
+    "TYPESCRIPT": "TypeScript",
+    "GIT": "Git",
+    "GITHUB": "GitHub",
+    "COMPUTER_LITERACY": "Computer basics",
+    "progress": "Lessons done in this track: {{done}} of {{total}}"
   }
 }

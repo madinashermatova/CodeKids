@@ -21,6 +21,7 @@ const card = (over: Partial<CourseCard>): CourseCard => ({
   title: 'HTML Basics',
   description: 'Build your first web page.',
   level: 'BEGINNER',
+  track: null,
   coverImageUrl: null,
   moduleCount: 2,
   lessonCount: 4,

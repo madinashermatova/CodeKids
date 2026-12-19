@@ -70,7 +70,7 @@
   // glyphs fall back to Inter per-character. Both cover Uzbek Latin (U+02BB ʻ).
   --ck-font-display: 'Plus Jakarta Sans Variable', 'Inter Variable', system-ui, sans-serif;
   --ck-font-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --ck-font-mono: ui-monospace, 'Cascadia Code', 'Consolas', monospace;
+  --ck-font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', 'Consolas', monospace;
 
   // Type scale (1.2 minor third, 16px base)
   --ck-text-xs: 0.75rem; // 12

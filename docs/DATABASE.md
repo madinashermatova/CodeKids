@@ -66,7 +66,7 @@ Enums: `ContentStatus` (DRAFT|PUBLISHED|ARCHIVED) · `CourseLevel` (BEGINNER|INT
 · `VideoProvider` (MP4_URL|YOUTUBE) · `QuestionType` (SINGLE_CHOICE|MULTIPLE_CHOICE|TRUE_FALSE|
 CODE_READING|OUTPUT_PREDICTION|LOGIC).
 
-**Course** — `id, slug (citext, unique), title, description, level, coverImageUrl?, status,
+**Course** — `id, slug (citext, unique), title, description, level, track? (enum `CourseTrack`: HTML, CSS, JAVASCRIPT, TYPESCRIPT, GIT, GITHUB, COMPUTER_LITERACY; optional, since migration `20261219100000_course_track`), coverImageUrl?, status,
 sortOrder, publishedAt?`. Slug `^[a-z0-9]+(-[a-z0-9]+)*$`, 2–60 chars. PUBLISHED ⇒ `publishedAt`
 set. Cover image https only.
 **CoursePrerequisite** — PK `(courseId, prerequisiteId)`; check `courseId <> prerequisiteId`;

@@ -24,6 +24,7 @@ const card = (over: Partial<CourseCard>): CourseCard => ({
   title: 'HTML Basics',
   description: '',
   level: 'BEGINNER',
+  track: null,
   coverImageUrl: null,
   moduleCount: 1,
   lessonCount: 4,
@@ -69,8 +70,9 @@ describe('Student profile page', () => {
     expect(el.querySelector('.stats')?.textContent).toContain('No quiz attempts yet');
     const courses = [...el.querySelectorAll('.courses li a')].map((a) => a.textContent);
     expect(courses).toEqual(['HTML Basics']);
-    // No editable name or password fields (P4-6).
-    expect(el.querySelector('input')).toBeNull();
+    // No editable name or password fields (P4-6). The only input is the animations switch (Phase 15).
+    expect(el.querySelector('input:not([role="switch"])')).toBeNull();
+    expect(el.querySelectorAll('input').length).toBe(1);
   });
 
   it('saves the chosen avatar on the server and updates the identity', async () => {

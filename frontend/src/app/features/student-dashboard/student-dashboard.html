@@ -21,6 +21,8 @@
         </ck-card>
       }
 
+      <ck-track-strip [courses]="catalog()" />
+
       <section class="stats" [attr.aria-label]="'dashboard.stats.label' | transloco">
         <ck-stat-tile [icon]="icons.lessons" [label]="'dashboard.stats.lessonsCompleted' | transloco" [value]="d.stats.lessonsCompleted" />
         <ck-stat-tile [icon]="icons.videos" [label]="'dashboard.stats.videosWatched' | transloco" [value]="d.stats.videosWatched" tone="info" />

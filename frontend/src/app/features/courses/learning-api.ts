@@ -11,10 +11,11 @@ import {
   LucideLock,
   LucideRotateCcw,
 } from '@lucide/angular';
-import { CkTone } from '../../shared/ui';
+import { CkTone, CkTrack } from '../../shared/ui';
 
 // Shapes of the student learning API (docs/API.md "Student — learning").
 export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+export type { CkTrack } from '../../shared/ui';
 export type LessonState = 'LOCKED' | 'AVAILABLE' | 'VIDEO_IN_PROGRESS' | 'VIDEO_WATCHED' | 'QUIZ_LOCKED' | 'COMPLETED';
 
 export interface Prerequisite {
@@ -30,6 +31,7 @@ export interface CourseCard {
   readonly title: string;
   readonly description: string;
   readonly level: CourseLevel;
+  readonly track: CkTrack | null;
   readonly coverImageUrl: string | null;
   readonly moduleCount: number;
   readonly lessonCount: number;

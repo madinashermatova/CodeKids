@@ -287,7 +287,12 @@ Approved 2026-12-18: **A** dark/light theme · **B** permanent demo logins. **C*
 - ✅ 14.1 `ThemeService` (follows the device until a choice is made; stored in `localStorage` `ck.theme`; `data-theme` on `<html>`), `ThemeToggle` button in the student bar, admin bar and sign-in page; Blockly editor re-themed on switch
 - ✅ 14.2 Dark semantic tokens in `_tokens.scss`; new tokens `--ck-color-brand`, `--ck-color-heading`, `--ck-color-primary-tint`; tints mix with the surface; hard-coded palette uses replaced
 - ✅ 14.3 `npm run db:seed:demo` (`demo.admin`, `demo.student`); refuses `NODE_ENV=production` and any database not on this machine; never changes existing accounts
-- ⬜ 14.4 C — code-studio look (waits for PO approval)
+- ✅ 14.4 Phase 15 approved 2026-12-19 (P15-1 track field with migration · P15-2 JetBrains Mono self-hosted · P15-3 animation switch in the profile · P15-4 staged order)
+- ✅ 15.1 Motion base: `MotionService` + profile switch (`data-motion="off"`), JetBrains Mono (`@fontsource-variable/jetbrains-mono`, self-hosted), cards fly in, progress bars fill in, stat numbers pop
+- ✅ 15.2 Terminal greeting in the hero (typed line, blinking caret, drifting code symbols)
+- ✅ 15.3 `Course.track` (migration, admin form, API, catalog/course badges) and dashboard "My tracks" strip from the real catalog; original `</>`, `{ }`, `JS`, `TS` chips, no brand logos
+- ✅ 15.4 "Commit" pulse on a passing quiz ring
+- ⬜ 15.5 Activity heatmap — needs a real per-day activity API (not built; nothing is faked). Course track is empty for existing courses: the admin sets it.
 
 ## Phase 13 — Real deployment 🔄 (paused by the PO: "not now")
 Decisions (approved 2026-12-18): P13-1 one Linux VPS (provider by the PO) · P13-2 Caddy recommended, Nginx alternative ·

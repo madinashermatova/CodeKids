@@ -119,6 +119,17 @@ enum ContentStatus {
   ARCHIVED
 }
 
+/// Learning track a course belongs to (shown as a badge). Optional: a course may have none.
+enum CourseTrack {
+  HTML
+  CSS
+  JAVASCRIPT
+  TYPESCRIPT
+  GIT
+  GITHUB
+  COMPUTER_LITERACY
+}
+
 enum CourseLevel {
   BEGINNER
   INTERMEDIATE
@@ -149,6 +160,7 @@ model Course {
   title         String        @db.VarChar(120)
   description   String        @default("") @db.VarChar(2000)
   level         CourseLevel   @default(BEGINNER)
+  track         CourseTrack?
   coverImageUrl String?       @db.VarChar(500)
   status        ContentStatus @default(DRAFT)
   /// Position in the catalogue (ascending).

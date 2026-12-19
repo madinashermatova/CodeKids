@@ -16,7 +16,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { CourseLevel, VideoProvider } from '../../../generated/prisma/enums';
+import { CourseLevel, CourseTrack, VideoProvider } from '../../../generated/prisma/enums';
 
 // Limits mirror the CHECK constraints of migration 20261214063000_content (docs/DATABASE.md).
 
@@ -24,6 +24,7 @@ import { CourseLevel, VideoProvider } from '../../../generated/prisma/enums';
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const HTTPS_URL = /^https:\/\/[^\s]+$/;
 const LEVELS = Object.values(CourseLevel);
+const TRACKS = Object.values(CourseTrack);
 
 const oneLine = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value);
 /** Multi-line text: trim ends and normalise line breaks, keep paragraphs. */
@@ -61,6 +62,10 @@ export class CreateCourseDto extends TitleAndDescription {
   level?: CourseLevel;
 
   @IsOptional()
+  @IsIn(TRACKS)
+  track?: CourseTrack;
+
+  @IsOptional()
   @Transform(oneLine)
   @IsString()
   @MaxLength(500)
@@ -94,6 +99,11 @@ export class UpdateCourseDto {
   @IsOptional()
   @IsIn(LEVELS)
   level?: CourseLevel;
+
+  /** null clears the track. */
+  @ValidateIf((_o, v) => v !== null && v !== undefined)
+  @IsIn(TRACKS)
+  track?: CourseTrack | null;
 
   @ValidateIf((_o, v) => v !== null && v !== undefined)
   @Transform(oneLine)

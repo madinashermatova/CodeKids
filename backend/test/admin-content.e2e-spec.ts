@@ -112,6 +112,16 @@ describe('Admin — content (e2e, test database)', () => {
       expect(taken.body.error).toMatchObject({ code: 'SLUG_TAKEN', details: [{ field: 'slug', issue: 'is already taken' }] });
     });
 
+    it('stores an optional learning track, validates it and lets the admin clear it', async () => {
+      const c = await course('git-basics', { track: 'GIT' });
+      expect(c.track).toBe('GIT');
+      expect((await course('no-track')).track).toBeNull();
+      await post('/courses', { slug: 'bad-track', title: 'Bad', track: 'COBOL' }).expect(400);
+      expect((await patch(`/courses/${c.id}`, { track: 'GITHUB' }).expect(200)).body.data.track).toBe('GITHUB');
+      expect((await patch(`/courses/${c.id}`, { track: null }).expect(200)).body.data.track).toBeNull();
+      expect((await get('/courses').expect(200)).body.data.map((x: { track: string | null }) => x.track)).toEqual([null, null]);
+    });
+
     it('updates only what changed and audits field names', async () => {
       const c = await course('web-basics', { coverImageUrl: 'https://cdn.example.org/web.png' });
       const updated = (await patch(`/courses/${c.id}`, { title: 'Web basics', coverImageUrl: null, level: 'BEGINNER' }).expect(200)).body.data;

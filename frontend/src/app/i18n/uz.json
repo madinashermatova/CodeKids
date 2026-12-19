@@ -505,7 +505,11 @@
     "coursesCompleted": "Tugatilgan kurslar",
     "noCourses": "Siz hali birorta kursni boshlamadingiz.",
     "findOne": "Boshlash uchun kurs toping",
-    "soon": "Avatar aksessuarlari tez orada paydo boʻladi."
+    "soon": "Avatar aksessuarlari tez orada paydo boʻladi.",
+    "animations": {
+      "title": "Animatsiyalar",
+      "hint": "Bosh sahifadagi harakatlanuvchi effektlar. Qurilma sekin ishlasa, oʻchirib qoʻying."
+    }
   },
   "rewardsPage": {
     "loading": "Mukofotlaringiz yuklanmoqda…",
@@ -680,5 +684,17 @@
   "theme": {
     "toDark": "Qorongʻi rejimga oʻtish",
     "toLight": "Yorugʻ rejimga oʻtish"
+  },
+  "tracks": {
+    "title": "Mening yoʻnalishlarim",
+    "none": "Yoʻnalishsiz",
+    "HTML": "HTML",
+    "CSS": "CSS",
+    "JAVASCRIPT": "JavaScript",
+    "TYPESCRIPT": "TypeScript",
+    "GIT": "Git",
+    "GITHUB": "GitHub",
+    "COMPUTER_LITERACY": "Kompyuter savodxonligi",
+    "progress": "Bu yoʻnalishda tugatilgan darslar: {{done}} / {{total}}"
   }
 }

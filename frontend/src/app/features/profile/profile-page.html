@@ -34,6 +34,16 @@
     }
   </ck-card>
 
+  <ck-card padding="lg" class="motion">
+    <label class="motion-row">
+      <input type="checkbox" role="switch" [checked]="motion.enabled()" (change)="motion.set($any($event.target).checked)" />
+      <span>
+        <strong>{{ 'profile.animations.title' | transloco }}</strong>
+        <span class="ck-muted">{{ 'profile.animations.hint' | transloco }}</span>
+      </span>
+    </label>
+  </ck-card>
+
   <ck-card padding="lg">
     <h3 id="avatar-title">{{ 'profile.chooseAvatar' | transloco }}</h3>
     <div class="avatars" role="radiogroup" aria-labelledby="avatar-title">

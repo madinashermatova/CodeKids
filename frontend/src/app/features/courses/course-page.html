@@ -16,6 +16,7 @@
     <ck-course-cover class="cover" [url]="c.coverImageUrl" />
     <div class="intro">
       <div class="badges">
+        @if (c.track) { <ck-track-badge [track]="c.track" size="sm" /> }
         <ck-badge tone="info">{{ levelKey(c.level) | transloco }}</ck-badge>
         @if (c.completed) { <ck-badge tone="success"><svg [lucideIcon]="icons.done" [size]="14" aria-hidden="true" /> {{ 'courses.completed' | transloco }}</ck-badge> }
         @else if (c.locked) { <ck-badge tone="neutral"><svg [lucideIcon]="icons.lock" [size]="14" aria-hidden="true" /> {{ 'courses.locked' | transloco }}</ck-badge> }

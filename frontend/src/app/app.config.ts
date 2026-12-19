@@ -1,3 +1,4 @@
+import { MotionService } from './core/theme/motion.service';
 import { ThemeService } from './core/theme/theme.service';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
@@ -41,6 +42,7 @@ export const appConfig: ApplicationConfig = {
       const language = inject(LanguageService);
       language.init();
       inject(ThemeService).init();
+      inject(MotionService).init();
       await firstValueFrom(inject(TranslocoService).load(language.current()));
     }),
     // Restore the session from the refresh cookie before the first route is resolved.

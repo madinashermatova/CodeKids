@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { AppException, ErrorDetail } from '../common/app-exception';
 import { PrismaService } from '../database/prisma.service';
-import type { CourseLevel, LessonProgressStatus } from '../generated/prisma/enums';
+import type { CourseLevel, CourseTrack, LessonProgressStatus } from '../generated/prisma/enums';
 import type { Playback } from '../video/video-providers';
 import { VideoProviders } from '../video/video-providers';
 import { LessonState, courseCompleted, lessonStates } from './lock-rules';
@@ -22,6 +22,7 @@ export interface CourseCard {
   readonly title: string;
   readonly description: string;
   readonly level: CourseLevel;
+  readonly track: CourseTrack | null;
   readonly coverImageUrl: string | null;
   readonly moduleCount: number;
   readonly lessonCount: number;
@@ -155,6 +156,7 @@ const COURSE_SELECT = {
   title: true,
   description: true,
   level: true,
+  track: true,
   coverImageUrl: true,
   prerequisites: { select: { prerequisite: { select: { id: true, slug: true, title: true, status: true } } } },
   modules: {
@@ -175,6 +177,7 @@ type CourseRow = {
   title: string;
   description: string;
   level: CourseLevel;
+  track: CourseTrack | null;
   coverImageUrl: string | null;
   prerequisites: { prerequisite: { id: string; slug: string; title: string; status: string } }[];
   modules: { id: string; title: string; description: string; lessons: { id: string; title: string; estimatedMinutes: number }[] }[];
@@ -418,6 +421,7 @@ export class LearningService {
       title: c.title,
       description: c.description,
       level: c.level,
+      track: c.track,
       coverImageUrl: c.coverImageUrl,
       moduleCount: c.modules.filter((m) => m.lessons.length > 0).length,
       lessonCount: lessons.length,

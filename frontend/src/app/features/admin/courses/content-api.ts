@@ -6,6 +6,7 @@ import { API_BASE, ApiResponse } from '../../../core/api/api';
 // Shapes of /api/v1/admin content endpoints (docs/API.md "Admin — content").
 export type ContentStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
+export type CourseTrack = 'HTML' | 'CSS' | 'JAVASCRIPT' | 'TYPESCRIPT' | 'GIT' | 'GITHUB' | 'COMPUTER_LITERACY';
 export type VideoProvider = 'MP4_URL' | 'YOUTUBE';
 
 export interface CourseSummary {
@@ -55,6 +56,7 @@ export interface CourseDetail {
   readonly title: string;
   readonly description: string;
   readonly level: CourseLevel;
+  readonly track: CourseTrack | null;
   readonly coverImageUrl: string | null;
   readonly status: ContentStatus;
   readonly sortOrder: number;
@@ -105,6 +107,7 @@ export interface CourseInput {
   readonly title: string;
   readonly description: string;
   readonly level: CourseLevel;
+  readonly track: CourseTrack | null;
   readonly coverImageUrl: string | null;
 }
 

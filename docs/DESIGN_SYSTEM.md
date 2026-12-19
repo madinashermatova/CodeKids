@@ -64,6 +64,8 @@ h1 34/800 · h2 28/700 · h3 22/700 · h4 18/600. Numbers use `.ck-num` (tabular
 
 ## Motion
 
+**Phase 15 animations** are CSS-only (`transform`/`opacity`/`clip-path`), one-shot, no flashing. They stop under the device's reduce-motion setting and under `:root[data-motion='off']` (profile switch, `MotionService`). `--ck-font-mono` = JetBrains Mono (self-hosted) for terminal-style text and track chips. Track chips use original glyphs (`</>`, `{ }`, `JS`, `TS`, Lucide icons), never brand logos.
+
 150 / 200 / 250ms (`--ck-duration-fast/base/slow`), `--ck-ease-out` for UI, `--ck-ease-spring`
 only for reward moments (XP pop, badge unlock). `prefers-reduced-motion: reduce` sets all
 durations to 0 globally and shortens CSS animations to one near-instant run. JS-driven motion

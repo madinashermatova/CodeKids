@@ -1,4 +1,5 @@
 import { TranslocoPipe } from '@jsverse/transloco';
+import { MotionService } from '../../core/theme/motion.service';
 import { Translator } from '../../core/i18n/translator';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -41,6 +42,7 @@ export class ProfilePage {
   private readonly dashboardApi = inject(DashboardApi);
   private readonly progressApi = inject(ProgressApi);
   private readonly learning = inject(LearningApi);
+  protected readonly motion = inject(MotionService);
 
   protected readonly themes = CK_AVATAR_THEMES;
   protected readonly icons = {

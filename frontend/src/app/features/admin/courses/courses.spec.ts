@@ -30,7 +30,7 @@ const summary = (id: string, title: string, sortOrder: number, status: CourseSum
   id, slug: title.toLowerCase().replace(/ /g, '-'), title, level: 'BEGINNER', status, sortOrder, publishedAt: null, moduleCount: 0, lessonCount: 0, updatedAt: T,
 });
 const COURSE: CourseDetail = {
-  id: C1, slug: 'web-basics', title: 'Web basics', description: '', level: 'BEGINNER', coverImageUrl: null, status: 'DRAFT', sortOrder: 0,
+  id: C1, slug: 'web-basics', title: 'Web basics', description: '', level: 'BEGINNER', track: null, coverImageUrl: null, status: 'DRAFT', sortOrder: 0,
   publishedAt: null, createdAt: T, updatedAt: T, prerequisites: [], requiredBy: [],
   modules: [
     { id: M1, courseId: C1, title: 'HTML', description: '', status: 'DRAFT', sortOrder: 0,
@@ -114,7 +114,7 @@ describe('Admin courses', () => {
     expect((document.querySelector('#cf-slug') as HTMLInputElement).value).toBe('web-basics-html-css');
     button('Create course').click();
     const req = http.expectOne({ method: 'POST', url: CONTENT_URLS.courses });
-    expect(req.request.body).toEqual({ title: 'Web Basics: HTML & CSS', slug: 'web-basics-html-css', level: 'BEGINNER', description: '' });
+    expect(req.request.body).toEqual({ title: 'Web Basics: HTML & CSS', slug: 'web-basics-html-css', level: 'BEGINNER', track: null, description: '' });
     req.flush({ data: { ...COURSE, id: C2 } });
     await settle();
     expect(TestBed.inject(Router).url).toBe(`/admin/courses/${C2}`);

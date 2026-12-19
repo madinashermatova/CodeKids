@@ -16,6 +16,7 @@ const DETAIL_SELECT = {
   title: true,
   description: true,
   level: true,
+  track: true,
   coverImageUrl: true,
   status: true,
   sortOrder: true,
@@ -41,6 +42,7 @@ function toDetail(c: DetailRow): CourseDetail {
     title: c.title,
     description: c.description,
     level: c.level,
+    track: c.track,
     coverImageUrl: c.coverImageUrl,
     status: c.status,
     sortOrder: c.sortOrder,
@@ -70,6 +72,7 @@ export class AdminCoursesService {
         slug: true,
         title: true,
         level: true,
+        track: true,
         status: true,
         sortOrder: true,
         publishedAt: true,
@@ -83,6 +86,7 @@ export class AdminCoursesService {
       slug: c.slug,
       title: c.title,
       level: c.level,
+      track: c.track,
       status: c.status,
       sortOrder: c.sortOrder,
       publishedAt: c.publishedAt?.toISOString() ?? null,
@@ -110,6 +114,7 @@ export class AdminCoursesService {
             title: dto.title,
             description: dto.description ?? '',
             level: dto.level,
+            track: dto.track,
             coverImageUrl: dto.coverImageUrl,
             sortOrder: (last._max.sortOrder ?? -1) + 1,
           },
@@ -136,7 +141,7 @@ export class AdminCoursesService {
           data.slug = dto.slug;
           changed.push('slug');
         }
-        for (const field of ['title', 'description', 'level', 'coverImageUrl'] as const) {
+        for (const field of ['title', 'description', 'level', 'track', 'coverImageUrl'] as const) {
           if (dto[field] !== undefined && dto[field] !== current[field]) {
             (data as Record<string, unknown>)[field] = dto[field];
             changed.push(field);

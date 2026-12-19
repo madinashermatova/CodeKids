@@ -34,7 +34,21 @@
 
 h2 {
   color: inherit;
+  font-family: var(--ck-font-mono);
+  font-weight: var(--ck-weight-bold);
   font-size: var(--ck-text-2xl);
+  // Typed in once, character by character; the blinking caret follows the end of the text.
+  animation: type calc(var(--chars) * 45ms) steps(var(--chars), end) 250ms both;
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 0.55ch;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    background: var(--ck-color-reward);
+    animation: blink 1s steps(1) infinite;
+  }
 
   @include bp.up(md) {
     font-size: var(--ck-text-3xl);
@@ -53,4 +67,65 @@ h2 {
   @include bp.up(sm) {
     display: block;
   }
+}
+
+.prompt {
+  font-family: var(--ck-font-mono);
+  font-size: var(--ck-text-sm);
+  opacity: 0.8;
+}
+
+.path {
+  margin-right: 0.5ch;
+  color: var(--ck-color-reward);
+}
+
+.sigil {
+  margin-right: 0.5ch;
+  color: var(--ck-green-500);
+}
+
+.symbols {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+
+  li {
+    position: absolute;
+    font-family: var(--ck-font-mono);
+    font-size: var(--ck-text-lg);
+    font-weight: var(--ck-weight-bold);
+    color: color-mix(in srgb, var(--ck-white) 22%, transparent);
+    animation: drift 9s ease-in-out infinite;
+    animation-delay: calc(var(--i) * -1.5s);
+  }
+
+  li:nth-child(1) { --i: 0; top: 12%; left: 56%; }
+  li:nth-child(2) { --i: 1; top: 70%; left: 60%; }
+  li:nth-child(3) { --i: 2; top: 24%; left: 76%; }
+  li:nth-child(4) { --i: 3; top: 78%; left: 70%; }
+  li:nth-child(5) { --i: 4; top: 10%; left: 90%; }
+  li:nth-child(6) { --i: 5; top: 82%; left: 92%; }
+}
+
+.copy,
+.art {
+  position: relative;
+}
+
+@keyframes type {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 -2px 0 0); }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@keyframes drift {
+  0%, 100% { transform: translateY(0) rotate(-4deg); opacity: 0.6; }
+  50% { transform: translateY(-14px) rotate(4deg); opacity: 1; }
 }

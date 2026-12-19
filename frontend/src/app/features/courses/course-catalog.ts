@@ -5,14 +5,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LucideCircleAlert, LucideCircleCheck, LucideClock, LucideDynamicIcon, LucideLayers, LucideLock, LucideRefreshCw } from '@lucide/angular';
 import { Subscription, map } from 'rxjs';
-import { Badge, Button, ProgressBar } from '../../shared/ui';
+import { Badge, Button, ProgressBar, TrackBadge } from '../../shared/ui';
 import { CourseCover } from './course-cover';
 import { CourseCard, LearningApi, duration, levelKey } from './learning-api';
 
 /** Student → My Courses: every published course (P4-1), with a "Started" filter in the URL. */
 @Component({
   selector: 'ck-course-catalog',
-  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TranslocoPipe],
+  imports: [RouterLink, LucideDynamicIcon, Badge, Button, ProgressBar, CourseCover, TrackBadge, TranslocoPipe],
   templateUrl: './course-catalog.html',
   styleUrl: './course-catalog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

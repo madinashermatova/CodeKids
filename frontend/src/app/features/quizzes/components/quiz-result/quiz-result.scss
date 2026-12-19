@@ -156,3 +156,34 @@
   gap: var(--ck-space-3);
   margin-top: var(--ck-space-2);
 }
+
+// Passing: the ring "commits" — two soft pulses spread out once from the score ring.
+.pass .ring {
+  position: relative;
+  animation: commit-pop 600ms var(--ck-ease-spring) both;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    opacity: 0;
+    animation: commit-pulse 1100ms var(--ck-ease-out) 350ms 1 both;
+  }
+
+  &::after {
+    animation-delay: 650ms;
+  }
+}
+
+@keyframes commit-pop {
+  from { transform: scale(0.7); }
+  to { transform: none; }
+}
+
+@keyframes commit-pulse {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.7); }
+}
