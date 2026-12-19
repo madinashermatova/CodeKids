@@ -812,3 +812,8 @@
 - Fixed `deploy/nginx-codekids.conf` (`http2 on;` unsupported by Nginx 1.24), `deploy/Caddyfile` (HSTS now off until the first real HTTPS check), `docs/DEPLOYMENT.md` (hex DB password, Caddy recommended, status).
 - Shell scripts pass `bash -n`. Nginx, Caddy and systemd could not be run here (not installed on this PC).
 
+## 2026-12-18 — Phase 14 (dark/light theme, demo accounts)
+- Frontend: `core/theme/` (`ThemeService`, `ThemeToggle`); dark tokens under `:root[data-theme='dark']`; the device setting is the default, a choice is remembered per device. Blockly re-themes live.
+- Contrast check in the built app (dark): no text under 4.5:1 on dashboard, courses, games, leaderboard, rewards, profile.
+- Backend: `npm run db:seed:demo` creates `demo.admin` / `demo.student` (public sample passwords — repository is public, so the command refuses production and non-local databases). If the database already has its one SUPER_ADMIN, only the student is added.
+- Tests: frontend 196 pass; backend unit 152 pass; demo-seed and identity-seed e2e 9 pass.

@@ -30,6 +30,7 @@ npm install            # installs all workspaces
 cp backend/.env.example backend/.env   # then edit; never commit .env
 npm run prisma:migrate --workspace backend   # create/update the local database schema
 npm run db:seed --workspace backend          # create the SUPER_ADMIN (SEED_* values in backend/.env; passwords ≥ 12 characters)
+npm run db:seed:demo --workspace backend     # LOCAL DEV ONLY: demo.admin / Demo-Admin-2026! and demo.student / Demo-Student-2026 (public passwords; refused in production or on a non-local database; admin only if no SUPER_ADMIN exists yet)
 # then sign in at http://localhost:4200/login with the SEED_* username/password
 npm run xp:backfill --workspace backend        # Phase 6 one-off XP backfill: dry run; add -- --apply to write
 

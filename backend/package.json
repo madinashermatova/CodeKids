@@ -16,6 +16,7 @@
     "prisma:deploy": "prisma migrate deploy",
     "prisma:status": "prisma migrate status",
     "db:seed": "tsc -p tsconfig.build.json --outDir dist-seed && node dist-seed/scripts/seed.js",
+    "db:seed:demo": "tsc -p tsconfig.build.json --outDir dist-seed && node dist-seed/scripts/seed-demo.js",
     "xp:backfill": "tsc -p tsconfig.build.json --outDir dist-seed && node dist-seed/scripts/backfill-xp.js"
   },
   "devDependencies": {

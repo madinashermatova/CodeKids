@@ -8,6 +8,8 @@ Source of truth: `frontend/src/styles/_tokens.scss`. Components use `var(--ck-â€
 
 ## Colour
 
+**Themes (Phase 14).** Light is the default token set; dark overrides only the semantic tokens under `:root[data-theme='dark']`. `ThemeService` sets the attribute (device setting until the child chooses; choice kept in `localStorage` `ck.theme`). Use semantic tokens in components, never a palette token for text or surfaces. `--ck-color-heading` = headings and brand name; `--ck-color-brand` = fixed blue for gradients that carry white text; `--ck-color-primary-tint` = a stronger primary wash; `--ck-color-text-inverse` stays white.
+
 | Token | Value | Use |
 |---|---|---|
 | `--ck-color-primary` | `#2563EB` | Primary actions, active nav, progress |

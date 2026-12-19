@@ -282,7 +282,14 @@ P12-3 browser check of Robo Maze levels · P12-4 translation review sheet for na
 - ✅ 12.4 `docs/I18N_REVIEW.md` (key / en / uz / ru table) for native-speaker review
 - ✅ 12.5 Final run and report (open: level 10–12 hand play, native review of uz/ru)
 
-## Phase 13 — Real deployment 🔄
+## Phase 14 — Dark/light theme & demo accounts ✅ A+B done (C pending approval)
+Approved 2026-12-18: **A** dark/light theme · **B** permanent demo logins. **C** (code-studio look, tracks, animation catalogue, mono font, course "track" field) is NOT approved yet and needs its own plan.
+- ✅ 14.1 `ThemeService` (follows the device until a choice is made; stored in `localStorage` `ck.theme`; `data-theme` on `<html>`), `ThemeToggle` button in the student bar, admin bar and sign-in page; Blockly editor re-themed on switch
+- ✅ 14.2 Dark semantic tokens in `_tokens.scss`; new tokens `--ck-color-brand`, `--ck-color-heading`, `--ck-color-primary-tint`; tints mix with the surface; hard-coded palette uses replaced
+- ✅ 14.3 `npm run db:seed:demo` (`demo.admin`, `demo.student`); refuses `NODE_ENV=production` and any database not on this machine; never changes existing accounts
+- ⬜ 14.4 C — code-studio look (waits for PO approval)
+
+## Phase 13 — Real deployment 🔄 (paused by the PO: "not now")
 Decisions (approved 2026-12-18): P13-1 one Linux VPS (provider by the PO) · P13-2 Caddy recommended, Nginx alternative ·
 P13-3 one domain/subdomain, API and frontend on one origin · P13-4 daily `pg_dump`, 14 days, stored off-server (PO decides where) ·
 P13-5 CSP enforcing and HSTS only after the first real HTTPS check, with PO consent · P13-6 empty production database,

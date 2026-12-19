@@ -12,6 +12,7 @@ import {
 } from '@lucide/angular';
 import { AuthService, homeFor, safeReturnUrl } from '../../../core/auth';
 import { LanguageSwitcher } from '../../../core/i18n';
+import { ThemeToggle } from '../../../core/theme';
 import { Mascot } from '../../../shared/illustrations/mascot/mascot';
 import { Button } from '../../../shared/ui';
 import { loginErrorKey } from './login-messages';
@@ -19,7 +20,7 @@ import { loginErrorKey } from './login-messages';
 /** Sign-in for students and the admin (username + password; accounts are created by the admin). */
 @Component({
   selector: 'ck-login-page',
-  imports: [ReactiveFormsModule, LucideDynamicIcon, Button, Mascot, LanguageSwitcher, TranslocoPipe],
+  imports: [ReactiveFormsModule, LucideDynamicIcon, Button, Mascot, LanguageSwitcher, ThemeToggle, TranslocoPipe],
   templateUrl: './login-page.html',
   styleUrl: './login-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

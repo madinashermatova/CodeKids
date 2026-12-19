@@ -69,7 +69,7 @@ async function seedAdmin(
   return 'created';
 }
 
-async function seedDemoStudent(
+export async function seedDemoStudent(
   db: Prisma.TransactionClient,
   demo: NonNullable<SeedConfig['demoStudent']>,
   hasher: PasswordHasher,

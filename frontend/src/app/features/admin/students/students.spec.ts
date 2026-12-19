@@ -1,3 +1,4 @@
+import { provideTestTransloco } from '../../../core/i18n/testing';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -39,6 +40,7 @@ describe('Admin students', () => {
         provideRouter(routes),
         provideHttpClient(withInterceptors([authInterceptor, apiErrorInterceptor])),
         provideHttpClientTesting(),
+        provideTestTransloco(), // the global one is dropped by resetTestingModule()
       ],
     });
     const http = TestBed.inject(HttpTestingController);

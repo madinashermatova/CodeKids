@@ -16,7 +16,7 @@
   background:
     radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--ck-white) 18%, transparent), transparent 40%),
     radial-gradient(circle at 10% 110%, color-mix(in srgb, var(--ck-color-info) 45%, transparent), transparent 45%),
-    linear-gradient(135deg, var(--ck-color-ink), var(--ck-color-primary));
+    linear-gradient(135deg, var(--ck-color-ink), var(--ck-color-brand));
   box-shadow: var(--ck-shadow-lg);
 
   @include bp.up(md) {

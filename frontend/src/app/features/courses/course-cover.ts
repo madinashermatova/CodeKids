@@ -18,7 +18,7 @@ import { LucideBookOpen, LucideDynamicIcon } from '@lucide/angular';
       place-items: center;
       aspect-ratio: 16 / 7;
       overflow: hidden;
-      background: linear-gradient(135deg, var(--ck-color-primary), var(--ck-color-accent));
+      background: linear-gradient(135deg, var(--ck-color-brand), var(--ck-blue-400));
       color: var(--ck-color-text-inverse);
     }
     img {

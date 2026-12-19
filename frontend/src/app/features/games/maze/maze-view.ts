@@ -51,7 +51,7 @@ const ROTATE: Record<Frame['dir'], number> = { N: 0, E: 90, S: 180, W: 270 };
       background: var(--ck-color-surface);
       color: var(--ck-color-success);
     }
-    .wall { background: var(--ck-slate-300); border-color: var(--ck-slate-300); }
+    .wall { background: var(--ck-color-border-strong); border-color: var(--ck-color-border-strong); }
     .start { background: color-mix(in srgb, var(--ck-color-primary) 10%, var(--ck-color-surface)); }
     .goal { background: color-mix(in srgb, var(--ck-color-success) 16%, var(--ck-color-surface)); }
     .robo {

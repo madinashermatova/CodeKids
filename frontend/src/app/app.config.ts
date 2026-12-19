@@ -1,3 +1,4 @@
+import { ThemeService } from './core/theme/theme.service';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   ApplicationConfig,
@@ -39,6 +40,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(async () => {
       const language = inject(LanguageService);
       language.init();
+      inject(ThemeService).init();
       await firstValueFrom(inject(TranslocoService).load(language.current()));
     }),
     // Restore the session from the refresh cookie before the first route is resolved.

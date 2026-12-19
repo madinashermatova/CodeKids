@@ -56,7 +56,7 @@
   width: 36px;
   height: 36px;
   border-radius: var(--ck-radius-control);
-  background: linear-gradient(145deg, var(--ck-color-accent), var(--ck-color-primary));
+  background: linear-gradient(145deg, var(--ck-blue-400), var(--ck-color-brand));
   color: var(--ck-color-primary-contrast);
   box-shadow: var(--ck-shadow-primary);
 }
@@ -65,7 +65,7 @@
   font-family: var(--ck-font-display);
   font-weight: var(--ck-weight-extrabold);
   font-size: var(--ck-text-lg);
-  color: var(--ck-color-ink);
+  color: var(--ck-color-heading);
 
   span {
     color: var(--ck-color-primary);

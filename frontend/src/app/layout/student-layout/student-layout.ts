@@ -1,5 +1,6 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageSwitcher } from '../../core/i18n';
+import { ThemeToggle } from '../../core/theme';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -30,7 +31,7 @@ import { STUDENT_NAV } from './student-nav';
 /** Student app shell: sidebar (≥1024px), top bar, drawer + bottom tab bar (<1024px). */
 @Component({
   selector: 'ck-student-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, Avatar, StudentSidebar, LanguageSwitcher, TranslocoPipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, Avatar, StudentSidebar, LanguageSwitcher, ThemeToggle, TranslocoPipe],
   templateUrl: './student-layout.html',
   styleUrl: './student-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

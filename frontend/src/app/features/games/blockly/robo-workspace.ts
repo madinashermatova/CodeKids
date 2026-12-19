@@ -1,4 +1,5 @@
-import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject, input, output, viewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, ElementRef, OnDestroy, inject, input, output, viewChild, effect, untracked } from '@angular/core';
+import { ThemeService } from '../../../core/theme/theme.service';
 import * as Blockly from 'blockly/core';
 import { Translator } from '../../../core/i18n/translator';
 import { LanguageService } from '../../../core/i18n/language.service';
@@ -29,6 +30,15 @@ export class RoboWorkspace implements AfterViewInit, OnDestroy {
 
   protected readonly i18n = inject(Translator);
   private readonly language = inject(LanguageService);
+  private readonly theme = inject(ThemeService);
+
+  constructor() {
+    // Light/dark switch: the editor's colours are read from the tokens, so build the theme again.
+    effect(() => {
+      this.theme.current();
+      untracked(() => this.workspace?.setTheme(roboTheme()));
+    });
+  }
 
   async ngAfterViewInit(): Promise<void> {
     // Blockly's own texts (trash can, zoom, context menu) come in the active language; English is the fallback.

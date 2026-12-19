@@ -24,7 +24,7 @@
     justify-items: center;
     gap: var(--ck-space-4);
     padding: var(--ck-space-12);
-    background: linear-gradient(160deg, var(--ck-color-ink), var(--ck-color-primary));
+    background: linear-gradient(160deg, var(--ck-color-ink), var(--ck-color-brand));
     color: var(--ck-color-text-inverse);
     text-align: center;
   }
@@ -50,7 +50,7 @@
 .brand {
   margin: 0;
   font: 800 var(--ck-text-lg) / 1 var(--ck-font-display);
-  color: var(--ck-color-ink);
+  color: var(--ck-color-heading);
 
   span {
     color: var(--ck-color-primary);
@@ -82,7 +82,7 @@ h1 {
   padding: var(--ck-space-3) var(--ck-space-4);
   border-radius: var(--ck-radius-control);
   background: var(--ck-color-primary-soft);
-  color: var(--ck-color-ink);
+  color: var(--ck-color-heading);
 
   svg {
     flex-shrink: 0;
@@ -164,6 +164,12 @@ input {
     content: '• ';
     color: var(--ck-color-danger);
   }
+}
+
+.panel-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--ck-space-2);
 }
 
 .panel-top {

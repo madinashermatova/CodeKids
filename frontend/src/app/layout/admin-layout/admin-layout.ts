@@ -5,6 +5,7 @@ import { LucideDynamicIcon, LucideLogOut, LucideShieldCheck } from '@lucide/angu
 import { filter, map } from 'rxjs';
 import { AuthService } from '../../core/auth';
 import { ADMIN_NAV } from './admin-nav';
+import { ThemeToggle } from '../../core/theme';
 
 /**
  * Admin shell. Desktop-first (P3 plan): static sidebar ≥1024px; below that the sections become
@@ -12,7 +13,7 @@ import { ADMIN_NAV } from './admin-nav';
  */
 @Component({
   selector: 'ck-admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, LucideDynamicIcon, ThemeToggle],
   templateUrl: './admin-layout.html',
   styleUrl: './admin-layout.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

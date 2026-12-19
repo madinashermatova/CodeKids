@@ -65,13 +65,13 @@
   width: 36px;
   height: 36px;
   border-radius: var(--ck-radius-control);
-  background: linear-gradient(145deg, var(--ck-color-ink), var(--ck-color-primary));
+  background: linear-gradient(145deg, var(--ck-color-ink), var(--ck-color-brand));
   color: var(--ck-color-primary-contrast);
 }
 
 .brand-name {
   font: var(--ck-weight-extrabold) var(--ck-text-lg) / 1 var(--ck-font-display);
-  color: var(--ck-color-ink);
+  color: var(--ck-color-heading);
 
   span {
     color: var(--ck-color-primary);

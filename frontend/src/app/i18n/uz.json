@@ -676,5 +676,9 @@
   "avatar": {
     "label": "{{name}} avatari",
     "labelLevel": "{{name}} avatari, {{level}}-daraja"
+  },
+  "theme": {
+    "toDark": "Qorongʻi rejimga oʻtish",
+    "toLight": "Yorugʻ rejimga oʻtish"
   }
 }

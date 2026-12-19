@@ -31,6 +31,9 @@
   --ck-color-primary-hover: var(--ck-blue-700);
   --ck-color-primary-soft: var(--ck-blue-50);
   --ck-color-primary-contrast: var(--ck-white);
+  --ck-color-primary-tint: var(--ck-blue-100);
+  // Fixed brand blue for gradients that always carry white text (it does not change with the theme).
+  --ck-color-brand: var(--ck-blue-600);
   --ck-color-accent: var(--ck-blue-400);
   --ck-color-ink: var(--ck-navy-950);
 
@@ -44,6 +47,8 @@
   // slate-500 is only 4.3:1 on slate-100 / blue-50 cards, so muted text uses slate-600 (≥6.9:1).
   --ck-color-text-muted: var(--ck-slate-600);
   --ck-color-text-inverse: var(--ck-white);
+  // Headings and the brand name: deep navy on light surfaces, near-white on dark ones.
+  --ck-color-heading: var(--ck-color-ink);
 
   --ck-color-success: var(--ck-green-500);
   --ck-color-reward: var(--ck-amber-400);
@@ -52,11 +57,11 @@
   --ck-color-info: var(--ck-cyan-500);
 
   // Soft tints for accent backgrounds (12% of the accent over white)
-  --ck-tint-success: color-mix(in srgb, var(--ck-green-500) 12%, white);
-  --ck-tint-reward: color-mix(in srgb, var(--ck-amber-400) 16%, white);
-  --ck-tint-danger: color-mix(in srgb, var(--ck-rose-400) 12%, white);
-  --ck-tint-magic: color-mix(in srgb, var(--ck-violet-500) 12%, white);
-  --ck-tint-info: color-mix(in srgb, var(--ck-cyan-500) 12%, white);
+  --ck-tint-success: color-mix(in srgb, var(--ck-green-500) 12%, var(--ck-color-surface));
+  --ck-tint-reward: color-mix(in srgb, var(--ck-amber-400) 16%, var(--ck-color-surface));
+  --ck-tint-danger: color-mix(in srgb, var(--ck-rose-400) 12%, var(--ck-color-surface));
+  --ck-tint-magic: color-mix(in srgb, var(--ck-violet-500) 12%, var(--ck-color-surface));
+  --ck-tint-info: color-mix(in srgb, var(--ck-cyan-500) 12%, var(--ck-color-surface));
 
   --ck-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ck-blue-600) 35%, transparent);
 
@@ -125,6 +130,39 @@
   --ck-z-sticky: 10;
   --ck-z-nav: 20;
   --ck-z-overlay: 40;
+}
+
+// ── Dark theme (Phase 14). Only the semantic tokens change; the palette above stays as it is.
+// In dark mode the primary is the light blue (readable as text on dark surfaces) and the text on it is dark.
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --ck-color-primary: var(--ck-blue-400);
+  --ck-color-primary-hover: #93c5fd;
+  --ck-color-primary-soft: color-mix(in srgb, var(--ck-blue-400) 16%, var(--ck-color-surface));
+  --ck-color-primary-contrast: #0b1020;
+  --ck-color-primary-tint: color-mix(in srgb, var(--ck-blue-400) 30%, var(--ck-color-surface));
+  --ck-color-accent: #93c5fd;
+
+  --ck-color-bg: #0b1020;
+  --ck-color-surface: #131a2e;
+  --ck-color-surface-muted: #1b2440;
+  --ck-color-border: #26304d;
+  --ck-color-border-strong: #3a4770;
+
+  --ck-color-text: #e6ebf5;
+  --ck-color-text-muted: #a9b6d3;
+  --ck-color-heading: #f4f7fd;
+
+  --ck-focus-ring: 0 0 0 3px color-mix(in srgb, var(--ck-blue-400) 55%, transparent);
+
+  --ck-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ck-shadow-md: 0 4px 16px -4px rgb(0 0 0 / 0.5), 0 1px 3px rgb(0 0 0 / 0.4);
+  --ck-shadow-lg: 0 16px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+:root {
+  color-scheme: light;
 }
 
 @media (prefers-reduced-motion: reduce) {

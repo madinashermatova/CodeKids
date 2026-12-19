@@ -31,7 +31,7 @@
   cursor: pointer;
 
   &.answered {
-    background: var(--ck-blue-100);
+    background: var(--ck-color-primary-tint);
   }
   &.active {
     background: var(--ck-color-primary);
