@@ -68,6 +68,59 @@ export function longestStreak(days: readonly string[]): number {
   return best;
 }
 
+const DAY_MS = 86_400_000;
+
+/**
+ * Current run of consecutive active days ending today. If today has no activity yet the run that ended
+ * yesterday still counts (the student has until the end of today to continue it).
+ */
+export function currentStreak(days: readonly string[], today: string): number {
+  const active = new Set(days);
+  let cursor = Date.parse(`${today}T00:00:00Z`);
+  const key = (t: number) => new Date(t).toISOString().slice(0, 10);
+  if (!active.has(key(cursor))) cursor -= DAY_MS;
+  let run = 0;
+  while (active.has(key(cursor))) {
+    run += 1;
+    cursor -= DAY_MS;
+  }
+  return run;
+}
+
+/** One calendar day of the activity heatmap (Asia/Tashkent day, like missions and streak achievements). */
+export interface ActivityDay {
+  readonly date: string;
+  /** XP earned that day. */
+  readonly xp: number;
+  /** Number of XP awards that day. */
+  readonly events: number;
+}
+
+export const ACTIVITY_DAYS = 84; // 12 weeks
+
+/** The last `ACTIVITY_DAYS` days ending today, oldest first, zero-filled; plus current and longest streak. */
+export function buildActivity(
+  rows: readonly { readonly amount: number; readonly createdAt: Date }[],
+  now: Date,
+): { days: ActivityDay[]; currentStreak: number; longestStreak: number } {
+  const byDay = new Map<string, { xp: number; events: number }>();
+  for (const r of rows) {
+    const d = tashkentDay(r.createdAt);
+    const cur = byDay.get(d) ?? { xp: 0, events: 0 };
+    byDay.set(d, { xp: cur.xp + r.amount, events: cur.events + 1 });
+  }
+  const today = tashkentDay(now);
+  const end = Date.parse(`${today}T00:00:00Z`);
+  const days: ActivityDay[] = [];
+  for (let i = ACTIVITY_DAYS - 1; i >= 0; i--) {
+    const date = new Date(end - i * DAY_MS).toISOString().slice(0, 10);
+    const v = byDay.get(date);
+    days.push({ date, xp: v?.xp ?? 0, events: v?.events ?? 0 });
+  }
+  const active = [...byDay.keys()];
+  return { days, currentStreak: currentStreak(active, today), longestStreak: longestStreak(active) };
+}
+
 // ── Achievements (P6-4) ───────────────────────────────────────────────────────────────────
 
 export type AchievementTier = 'BRONZE' | 'SILVER' | 'GOLD';

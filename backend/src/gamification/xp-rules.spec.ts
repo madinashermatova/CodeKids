@@ -4,6 +4,9 @@ import {
   MISSIONS,
   XP,
   levelFor,
+  ACTIVITY_DAYS,
+  buildActivity,
+  currentStreak,
   longestStreak,
   missionSourceId,
   missionsFor,
@@ -102,5 +105,37 @@ describe('gamification rules — daily missions (P6-5)', () => {
   it('a mission pays once per day: the ledger key includes the day', () => {
     expect(missionSourceId('2026-12-16', 'TAKE_QUIZ')).toBe('2026-12-16:TAKE_QUIZ');
     expect(missionSourceId('2026-12-17', 'TAKE_QUIZ')).not.toBe(missionSourceId('2026-12-16', 'TAKE_QUIZ'));
+  });
+});
+
+describe('activity heatmap rules', () => {
+  const NOW = new Date('2026-12-19T06:00:00Z'); // Tashkent: 2026-12-19 11:00
+
+  it('currentStreak counts back from today, or from yesterday when today is still empty', () => {
+    expect(currentStreak([], '2026-12-19')).toBe(0);
+    expect(currentStreak(['2026-12-19', '2026-12-18', '2026-12-17'], '2026-12-19')).toBe(3);
+    expect(currentStreak(['2026-12-18', '2026-12-17'], '2026-12-19')).toBe(2);
+    expect(currentStreak(['2026-12-17', '2026-12-16'], '2026-12-19')).toBe(0); // missed yesterday and today
+    expect(currentStreak(['2026-12-19', '2026-12-17'], '2026-12-19')).toBe(1); // gap
+  });
+
+  it('buildActivity returns 84 zero-filled days, oldest first, grouped by Tashkent day', () => {
+    const a = buildActivity(
+      [
+        { amount: 10, createdAt: new Date('2026-12-19T01:00:00Z') },
+        { amount: 25, createdAt: new Date('2026-12-19T03:00:00Z') },
+        // 20:00 UTC on the 17th is already 01:00 on the 18th in Tashkent
+        { amount: 5, createdAt: new Date('2026-12-17T20:00:00Z') },
+        { amount: 50, createdAt: new Date('2026-01-01T00:00:00Z') }, // older than 12 weeks: counts for the longest streak only
+      ],
+      NOW,
+    );
+    expect(a.days).toHaveLength(ACTIVITY_DAYS);
+    expect(a.days[ACTIVITY_DAYS - 1]).toEqual({ date: '2026-12-19', xp: 35, events: 2 });
+    expect(a.days[ACTIVITY_DAYS - 2]).toEqual({ date: '2026-12-18', xp: 5, events: 1 });
+    expect(a.days[ACTIVITY_DAYS - 3]).toEqual({ date: '2026-12-17', xp: 0, events: 0 });
+    expect(a.days[0].date < a.days[1].date).toBe(true);
+    expect(a.currentStreak).toBe(2);
+    expect(a.longestStreak).toBe(2);
   });
 });

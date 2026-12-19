@@ -1,0 +1,97 @@
+:host {
+  display: block;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ck-space-2);
+  margin-bottom: var(--ck-space-4);
+}
+
+.streaks {
+  display: flex;
+  gap: var(--ck-space-3);
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--ck-text-sm);
+}
+
+.streak {
+  font-family: var(--ck-font-mono);
+  font-weight: var(--ck-weight-bold);
+  color: var(--ck-color-text);
+}
+
+// Columns are weeks, rows are Monday–Sunday.
+.grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  max-width: 100%;
+}
+
+.cell {
+  display: block;
+  aspect-ratio: 1;
+  min-width: 10px;
+  max-width: 22px;
+  border-radius: 4px;
+  background: var(--ck-color-surface-muted);
+  border: 1px solid var(--ck-color-border);
+
+  &.blank {
+    visibility: hidden;
+  }
+
+  &[data-level='1'] { background: color-mix(in srgb, var(--ck-color-success) 28%, var(--ck-color-surface-muted)); }
+  &[data-level='2'] { background: color-mix(in srgb, var(--ck-color-success) 50%, var(--ck-color-surface-muted)); }
+  &[data-level='3'] { background: color-mix(in srgb, var(--ck-color-success) 75%, var(--ck-color-surface-muted)); }
+  &[data-level='4'] { background: var(--ck-color-success); }
+  &[data-level]:not([data-level='0']) { border-color: transparent; }
+}
+
+// Squares light up week by week (one-shot; stopped by reduce-motion and the profile switch).
+.grid .cell:not(.blank) {
+  animation: cell-in 360ms var(--ck-ease-out) both;
+  animation-delay: calc(var(--col, 0) * 40ms + 200ms);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: var(--ck-space-3);
+  font-size: var(--ck-text-xs);
+
+  .cell {
+    width: 12px;
+    min-width: 12px;
+    animation: none;
+  }
+}
+
+.empty {
+  margin: var(--ck-space-3) 0 0;
+  font-size: var(--ck-text-sm);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes cell-in {
+  from { opacity: 0; transform: scale(0.4); }
+  to { opacity: 1; transform: none; }
+}

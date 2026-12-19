@@ -218,4 +218,30 @@ describe('Achievements, missions and /me/progress (e2e, test database)', () => {
     const body = JSON.stringify((await get('/me/progress').expect(200)).body);
     expect(body).not.toMatch(/passwordHash|username|email|studentId/);
   });
+  it('/me/activity: 84 zero-filled days from XP awards, streak, private to the student', async () => {
+    let a = (await get('/me/activity').expect(200)).body.data;
+    expect(a.days).toHaveLength(84);
+    expect(a.days.every((d: { xp: number }) => d.xp === 0)).toBe(true);
+    expect(a).toMatchObject({ currentStreak: 0, longestStreak: 0 });
+
+    // The ledger is append-only, so insert awards stamped with the test clock: two today, one yesterday.
+    const now = clock.now();
+    const award = (sourceId: string, amount: number, at: Date) =>
+      prisma.xpTransaction.create({ data: { studentId, source: 'LESSON', sourceId, amount, createdAt: at } });
+    await award('11111111-1111-7111-8111-111111111111', 20, now);
+    await award('22222222-2222-7222-8222-222222222222', 15, now);
+    await award('33333333-3333-7333-8333-333333333333', 5, new Date(now.getTime() - 86_400_000));
+
+    a = (await get('/me/activity').expect(200)).body.data;
+    const today = new Date(now.getTime() + 5 * 3600_000).toISOString().slice(0, 10);
+    expect(a.days[83]).toEqual({ date: today, xp: 35, events: 2 });
+    expect(a.days[82]).toMatchObject({ xp: 5, events: 1 });
+    expect(a.days[81]).toMatchObject({ xp: 0, events: 0 });
+    expect(a).toMatchObject({ currentStreak: 2, longestStreak: 2 });
+
+    const admin = (await http().post('/api/v1/auth/login').send(ADMIN).expect(200)).body.data.accessToken;
+    expect((await get('/me/activity', admin).expect(403)).body.error.code).toBe('FORBIDDEN');
+    await http().get('/api/v1/me/activity').expect(401);
+    expect(JSON.stringify(a)).not.toMatch(/passwordHash|username|email|studentId/);
+  });
 });

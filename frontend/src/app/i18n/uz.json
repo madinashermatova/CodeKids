@@ -696,5 +696,15 @@
     "GITHUB": "GitHub",
     "COMPUTER_LITERACY": "Kompyuter savodxonligi",
     "progress": "Bu yoʻnalishda tugatilgan darslar: {{done}} / {{total}}"
+  },
+  "activity": {
+    "title": "Mening faoliyatim",
+    "streak": "Ketma-ket: {{count}} kun",
+    "longest": "Eng uzun: {{count}}",
+    "summary": "Oxirgi 12 hafta: {{days}} kun XP olindi. Joriy ketma-ketlik: {{streak}} kun.",
+    "cell": "{{date}}: {{xp}} XP",
+    "less": "Kam",
+    "more": "Koʻp",
+    "empty": "Bugun XP yigʻib, birinchi katakchani yoqing."
   }
 }

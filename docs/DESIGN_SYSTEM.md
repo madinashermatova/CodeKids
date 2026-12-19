@@ -64,6 +64,8 @@ h1 34/800 · h2 28/700 · h3 22/700 · h4 18/600. Numbers use `.ck-num` (tabular
 
 ## Motion
 
+**Activity heatmap (Phase 16):** columns = weeks, rows = Monday–Sunday; 5 levels from `--ck-color-success` mixed into `--ck-color-surface-muted`; each square has a tooltip and the card has a text summary (colour is never the only signal).
+
 **Phase 15 animations** are CSS-only (`transform`/`opacity`/`clip-path`), one-shot, no flashing. They stop under the device's reduce-motion setting and under `:root[data-motion='off']` (profile switch, `MotionService`). `--ck-font-mono` = JetBrains Mono (self-hosted) for terminal-style text and track chips. Track chips use original glyphs (`</>`, `{ }`, `JS`, `TS`, Lucide icons), never brand logos.
 
 150 / 200 / 250ms (`--ck-duration-fast/base/slow`), `--ck-ease-out` for UI, `--ck-ease-spring`

@@ -1,0 +1,32 @@
+<ck-card class="card">
+  <div class="head">
+    <h3>{{ 'activity.title' | transloco }}</h3>
+    <p class="streaks">
+      <span class="streak">{{ 'activity.streak' | transloco: { count: activity().currentStreak } }}</span>
+      <span class="ck-muted">{{ 'activity.longest' | transloco: { count: activity().longestStreak } }}</span>
+    </p>
+  </div>
+
+  <p class="sr-only">{{ 'activity.summary' | transloco: { days: activeDays(), streak: activity().currentStreak } }}</p>
+
+  <div class="grid" aria-hidden="true">
+    @for (b of blanks(); track b) {
+      <span class="cell blank"></span>
+    }
+    @for (c of cells(); track c.date) {
+      <span class="cell" [attr.data-level]="c.level" [style.--col]="c.col" [attr.title]="'activity.cell' | transloco: { date: c.date, xp: c.xp }"></span>
+    }
+  </div>
+
+  <div class="legend" aria-hidden="true">
+    <span class="ck-muted">{{ 'activity.less' | transloco }}</span>
+    @for (l of [0, 1, 2, 3, 4]; track l) {
+      <span class="cell" [attr.data-level]="l"></span>
+    }
+    <span class="ck-muted">{{ 'activity.more' | transloco }}</span>
+  </div>
+
+  @if (activeDays() === 0) {
+    <p class="ck-muted empty">{{ 'activity.empty' | transloco }}</p>
+  }
+</ck-card>

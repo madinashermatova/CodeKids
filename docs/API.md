@@ -391,6 +391,7 @@ student has a watch cycle for it (replace it instead).
 | Route | Response |
 |---|---|
 | `GET /me/progress` | `{ data: StudentProgressView }`; never writes |
+| `GET /me/activity` | `{ data: { days: { date, xp, events }[84], currentStreak, longestStreak } }` — XP per Asia/Tashkent day for the last 12 weeks (oldest first, zero-filled) from the student's own XP ledger rows; `currentStreak` keeps yesterday's run alive until the day ends; STUDENT only, never writes, no account data |
 
 `StudentProgressView` = `{ level: { level, totalXp, levelStartXp, nextLevelXp | null, progress
 (0–1) }, achievements: [{ code, title, description, icon (Lucide name), tier (BRONZE | SILVER |

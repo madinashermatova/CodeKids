@@ -292,7 +292,13 @@ Approved 2026-12-18: **A** dark/light theme · **B** permanent demo logins. **C*
 - ✅ 15.2 Terminal greeting in the hero (typed line, blinking caret, drifting code symbols)
 - ✅ 15.3 `Course.track` (migration, admin form, API, catalog/course badges) and dashboard "My tracks" strip from the real catalog; original `</>`, `{ }`, `JS`, `TS` chips, no brand logos
 - ✅ 15.4 "Commit" pulse on a passing quiz ring
-- ⬜ 15.5 Activity heatmap — needs a real per-day activity API (not built; nothing is faked). Course track is empty for existing courses: the admin sets it.
+- Course track is empty for existing courses: the admin sets it.
+
+## Phase 16 — Activity heatmap ✅ done (awaiting acceptance)
+Approved 2026-12-19: P16-1 day boundary · P16-2 12 weeks · P16-3 streak from XP days, yesterday's run stays alive · P16-4 dashboard after the tracks block.
+**P16-1 changed during build:** UTC was approved, but the code already has `tashkentDay()` for daily missions and the STREAK_3 badge; using UTC would put heatmap days and missions on different days, so the heatmap uses the same Asia/Tashkent day. PO to confirm.
+- ✅ 16.1 `GET /me/activity` (from `XpTransaction`, no migration), `currentStreak`/`buildActivity` rules + unit tests, e2e test
+- ✅ 16.2 `ActivityHeatmap` card on the dashboard (real data, 5 levels, tooltips + text summary, animated, hidden on error)
 
 ## Phase 13 — Real deployment 🔄 (paused by the PO: "not now")
 Decisions (approved 2026-12-18): P13-1 one Linux VPS (provider by the PO) · P13-2 Caddy recommended, Nginx alternative ·

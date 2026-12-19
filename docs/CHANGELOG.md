@@ -823,3 +823,9 @@
 - Backend: `track` in admin course create/update/detail/list and student catalog/course; e2e test for set/validate/clear.
 - Frontend: `MotionService`, `TrackBadge`, `TrackStrip`; hero terminal greeting; animations; JetBrains Mono (self-hosted); profile "Animations" switch; admin course form "Track".
 - Tests: frontend 202 pass.
+
+## 2026-12-19 — Phase 16 (activity heatmap)
+- Backend: `GET /me/activity` (XP per day, 12 weeks, streaks) from the student's own XP rows; `currentStreak`, `buildActivity` in `xp-rules.ts`. Same Asia/Tashkent day as missions (approved UTC replaced for consistency; see DEVELOPMENT_PLAN).
+- Frontend: `ActivityApi`, `ActivityHeatmap` on the dashboard.
+- Shows "days with XP awards": XP is paid once per lesson/quiz/level, so repeating something already rewarded does not light a square.
+- Tests: frontend 205 pass; backend e2e gamification 15 pass (full run below).

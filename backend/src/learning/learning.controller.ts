@@ -31,6 +31,12 @@ export class LearningController {
     return { data: await this.gamification.progress(user.id, this.clock.now()) };
   }
 
+  /** XP per day (12 weeks) and streaks for the activity heatmap. */
+  @Get('me/activity')
+  async myActivity(@CurrentUser() user: AuthUser) {
+    return { data: await this.gamification.activity(user.id, this.clock.now()) };
+  }
+
   @Get('me/dashboard')
   async dashboard(@CurrentUser() user: AuthUser) {
     return { data: await this.learning.dashboard(user.id) };

@@ -3,7 +3,7 @@ import { PrismaService } from '../database/prisma.service';
 import type { Prisma } from '../generated/prisma/client';
 import type { XpSource } from '../generated/prisma/enums';
 import { MAZE_LEVELS } from '../games/maze-levels';
-import { ACHIEVEMENTS, AchievementTier, LearningEvent, LearningFacts, LevelThreshold, LevelView, MISSIONS, XP, levelFor, missionSourceId, missionsFor, newAchievements, tashkentDay } from './xp-rules';
+import { ACHIEVEMENTS, buildActivity, AchievementTier, LearningEvent, LearningFacts, LevelThreshold, LevelView, MISSIONS, XP, levelFor, missionSourceId, missionsFor, newAchievements, tashkentDay } from './xp-rules';
 
 type Tx = Prisma.TransactionClient;
 
@@ -193,6 +193,12 @@ export class GamificationService {
       if (e !== DRY) throw e;
     }
     return summary!;
+  }
+
+  /** GET /me/activity: XP per day for the last 12 weeks and the streaks. The student's own rows only. Read-only. */
+  async activity(studentId: string, now: Date): Promise<ReturnType<typeof buildActivity>> {
+    const rows = await this.prisma.xpTransaction.findMany({ where: { studentId }, select: { amount: true, createdAt: true } });
+    return buildActivity(rows, now);
   }
 
   /** GET /me/progress: level, all achievements, today's missions, recent XP. Read-only. */

@@ -27,6 +27,8 @@ import { DailyMissions } from './components/daily-missions/daily-missions';
 import { RecentAchievements } from './components/recent-achievements/recent-achievements';
 import { DashboardHero } from './components/dashboard-hero/dashboard-hero';
 import { DashboardApi, DashboardView } from './dashboard-api';
+import { ActivityApi, ActivityView } from './activity-api';
+import { ActivityHeatmap } from './components/activity-heatmap/activity-heatmap';
 import { TrackStrip } from './components/track-strip/track-strip';
 import { CourseCard, LearningApi } from '../courses/learning-api';
 
@@ -55,7 +57,7 @@ export function formatDuration(totalMinutes: number, i18n: Translator): string {
  */
 @Component({
   selector: 'ck-student-dashboard',
-  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements, LeaderboardPreview, TrackStrip, TranslocoPipe],
+  imports: [RouterLink, LucideDynamicIcon, Button, Card, StatTile, DashboardHero, ContinueLearning, LevelCard, DailyMissions, RecentAchievements, LeaderboardPreview, TrackStrip, ActivityHeatmap, TranslocoPipe],
   templateUrl: './student-dashboard.html',
   styleUrl: './student-dashboard.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -67,6 +69,7 @@ export class StudentDashboard {
   private readonly leaderboardApi = inject(LeaderboardApi);
   private readonly gamesApi = inject(GamesApi);
   private readonly learningApi = inject(LearningApi);
+  private readonly activityApi = inject(ActivityApi);
   protected readonly identity = inject(CurrentIdentity).identity;
 
   protected readonly data = signal<DashboardView | null>(null);
@@ -76,6 +79,7 @@ export class StudentDashboard {
   protected readonly board = signal<LeaderboardView | null>(null);
   protected readonly games = signal<LevelsView | null>(null);
   protected readonly catalog = signal<CourseCard[]>([]);
+  protected readonly activity = signal<ActivityView | null>(null);
 
   protected readonly icons = {
     lessons: LucideBookOpen,
@@ -118,6 +122,8 @@ export class StudentDashboard {
     // Same for the games card: without the numbers it still links to /games.
     // Track rows come from the real course catalog; without it the strip is simply not shown.
     this.subs.add(this.learningApi.catalog().subscribe({ next: (c) => this.catalog.set(c), error: () => this.catalog.set([]) }));
+    // Optional card: without the numbers the heatmap is simply not shown.
+    this.subs.add(this.activityApi.get().subscribe({ next: (a) => this.activity.set(a), error: () => this.activity.set(null) }));
     this.subs.add(this.gamesApi.levels().subscribe({ next: (g) => this.games.set(g), error: () => this.games.set(null) }));
     this.subs.add(
       this.api.get().subscribe({

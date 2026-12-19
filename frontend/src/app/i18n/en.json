@@ -696,5 +696,15 @@
     "GITHUB": "GitHub",
     "COMPUTER_LITERACY": "Computer basics",
     "progress": "Lessons done in this track: {{done}} of {{total}}"
+  },
+  "activity": {
+    "title": "My activity",
+    "streak": "Streak: {{count}} days",
+    "longest": "Longest: {{count}}",
+    "summary": "Last 12 weeks: XP earned on {{days}} days. Current streak: {{streak}} days.",
+    "cell": "{{date}}: {{xp}} XP",
+    "less": "Less",
+    "more": "More",
+    "empty": "Earn XP today to light up your first square."
   }
 }
